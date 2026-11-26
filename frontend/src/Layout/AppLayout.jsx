@@ -6,6 +6,7 @@ import { ToastContainer, toast } from "react-toastify";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { ContactFormProvider } from "../context/ContactFormContext";
+import { UploadProvider } from "../context/UploadContext";
 import "react-toastify/dist/ReactToastify.css";
 
 export default function AppLayout() {
@@ -30,7 +31,10 @@ export default function AppLayout() {
       });
     };
     const handleUnhandledRejection = (event) => {
-      console.warn("Unhandled async rejection:", event.reason?.message || event.reason);
+      console.warn(
+        "Unhandled async rejection:",
+        event.reason?.message || event.reason,
+      );
     };
 
     window.addEventListener("offline", handleOffline);
@@ -40,7 +44,10 @@ export default function AppLayout() {
     return () => {
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("online", handleOnline);
-      window.removeEventListener("unhandledrejection", handleUnhandledRejection);
+      window.removeEventListener(
+        "unhandledrejection",
+        handleUnhandledRejection,
+      );
     };
   }, []);
 
@@ -52,25 +59,27 @@ export default function AppLayout() {
     location.pathname === "/admin/contact";
 
   return (
-    <ContactFormProvider>
-      <div className="app-container min-h-screen flex flex-col">
-        {isLoading && <div className="top-loading-bar" />}
-        <Header />
-        <main
-          className={`main-content grow ${isNoPaddingPage ? "px-0" : "px-2 sm:px-4 md:px-8"}`}
-        >
-          <Outlet key={location.pathname} />
-        </main>
-        <Footer />
-        <ToastContainer
-          position="top-right"
-          autoClose={1700}
-          limit={1}
-          theme="dark"
-        />
-        <Analytics />
-        <SpeedInsights />
-      </div>
-    </ContactFormProvider>
+    <UploadProvider>
+      <ContactFormProvider>
+        <div className="app-container min-h-screen flex flex-col">
+          {isLoading && <div className="top-loading-bar" />}
+          <Header />
+          <main
+            className={`main-content grow ${isNoPaddingPage ? "px-0" : "px-2 sm:px-4 md:px-8"}`}
+          >
+            <Outlet key={location.pathname} />
+          </main>
+          <Footer />
+          <ToastContainer
+            position="top-right"
+            autoClose={1700}
+            limit={1}
+            theme="dark"
+          />
+          <Analytics />
+          <SpeedInsights />
+        </div>
+      </ContactFormProvider>
+    </UploadProvider>
   );
 }

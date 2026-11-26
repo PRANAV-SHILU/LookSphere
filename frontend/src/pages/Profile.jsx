@@ -3,8 +3,6 @@ import {
   useLoaderData,
   useParams,
   NavLink,
-  useSubmit,
-  useNavigation,
   Await,
   useRevalidator,
 } from "react-router-dom";
@@ -23,6 +21,7 @@ import {
 } from "../utils/interactionUtils";
 import { interactionService } from "../services/interactionService";
 import ProfileTabGrid from "../components/profile/ProfileTabGrid";
+import { useUploads } from "../context/useUploads";
 
 function Bio({ bio, className }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -90,7 +89,8 @@ const ProfileStats = React.memo(function ProfileStats({
     { value: profileViewCount, label: "profile views" },
     {
       value: totalPostImpressions,
-      label: totalPostImpressions === 1 ? "post impression" : "post impressions",
+      label:
+        totalPostImpressions === 1 ? "post impression" : "post impressions",
     },
   ];
 
@@ -103,7 +103,10 @@ const ProfileStats = React.memo(function ProfileStats({
         {stats.map(({ value, label }) => (
           <div key={label} className="flex-col flex-1 flex items-center">
             <strong className="font-bold text-base sm:text-lg">{value}</strong>
-            <span className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
+            <span
+              className="mt-0.5 text-xs"
+              style={{ color: "var(--text-muted)" }}
+            >
               {label}
             </span>
           </div>
@@ -126,7 +129,7 @@ const ProfileStats = React.memo(function ProfileStats({
   );
 });
 
-function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
+function ProfileContent({ data, username, isLoadingPosts = false }) {
   console.log("Profile", data);
   const profileDataObj = data?.data || data || {};
   const { user, images = [], videos = [] } = profileDataObj;
@@ -195,7 +198,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
         setArchiveList,
       ],
       postId,
-      updatedData
+      updatedData,
     );
   };
 
@@ -216,18 +219,21 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
   const [selectedPost, setSelectedPost] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+  const { startUpload } = useUploads();
+  const revalidator = useRevalidator();
 
   const handleCopyProfileLink = () => {
     const profileUrl = `${window.location.origin}/profile/${user.username}`;
-    navigator.clipboard.writeText(profileUrl).then(() => {
-      setLinkCopied(true);
-      toast.success("Profile link copied to clipboard!");
-      setTimeout(() => setLinkCopied(false), 2000);
-    }).catch(() => {
-      toast.error("Failed to copy profile link.");
-    });
+    navigator.clipboard
+      .writeText(profileUrl)
+      .then(() => {
+        setLinkCopied(true);
+        toast.success("Profile link copied to clipboard!");
+        setTimeout(() => setLinkCopied(false), 2000);
+      })
+      .catch(() => {
+        toast.error("Failed to copy profile link.");
+      });
   };
 
   const handleTriggerUpload = (type) => {
@@ -236,13 +242,13 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
   };
 
   const handleModalSubmit = ({ file, caption, altText }) => {
-    const formData = new FormData();
-    formData.append("media", file);
-    formData.append("type", mediaType);
-    formData.append("caption", caption);
-    formData.append("altText", altText);
-
-    submit(formData, { method: "post", encType: "multipart/form-data" });
+    startUpload({
+      file,
+      mediaType,
+      caption,
+      altText,
+      onSuccess: () => revalidator.revalidate(),
+    });
     setIsModalOpen(false);
   };
 
@@ -255,7 +261,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
     try {
       const response = await interactionService.getUserInteractions(
         user._id,
-        "reshare"
+        "reshare",
       );
       console.log("[Profile] Raw reshares API response:", response);
       const items = response?.data || [];
@@ -296,7 +302,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
     try {
       const response = await interactionService.getUserInteractions(
         user._id,
-        "spark"
+        "spark",
       );
       console.log("[Profile] Raw sparks API response:", response);
       const items = response?.data || [];
@@ -334,7 +340,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
     try {
       const response = await interactionService.getUserInteractions(
         user._id,
-        "archive"
+        "archive",
       );
       console.log("[Profile] Raw archive API response:", response);
       const items = response?.data || [];
@@ -388,11 +394,21 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
         counts: { impression: (post.counts?.impression ?? 0) + 1 },
       };
       setSelectedPost(applyPostInteraction(post, post._id, updatedData));
-      setImagesList((prev) => applyPostInteraction(prev, post._id, updatedData));
-      setVideosList((prev) => applyPostInteraction(prev, post._id, updatedData));
-      setResharesList((prev) => applyPostInteraction(prev, post._id, updatedData));
-      setSparksList((prev) => applyPostInteraction(prev, post._id, updatedData));
-      setArchiveList((prev) => applyPostInteraction(prev, post._id, updatedData));
+      setImagesList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
+      setVideosList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
+      setResharesList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
+      setSparksList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
+      setArchiveList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
 
       // Passive fire-and-forget impression tracking in background
       trackPostImpression(post._id).catch(() => {});
@@ -434,43 +450,6 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
 
   return (
     <>
-      {isSubmitting && (
-        <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center backdrop-blur-sm"
-          style={{ backgroundColor: "rgba(0,0,0,0.55)" }}
-        >
-          <div
-            className="flex flex-col items-center gap-4 border p-8 max-w-sm w-full mx-4 text-center"
-            style={{
-              backgroundColor: "var(--surface-card)",
-              borderColor: "var(--border-normal)",
-              borderRadius: "var(--radius-lg)",
-              boxShadow: "var(--shadow-card)",
-            }}
-          >
-            {/* Spinner animation */}
-            <div
-              className="w-12 h-12 rounded-full border-4 animate-spin"
-              style={{
-                borderColor: "var(--border-light)",
-                borderTopColor: "var(--primary-500)",
-              }}
-            />
-            <div>
-              <h3
-                className="text-lg font-bold mb-1"
-                style={{ color: "var(--text-primary)" }}
-              >
-                Uploading Post
-              </h3>
-              <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                Please wait, your post is being uploaded and processed.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
       <main className="w-full mx-auto pt-8 pb-16 px-0 md:px-8">
         {/* --- Profile Header --- */}
         <section className="max-w-150 4xl:max-w-250 mx-auto flex flex-col items-start gap-3 sm:gap-6 justify-center">
@@ -617,7 +596,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
               key={id}
               type="button"
               onClick={() => handleTabChange(id)}
-              className={`tab-btn py-0.5 sm:py-2 px-2 sm:px-5 ${isOwnProfile? "text-[13.5px]" : "text-[20px]" } sm:text-xl 4xl:px-10 4xl:py-4 4xl:text-3xl ${activeTab === id ? "active" : ""}`}
+              className={`tab-btn py-0.5 sm:py-2 px-2 sm:px-5 ${isOwnProfile ? "text-[13.5px]" : "text-[20px]"} sm:text-xl 4xl:px-10 4xl:py-4 4xl:text-3xl ${activeTab === id ? "active" : ""}`}
             >
               {label}
             </button>
@@ -633,17 +612,18 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
                 activeTab === "images"
                   ? imagesList
                   : activeTab === "videos"
-                  ? videosList
-                  : activeTab === "reshare"
-                  ? resharesList
-                  : activeTab === "archive"
-                  ? archiveList
-                  : activeTab === "sparked"
-                  ? sparksList
-                  : []
+                    ? videosList
+                    : activeTab === "reshare"
+                      ? resharesList
+                      : activeTab === "archive"
+                        ? archiveList
+                        : activeTab === "sparked"
+                          ? sparksList
+                          : []
               }
               isLoading={
-                (isLoadingPosts && (activeTab === "images" || activeTab === "videos")) ||
+                (isLoadingPosts &&
+                  (activeTab === "images" || activeTab === "videos")) ||
                 (activeTab === "reshare" && isResharesLoading) ||
                 (activeTab === "archive" && isArchiveLoading) ||
                 (activeTab === "sparked" && isSparksLoading)
@@ -652,10 +632,10 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
                 activeTab === "reshare"
                   ? resharesError
                   : activeTab === "archive"
-                  ? archiveError
-                  : activeTab === "sparked"
-                  ? sparksError
-                  : null
+                    ? archiveError
+                    : activeTab === "sparked"
+                      ? sparksError
+                      : null
               }
               user={user}
               isOwnProfile={isOwnProfile}
@@ -693,7 +673,6 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
 }
 
 export default function Profile() {
-  const submit = useSubmit();
   const { username } = useParams();
   const { profileData, cachedUser } = useLoaderData();
   const revalidator = useRevalidator();
@@ -707,7 +686,6 @@ export default function Profile() {
     <ProfileContent
       data={{ data: { user: cachedUser, images: [], videos: [] } }}
       username={username}
-      submit={submit}
       isLoadingPosts={true}
     />
   ) : (
@@ -723,7 +701,6 @@ export default function Profile() {
             <ProfileContent
               data={{ data: { user: cachedUser, images: [], videos: [] } }}
               username={username}
-              submit={submit}
             />
           ) : (
             <DataErrorState
@@ -739,7 +716,6 @@ export default function Profile() {
             key={data?.data?.user?._id || data?.user?._id || username || "self"}
             data={data}
             username={username}
-            submit={submit}
           />
         )}
       </Await>

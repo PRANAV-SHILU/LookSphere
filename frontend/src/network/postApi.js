@@ -10,7 +10,9 @@ export async function getFeed(page, limit, search) {
     if (search) params.append("search", search);
 
     const queryString = params.toString();
-    const url = queryString ? `${ENDPOINTS.POST.POSTS}?${queryString}` : ENDPOINTS.POST.POSTS;
+    const url = queryString
+      ? `${ENDPOINTS.POST.POSTS}?${queryString}`
+      : ENDPOINTS.POST.POSTS;
     const res = await apiClient.get(url);
     // console.log("feed posts", res.data);
     return res.data;
@@ -30,12 +32,14 @@ export async function getPostById(id) {
 }
 
 //create post
-export async function createPost(formData) {
+export async function createPost(formData, { onProgress } = {}) {
   try {
     const res = await apiClient.post(ENDPOINTS.POST.CREATE_POST, formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
+      onUploadProgress: ({ loaded, total }) =>
+        total && onProgress?.(Math.round((loaded / total) * 100)),
     });
     // console.log("created post", res.data);
     return res.data;
@@ -47,11 +51,18 @@ export async function createPost(formData) {
 // increase post impression count
 export async function increasePostImpression(id) {
   try {
-    const res = await apiClient.patch(ENDPOINTS.POST.INCREASE_POST_IMPRESSION(id));
+    const res = await apiClient.patch(
+      ENDPOINTS.POST.INCREASE_POST_IMPRESSION(id),
+    );
     // console.log("post impression increased", res.data.data);
     return res.data.data;
   } catch (err) {
-    console.error("[postApi] Error in increasePostImpression for post", id, ":", err.response?.data || err.message);
+    console.error(
+      "[postApi] Error in increasePostImpression for post",
+      id,
+      ":",
+      err.response?.data || err.message,
+    );
     throw new Error(err.response?.data?.message || err.message);
   }
 }

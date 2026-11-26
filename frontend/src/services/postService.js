@@ -1,9 +1,15 @@
-import { createPost, getFeed, increasePostImpression, editPost, getPostById } from "../network/postApi";
+import {
+  createPost,
+  getFeed,
+  increasePostImpression,
+  editPost,
+  getPostById,
+} from "../network/postApi";
 
 // create post
-export async function uploadUserPost(payload) {
+export async function uploadUserPost(payload, options) {
   try {
-    const res = await createPost(payload);
+    const res = await createPost(payload, options);
     return res;
   } catch (err) {
     throw new Error(err.message || "Failed to upload post.");
@@ -33,7 +39,12 @@ export async function trackPostImpression(id) {
   try {
     return await increasePostImpression(id);
   } catch (err) {
-    console.error("[postService] Error tracking post impression for post", id, ":", err);
+    console.error(
+      "[postService] Error tracking post impression for post",
+      id,
+      ":",
+      err,
+    );
     throw new Error(err.message || "Failed to track post impression.");
   }
 }

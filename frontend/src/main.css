@@ -462,6 +462,30 @@ a:hover {
   }
 }
 
+.upload-indeterminate-bar {
+  animation: upload-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes upload-indeterminate {
+  0% {
+    transform: translateX(-120%);
+  }
+  50% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-indeterminate-bar {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}
+
 /* ─── Post Detail Modal ─── */
 .post-detail-overlay {
   position: fixed;

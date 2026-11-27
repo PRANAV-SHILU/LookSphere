@@ -7,9 +7,9 @@ import {
 } from "../network/postApi";
 
 // create post
-export async function uploadUserPost(payload, options) {
+export async function uploadUserPost(payload) {
   try {
-    const res = await createPost(payload, options);
+    const res = await createPost(payload);
     return res;
   } catch (err) {
     throw new Error(err.message || "Failed to upload post.");

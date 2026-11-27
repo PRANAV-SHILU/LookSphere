@@ -32,14 +32,12 @@ export async function getPostById(id) {
 }
 
 //create post
-export async function createPost(formData, { onProgress } = {}) {
+export async function createPost(formData) {
   try {
     const res = await apiClient.post(ENDPOINTS.POST.CREATE_POST, formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
-      onUploadProgress: ({ loaded, total }) =>
-        total && onProgress?.(Math.round((loaded / total) * 100)),
     });
     // console.log("created post", res.data);
     return res.data;

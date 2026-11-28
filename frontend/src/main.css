@@ -283,6 +283,10 @@ a:hover {
   background-color: var(--surface-hover);
 }
 
+.upload-retry-button:hover {
+  background-color: var(--surface-active);
+}
+
 .btn-danger {
   background-color: var(--status-error);
   color: #ffffff;

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import { Loader2 } from "lucide-react";
+import { GripVertical, Loader2 } from "lucide-react";
 import { uploadUserPost } from "../services/postService";
 import { UploadContext } from "./uploadContextValue";
 
@@ -64,7 +64,66 @@ export function UploadProvider({ children }) {
 }
 
 function UploadStatus({ jobs, onRetry, onRemove }) {
+  const [cardPositions, setCardPositions] = useState({});
+  const [draggingId, setDraggingId] = useState(null);
+  const cardRefs = useRef(new Map());
+  const dragRef = useRef(null);
   const visibleJobs = jobs.filter((job) => job.status !== "success");
+
+  const handlePointerDown = (event, id) => {
+    if (event.button !== 0 || event.target.closest("button")) return;
+
+    const card = cardRefs.current.get(id);
+    if (!card) return;
+
+    const bounds = card.getBoundingClientRect();
+    const position = cardPositions[id] || { x: 0, y: 0 };
+    dragRef.current = {
+      id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: position.x,
+      originY: position.y,
+      baseLeft: bounds.left - position.x,
+      baseTop: bounds.top - position.y,
+      width: bounds.width,
+      height: bounds.height,
+    };
+    setDraggingId(id);
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event, id) => {
+    const drag = dragRef.current;
+    if (drag?.id !== id || drag.pointerId !== event.pointerId) return;
+
+    const minX = 8 - drag.baseLeft;
+    const maxX = window.innerWidth - 8 - drag.baseLeft - drag.width;
+    const minY = 8 - drag.baseTop;
+    const maxY = window.innerHeight - 8 - drag.baseTop - drag.height;
+    const x = drag.originX + event.clientX - drag.startX;
+    const y = drag.originY + event.clientY - drag.startY;
+    setCardPositions((current) => ({
+      ...current,
+      [id]: {
+        x: Math.max(minX, Math.min(maxX, x)),
+        y: Math.max(minY, Math.min(maxY, y)),
+      },
+    }));
+  };
+
+  const handlePointerUp = (event, id) => {
+    if (
+      dragRef.current?.id === id &&
+      dragRef.current.pointerId === event.pointerId
+    ) {
+      dragRef.current = null;
+      setDraggingId(null);
+    }
+  };
+
   if (!visibleJobs.length) return null;
   return (
     <div className="fixed bottom-4 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] space-y-2">
@@ -73,18 +132,37 @@ function UploadStatus({ jobs, onRetry, onRemove }) {
           job.caption?.trim() || job.altText?.trim() || job.file?.name;
         return (
           <div
+            ref={(element) => {
+              if (element) cardRefs.current.set(job.id, element);
+              else cardRefs.current.delete(job.id);
+            }}
             key={job.id}
-            className="rounded-lg border p-3 shadow-lg"
+            className="relative rounded-lg border p-3 shadow-lg"
             style={{
               backgroundColor: "var(--surface-card)",
               borderColor: "var(--border-normal)",
+              transform: cardPositions[job.id]
+                ? `translate(${cardPositions[job.id].x}px, ${cardPositions[job.id].y}px)`
+                : undefined,
+              zIndex: draggingId === job.id ? 1 : undefined,
             }}
           >
             <div
-              className="flex items-center justify-between gap-2 text-sm"
+              className="flex touch-none select-none items-center justify-between gap-2 text-sm cursor-grab active:cursor-grabbing"
               style={{ color: "var(--text-primary)" }}
+              onPointerDown={(event) => handlePointerDown(event, job.id)}
+              onPointerMove={(event) => handlePointerMove(event, job.id)}
+              onPointerUp={(event) => handlePointerUp(event, job.id)}
+              onPointerCancel={(event) => handlePointerUp(event, job.id)}
+              title="Drag to move upload status"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <GripVertical
+                  size={14}
+                  className="shrink-0"
+                  style={{ color: "var(--text-muted)" }}
+                  aria-hidden="true"
+                />
                 {job.status !== "failed" && (
                   <Loader2
                     size={14}
@@ -99,7 +177,7 @@ function UploadStatus({ jobs, onRetry, onRemove }) {
               </div>
               {job.status === "failed" && (
                 <button
-                  className="btn btn-secondary text-xs"
+                  className="btn btn-secondary upload-retry-button cursor-pointer text-xs transition-colors hover:text-(--primary-500)"
                   onClick={() => onRetry(job)}
                 >
                   Retry
@@ -124,9 +202,8 @@ function UploadStatus({ jobs, onRetry, onRemove }) {
                   {job.error}
                 </p>
                 <button
-                  className="mt-2 text-xs"
+                  className="mt-2 cursor-pointer text-xs text-(--text-muted) transition-colors hover:text-red-500"
                   onClick={() => onRemove(job.id)}
-                  style={{ color: "var(--text-muted)" }}
                 >
                   Remove
                 </button>

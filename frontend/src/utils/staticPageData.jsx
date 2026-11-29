@@ -680,6 +680,45 @@ export const ROADMAP_CATEGORIES = [
 
 export const WHATS_NEW_DATA = [
   {
+    id: "dec-1-2026-upload-manager",
+    date: "1 December 2026",
+    title: "A Clearer, More Flexible Upload Experience",
+    description:
+      "Keep track of post uploads with individual status cards, useful recovery options, and a warning before you leave during an upload.",
+    updates: [
+      {
+        tag: "Feature",
+        page: "Profile",
+        title: "Upload Multiple Posts at Once",
+        description:
+          "Start another post while an earlier one is uploading. Each upload has its own draggable status card, labeled with its caption, alt text, or filename.",
+        link: "/profile",
+      },
+      {
+        tag: "Enhancement",
+        page: "Upload status",
+        title: "Retry Without Selecting the File Again",
+        description:
+          "If an upload fails because of an offline connection or another error, reconnect if needed and choose Retry on that upload to send the same selected media again. If the server may have completed the upload before the error appeared, check your profile first to avoid creating a duplicate.",
+        link: "/profile",
+      },
+      {
+        tag: "Enhancement",
+        page: "Upload status",
+        title: "Remove a Failed Upload",
+        description:
+          "Remove dismisses the failed item from the upload manager and discards its in-page retry option. It does not delete a post that the server may already have created.",
+      },
+      {
+        tag: "Enhancement",
+        page: "Browser warning",
+        title: "A Warning Before Refreshing or Leaving",
+        description:
+          "While an upload is active or a failed upload can still be retried, your browser asks for confirmation before refreshing or closing the page. If you choose to leave, the in-page upload state is cleared and the upload may be interrupted.",
+      },
+    ],
+  },
+  {
     id: "nov-1-2026-error-and-network-resilience",
     date: "1 November 2026",
     title: "Smarter Error Handling, Faster Uploads, Offline Support & System Resilience",
@@ -691,7 +730,7 @@ export const WHATS_NEW_DATA = [
         page: "Profile & Contact Us",
         title: "Faster Media Uploads Across All Media",
         description:
-          "Images are now intelligently compressed directly in your browser before being sent to the server — cutting upload sizes by up to 85% and speeding up uploads by 4–10x. posts, avatars and Contact Us attachments are all compressed with no visible quality difference. Videos are automatically optimized to 1080p Full HD with adaptive codec selection (AV1, HEVC, VP9, or H.264) for blazing-fast playback.",
+          "Images are compressed directly in your browser when applicable, reducing the amount of data sent and helping uploads finish sooner. Post images, avatars, and Contact Us attachments are optimized before upload, while videos use a separate optimization process for playback.",
         link: "/profile",
       },
       {

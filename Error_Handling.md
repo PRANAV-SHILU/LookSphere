@@ -22,6 +22,7 @@ A comprehensive engineering reference of fault tolerance, error boundary contain
   - [3.4 Unified DataErrorState with Skeleton Retry Flow](#34-unified-dataerrorstate-with-skeleton-retry-flow)
   - [3.5 Mutation-Driven Cache Invalidation](#35-mutation-driven-cache-invalidation)
   - [3.6 Cached Profile Fallback](#36-cached-profile-fallback)
+  - [3.7 Post Upload Retry & Navigation Warning](#37-post-upload-retry--navigation-warning)
   - [4. Backend Server & Database Error Handling](#4-backend-server--database-error-handling)
   - [4.1 Global asyncHandler Controller Protection](#41-global-asynchandler-controller-protection)
   - [4.2 Mongoose Cascading Pre-Delete Cleanups](#42-mongoose-cascading-pre-delete-cleanups)
@@ -105,6 +106,13 @@ Any modifying request (`POST`, `PATCH`, `DELETE`) immediately purges the client-
 Authenticated users view cached profile data if network requests drop.
 - **Impact:** Prevents blank error screens when viewing own profile during temporary network drops.
 
+### 3.7 Post Upload Retry & Navigation Warning
+**File:** [`frontend/src/context/UploadContext.jsx`](./frontend/src/context/UploadContext.jsx)
+
+Each post upload is tracked independently and reports a clear uploading or failed state. Failed jobs retain the selected file and can be retried without reopening the upload form; removing a failed job dismisses it and discards its in-page retry option.
+
+While an upload is active or a failed job remains retryable, a `beforeunload` handler lets the browser ask for confirmation before refresh or tab close. The browser controls the prompt wording. Choosing to leave clears the in-memory upload state and may interrupt the request. If the server completed an upload before a network error obscured the response, check the profile before retrying to avoid a duplicate.
+
 ---
 
 ## 4. Backend Server & Database Error Handling
@@ -138,6 +146,7 @@ If creating a post in MongoDB fails after an image or video has already been upl
 | **Frontend / Media** | [`Feed.jsx`](./frontend/src/pages/Feed.jsx) | Single-active player lock prevents mobile GPU decoder exhaustion crashes |
 | **Network / Core** | [`apiClient.js`](./frontend/src/network/apiClient.js) | 0ms offline fast-fail, MongoDB driver error sanitization |
 | **Network / State** | [`AppLayout.jsx`](./frontend/src/Layout/AppLayout.jsx) | Global `online`/`offline` and `unhandledrejection` listeners |
+| **Frontend / Uploads** | [`UploadContext.jsx`](./frontend/src/context/UploadContext.jsx) | Per-upload status and retry, dismissible failed jobs, and a beforeunload confirmation while upload jobs remain |
 | **Network / Cache** | [`cacheInterceptor.js`](./frontend/src/network/cacheInterceptor.js) | Mutation-driven cache invalidation preventing desync |
 | **Backend / Route** | All controllers | `asyncHandler` wrapper preventing unhandled promise process crashes |
 | **Backend / Upload**| [`post.controller.js`](./Backend/src/controllers/post.controller.js) | Automatic Cloudinary asset deletion rollback on DB write failure |

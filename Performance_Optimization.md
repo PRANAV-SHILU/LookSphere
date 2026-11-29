@@ -23,6 +23,7 @@ A comprehensive record of every performance optimization applied to LookSphere, 
   - [2.4 Fixed-Height Media Containers & CLS Elimination](#24-fixed-height-media-containers--cls-elimination)
   - [2.5 Single-Active Viewport Decoupling: Coordinated Video Autoplay](#25-single-active-viewport-decoupling-coordinated-video-autoplay)
   - [2.6 Client-Side Canvas Pre-Upload Image Compression & Fast Selection](#26-client-side-canvas-pre-upload-image-compression--fast-selection)
+  - [2.7 Concurrent Post Upload Jobs & Status UI](#27-concurrent-post-upload-jobs--status-ui)
 - [3. CSS & Rendering Performance](#3-css--rendering-performance)
   - [3.1 GPU Hardware Acceleration](#31-gpu-hardware-acceleration)
   - [3.2 Content Visibility & Containment](#32-content-visibility--containment)
@@ -214,7 +215,7 @@ const isPlaying = isVideo && activeVideoId === post._id && !isParentModalOpen;
 
 ### 2.6 Client-Side Canvas Pre-Upload Image Compression & Fast Selection
 
-**Files:** [`frontend/src/utils/imageCompressor.js`](./frontend/src/utils/imageCompressor.js), [`frontend/src/components/UploadMediaModal.jsx`](./frontend/src/components/UploadMediaModal.jsx), [`frontend/src/pages/EditProfile.jsx`](./frontend/src/pages/EditProfile.jsx)
+**Files:** [`frontend/src/utils/imageCompressor.js`](./frontend/src/utils/imageCompressor.js), [`frontend/src/modals/UploadMediaModal.jsx`](./frontend/src/modals/UploadMediaModal.jsx), [`frontend/src/pages/EditProfile.jsx`](./frontend/src/pages/EditProfile.jsx)
 
 Raw smartphone camera photos shoot at **4000 × 3000px (12MP) to 108MP**, generating raw files between **8MB and 20MB**. Uploading raw files over mobile connections takes 8–25 seconds, hits payload size limits, and wastes cloud storage.
 
@@ -249,7 +250,7 @@ canvas.toBlob((blob) => resolve(new File([blob], file.name, { type: "image/jpeg"
    - 1080p to 2K is the proven sweet spot for digital display quality and speed.
 
 4. **Strategic Dimension Bounds: 2048px (Posts) vs. 1080px (Avatars):**
-   - **Post Uploads ([`UploadMediaModal.jsx`](./frontend/src/components/UploadMediaModal.jsx)): `2048px` @ 90% Quality**
+   - **Post Uploads ([`UploadMediaModal.jsx`](./frontend/src/modals/UploadMediaModal.jsx)): `2048px` @ 90% Quality**
      Posts are viewed in full-screen modals, multi-column desktop grids, and 4K screens. Capping at **2048px** preserves crisp detail for artwork and photography while cutting raw file size by **75% to 85%**.
    - **Profile Avatars ([`EditProfile.jsx`](./frontend/src/pages/EditProfile.jsx)): `1080px` @ 90% Quality**
      Profile avatars render in small 32–48px circles (feed/comments) and max 150px on profiles. Setting avatar bounds to **1080px** is 2–3× higher than ever rendered, keeping files under **150KB** so feeds with dozens of comments load instantly.
@@ -258,6 +259,12 @@ canvas.toBlob((blob) => resolve(new File([blob], file.name, { type: "image/jpeg"
 - **Instant Client-Side Processing (< 80ms):** Operates asynchronously on file selection. The UI never freezes.
 - **Graceful Size Validation Bypass:** A 12MB phone photo is converted to **~1.2MB** *before* the 10MB limit validation runs, preventing false rejections.
 - **Faster Uploads:** Slashing payload size by **~88%** speeds up network uploads by **4×–10×** on mobile connections.
+
+### 2.7 Concurrent Post Upload Jobs & Status UI
+
+**File:** [`frontend/src/context/UploadContext.jsx`](./frontend/src/context/UploadContext.jsx)
+
+The global upload provider tracks each post upload as an independent job, allowing users to start multiple uploads without waiting for earlier requests to finish. Separate draggable status cards identify each job by caption, alt text, or filename and expose retry and dismissal controls for failed uploads. This improves workflow flexibility; concurrent requests do not guarantee that each upload completes faster.
 
 ---
 
@@ -520,8 +527,9 @@ userSchema.pre("deleteOne", { document: true, query: false }, async function () 
 | [`frontend/index.html`](./frontend/index.html) | Cloudinary preconnect |
 | [`frontend/src/main.css`](./frontend/src/main.css) | GPU acceleration, content-visibility, containment, mobile layout overrides, profile tab gap breakpoint fix |
 | [`frontend/src/utils/imageCompressor.js`](./frontend/src/utils/imageCompressor.js) | Native Canvas pre-upload compression (2048px posts, 1080px avatars), sensor noise reduction, fast selection |
+| [`frontend/src/context/UploadContext.jsx`](./frontend/src/context/UploadContext.jsx) | Independent concurrent post uploads, per-job status cards, retry and failed-job dismissal |
 | [`frontend/src/utils/cloudinaryOptimizer.js`](./frontend/src/utils/cloudinaryOptimizer.js) | Regex folder safety, 1080p multi-codec video streaming (`vc_auto`), first-frame poster generation (`so_0`), URL transform merge |
-| [`frontend/src/components/UploadMediaModal.jsx`](./frontend/src/components/UploadMediaModal.jsx) | Pre-upload image compression before file size validation, 2048px 2K bounding, instant select |
+| [`frontend/src/modals/UploadMediaModal.jsx`](./frontend/src/modals/UploadMediaModal.jsx) | Pre-upload image compression before file size validation, 2048px 2K bounding, instant select |
 | [`frontend/src/pages/EditProfile.jsx`](./frontend/src/pages/EditProfile.jsx) | Pre-upload avatar compression (1080px), DataTransfer file replacement, instant select |
 | [`frontend/src/components/profile/ProfileTabGrid.jsx`](./frontend/src/components/profile/ProfileTabGrid.jsx) | Profile video grid streaming via `getOptimizedVideoUrl` capped at 1080p |
 | [`frontend/src/modals/PostDetailModal.jsx`](./frontend/src/modals/PostDetailModal.jsx) | Video modal streaming via `getOptimizedVideoUrl`, image detail viewing via `getOptimizedMediaUrl` (1440px) |

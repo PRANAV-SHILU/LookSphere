@@ -55,6 +55,7 @@ The frontend is crafted with React 19 and Vite for a lightning-fast development 
 - **Post Interactions & Modals:** Real-time Spark, Reshare, and Archive capabilities with optimistic updates, dedicated interactive user list modals ([`InteractionsListModal`](./src/modals/InteractionsListModal.jsx)) to inspect who sparked or reshared posts, and instant profile navigation.
 - **Cross-Tab Synchronization:** Interacting with posts immediately syncs across all media tabs (Images, Videos, Reshares, Archived, Sparks) and modal views without page reloads.
 - **Profile & Post Link Sharing:** Dedicated copy link buttons next to usernames, one-click post share links across feed/modal footers, and standalone post view pages ([`/posts/:id`](https://looksphere.vercel.app/explore)).
+- **Post Upload Manager:** Run multiple uploads at once, track each one in its own draggable card, retry failed uploads without selecting the file again, and get a browser confirmation before refreshing or closing while uploads remain active or retryable.
 - **Support & Inquiries:** Dedicated Contact Us portal ([`/contact-us`](https://looksphere.vercel.app/contact-us)) with category routing, media attachments (images/video), real-time ticket tracking under My Inquiries ([`/my-inquiries`](https://looksphere.vercel.app/my-inquiries)), and an admin moderation dashboard.
 - **Network Resiliency & Offline Detection:** Instant detection of offline state, zero-latency request short-circuiting, sanitized database driver error handling, cached profile fallback, and dynamic skeleton retry states.
 - **Privacy First:** Your data belongs to you. Advanced security features keep your conversations and content safe.
@@ -62,7 +63,7 @@ The frontend is crafted with React 19 and Vite for a lightning-fast development 
 ## ⚙️ How It Works
 
 1. **Secure Signup & Onboarding:** Your password is encrypted with 12 salt rounds before hitting our database. Create your custom credentials on [Register](https://looksphere.vercel.app/register) or [Login](https://looksphere.vercel.app/login) and start connecting immediately.
-2. **Upload Media:** Share images or videos with custom captions and alt-text for accessibility.
+2. **Upload Media:** Share images or videos with custom captions and alt-text for accessibility. Multiple post uploads can run at once; if one fails, retry it from its status card without choosing the file again.
 3. **Discover & Engage:** Explore the Feed ([`/feed`](https://looksphere.vercel.app/feed)), search for creators ([`/creators`](https://looksphere.vercel.app/creators)), spark, reshare, or archive posts, inspect who reacted via interaction list modals, open dedicated post URLs ([`/posts/:id`](https://looksphere.vercel.app/explore)), and see impression counts grow.
 4. **Get Support:** Submit inquiries or feedback directly through the Contact Us desk ([`/contact-us`](https://looksphere.vercel.app/contact-us)). You will receive admin responses directly on your My Inquiries page ([`/my-inquiries`](https://looksphere.vercel.app/my-inquiries)) directly on your portal.
 

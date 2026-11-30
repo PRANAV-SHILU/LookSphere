@@ -1,0 +1,315 @@
+# LookSphere SEO Audit and Implementation Plan
+
+## Audit summary
+
+The frontend production build passes. This document records the SEO audit, confirmed issues, implementation plan, personal-branding strategy, and validation checklist.
+
+The goal is to improve visibility for:
+
+- `LookSphere`
+- `Look Sphere`
+- `LookSphere Vercel`
+- `Pranav Shilu`
+- `LookSphere by Pranav Shilu`
+
+No ranking position can be guaranteed. The strongest path is a dedicated personal-brand page, server-rendered or prerendered metadata, correct indexing signals, useful content, and authoritative external links.
+
+## Confirmed technical issues
+
+### High priority
+
+- [ ] Resolve the SPA metadata limitation. Vercel currently rewrites every URL to the same `index.html`, while route metadata is added later by React.
+- [ ] Add SSR, SSG, or prerendering for public routes.
+- [ ] Ensure public profile and post pages return meaningful HTML before client-side JavaScript runs.
+- [ ] Extend `useDocumentMetadata` to update all route-specific Open Graph and Twitter fields.
+- [ ] Fix Twitter metadata attributes from `property="twitter:*"` to `name="twitter:*"`.
+- [ ] Normalize canonical URLs to origin plus pathname without query strings or hashes.
+- [ ] Remove invalid and private URLs from the sitemap.
+- [ ] Add `noindex, nofollow` to private, administrative, authentication, and error pages.
+
+### Medium priority
+
+- [ ] Make post structured-data URLs consistent between the post page and post modal.
+- [ ] Avoid emitting incomplete JSON-LD with empty or `"Unknown"` author data.
+- [ ] Add `og:image:alt`, Twitter image alt text, image dimensions, and stable social preview assets.
+- [ ] Replace reliance on `meta keywords` with useful visible content, headings, internal links, and structured data.
+- [ ] Add a dedicated `Person` entity for Pranav Shilu.
+- [ ] Add `ProfilePage` structured data to the developer profile page.
+- [ ] Add stronger internal links from About, Home, Footer, and project content to the developer page.
+
+## File-level findings
+
+### [frontend/index.html](frontend/index.html)
+
+- [x] Homepage title, description, author, canonical, Open Graph, and JSON-LD are present.
+- [ ] Replace Twitter `property` attributes with `name` attributes.
+- [ ] Add complete Twitter card metadata.
+- [ ] Add `og:image:alt`.
+- [ ] Keep homepage JSON-LD aligned with the visible page content.
+- [ ] Add a stronger `Person` entity for Pranav Shilu.
+
+### [frontend/src/hooks/useDocumentMetadata.js](frontend/src/hooks/useDocumentMetadata.js)
+
+- [x] Page-level metadata is centralized in one hook.
+- [ ] Update `og:image` dynamically.
+- [ ] Update `og:type` dynamically.
+- [ ] Update Twitter card, title, description, URL, image, and image alt metadata.
+- [ ] Use a clean canonical URL based on the pathname.
+- [ ] Ensure only one canonical element exists.
+- [ ] Ensure route transitions do not restore stale metadata.
+- [ ] Keep `noindex` behavior explicit for private and error pages.
+
+### [frontend/public/sitemap.xml](frontend/public/sitemap.xml)
+
+- [ ] Remove `/posts`; the application defines `/posts/:id`, not `/posts`.
+- [ ] Remove `/settings`.
+- [ ] Remove `/my-inquiries`.
+- [ ] Review `/feed` and `/explore`; only include them if they are genuinely public and indexable.
+- [ ] Add `/pranav-shilu` after creating the page.
+- [ ] Add public profile URLs only when they are stable, useful, and indexable.
+- [ ] Add public post URLs only when their content is available without authentication.
+- [ ] Keep every sitemap URL canonical and returning HTTP 200.
+
+### [frontend/public/robots.txt](frontend/public/robots.txt)
+
+- [ ] Keep the sitemap declaration.
+- [ ] Block crawling of `/admin/`.
+- [ ] Block crawling of private account paths where appropriate.
+- [ ] Do not use robots.txt as a replacement for `noindex`; use both correctly.
+
+### [frontend/vercel.json](frontend/vercel.json)
+
+- [ ] Keep SPA fallback behavior only for routes that need it.
+- [ ] Add a server-side or prerendered metadata strategy for public pages.
+- [ ] Confirm that static assets, sitemap, robots.txt, and social images are not intercepted incorrectly.
+
+### [frontend/src/routes/router.jsx](frontend/src/routes/router.jsx)
+
+- [x] Public and authenticated routes are defined centrally.
+- [ ] Explicitly classify routes as public-indexable, public-noindex, or authenticated-noindex.
+- [ ] Review the optional `/profile/:username?` route for public indexing behavior.
+- [ ] Ensure every public route has a unique title, description, canonical, and structured-data strategy.
+
+### [frontend/src/loaders/authLoader.jsx](frontend/src/loaders/authLoader.jsx)
+
+- [x] Authentication redirects are implemented.
+- [ ] Confirm that authenticated routes cannot accidentally appear in the sitemap.
+- [ ] Ensure crawlers do not receive indexable-looking private page content.
+- [ ] Use `noindex` on pages that can be reached but should not appear in search.
+
+### [frontend/src/pages/Profile.jsx](frontend/src/pages/Profile.jsx)
+
+- [x] Dynamic profile title and description are present.
+- [ ] Add `ProfilePage` JSON-LD for public profiles.
+- [ ] Add a canonical URL based on the username.
+- [ ] Add stable public profile metadata before React hydration.
+- [ ] Ensure private profiles are not indexed.
+
+### [frontend/src/pages/PostDetail.jsx](frontend/src/pages/PostDetail.jsx)
+
+- [x] Dynamic post title, description, and `SocialMediaPosting` JSON-LD are present.
+- [ ] Make the structured-data URL match the canonical route exactly.
+- [ ] Validate author, image, date, and caption before emitting JSON-LD.
+- [ ] Add server-rendered or prerendered metadata for share previews.
+
+### [frontend/src/modals/PostDetailModal.jsx](frontend/src/modals/PostDetailModal.jsx)
+
+- [ ] Avoid creating structured data that conflicts with the main post page.
+- [ ] Use one canonical post URL.
+- [ ] Remove modal-only JSON-LD if the post page already owns the structured data.
+
+### [frontend/src/components/about/AboutDeveloper.jsx](frontend/src/components/about/AboutDeveloper.jsx)
+
+- [x] Visible Pranav Shilu branding and external profile links exist.
+- [ ] Link to a dedicated `/pranav-shilu` page.
+- [ ] Add a real developer biography and professional focus.
+- [ ] Add a professional image with descriptive alt text.
+- [ ] Keep GitHub and LinkedIn identity details consistent.
+
+### [frontend/src/utils/aboutData.js](frontend/src/utils/aboutData.js)
+
+- [ ] Add structured personal-brand information:
+  - [ ] Full name
+  - [ ] Professional title
+  - [ ] Biography
+  - [ ] Profile image
+  - [ ] GitHub URL
+  - [ ] LinkedIn URL
+  - [ ] LookSphere relationship
+- [ ] Reuse the same identity information in visible content and JSON-LD.
+
+## Personal-branding implementation plan
+
+### Create a dedicated developer page
+
+Create:
+
+`/pranav-shilu`
+
+Recommended title:
+
+`Pranav Shilu — Full-Stack Developer and Creator of LookSphere`
+
+Recommended page content:
+
+- [ ] H1: `Pranav Shilu`
+- [ ] Professional title: `Full-Stack Developer and Creator of LookSphere`
+- [ ] Biography written in natural language.
+- [ ] Explanation of how and why LookSphere was built.
+- [ ] Technologies used in LookSphere.
+- [ ] Project timeline and roadmap.
+- [ ] GitHub and LinkedIn links.
+- [ ] Link to LookSphere.
+- [ ] Professional profile image.
+- [ ] Contact or collaboration call to action.
+- [ ] `Person` JSON-LD.
+- [ ] `ProfilePage` JSON-LD.
+- [ ] Canonical URL.
+- [ ] Open Graph and Twitter metadata.
+
+### Maintain entity consistency
+
+Use the same identity wording across all profiles:
+
+> Pranav Shilu — Full-Stack Developer and Creator of LookSphere
+
+Add links between:
+
+- [ ] GitHub profile
+- [ ] LinkedIn profile
+- [ ] Resume or portfolio
+- [ ] GitHub LookSphere README
+- [ ] Developer articles
+- [ ] Other professional profiles
+- [ ] The LookSphere developer page
+
+## Content strategy
+
+Create useful, indexable pages instead of repeating keywords:
+
+- [ ] How Pranav Shilu built LookSphere
+- [ ] LookSphere MERN stack architecture
+- [ ] LookSphere features and roadmap
+- [ ] LookSphere security and privacy
+- [ ] LookSphere release notes
+- [ ] LookSphere technical case study
+- [ ] Pranav Shilu developer portfolio
+
+Every public content page should have:
+
+- [ ] One descriptive H1.
+- [ ] A unique title.
+- [ ] A unique meta description.
+- [ ] A clean canonical URL.
+- [ ] Useful visible text.
+- [ ] Internal links.
+- [ ] Appropriate structured data.
+- [ ] Descriptive image alt text.
+- [ ] A clear next action for visitors.
+
+## Phased delivery plan
+
+### Phase 1 — Technical SEO corrections
+
+- [ ] Correct Twitter metadata.
+- [ ] Complete dynamic metadata handling.
+- [ ] Normalize canonical URLs.
+- [ ] Correct sitemap URLs.
+- [ ] Add private-page `noindex`.
+- [ ] Fix post structured-data URL consistency.
+- [ ] Add focused tests for metadata updates and cleanup.
+
+### Phase 2 — Personal-brand page
+
+- [ ] Create `/pranav-shilu`.
+- [ ] Add visible professional biography.
+- [ ] Add `Person` and `ProfilePage` JSON-LD.
+- [ ] Add profile image and social links.
+- [ ] Link to the page from Home, About, Footer, and relevant project content.
+
+### Phase 3 — Rendering and crawlability
+
+Choose one:
+
+- [ ] Migrate public routes to SSR/SSG with Next.js or a comparable framework.
+- [ ] Add a Vite-compatible prerendering solution.
+- [ ] Add server-generated metadata for public profiles and posts.
+
+### Phase 4 — Authority and distribution
+
+- [ ] Update GitHub profile.
+- [ ] Update LinkedIn profile.
+- [ ] Add LookSphere to the portfolio and resume.
+- [ ] Improve the LookSphere GitHub README.
+- [ ] Publish technical articles linking to the canonical developer page.
+- [ ] Keep name, role, project name, and URLs consistent everywhere.
+
+### Phase 5 — Monitoring
+
+- [ ] Verify the domain in Google Search Console.
+- [ ] Submit the sitemap.
+- [ ] Verify the domain in Bing Webmaster Tools.
+- [ ] Inspect the homepage URL.
+- [ ] Inspect `/pranav-shilu`.
+- [ ] Inspect representative profile URLs.
+- [ ] Inspect representative post URLs.
+- [ ] Monitor impressions for `Pranav Shilu`.
+- [ ] Monitor impressions for `LookSphere`.
+- [ ] Monitor clicks and click-through rate.
+- [ ] Monitor canonical conflicts and crawl errors.
+
+## Validation checklist
+
+### Build and code quality
+
+- [x] Run `npm run build` from `frontend`.
+- [ ] Run the configured linter after metadata changes.
+- [ ] Add focused metadata tests.
+- [ ] Confirm no unrelated files are modified.
+
+### HTML and metadata
+
+- [ ] Inspect initial server HTML for every public page.
+- [ ] Confirm each public page has exactly one canonical.
+- [ ] Confirm each page has a unique title.
+- [ ] Confirm each page has a useful description.
+- [ ] Confirm Open Graph title, description, URL, and image are correct.
+- [ ] Confirm Twitter card metadata uses `name` attributes.
+- [ ] Confirm private pages use `noindex`.
+
+### Structured data
+
+- [ ] Validate homepage JSON-LD.
+- [ ] Validate developer `Person` JSON-LD.
+- [ ] Validate developer `ProfilePage` JSON-LD.
+- [ ] Validate public profile JSON-LD.
+- [ ] Validate public post JSON-LD.
+- [ ] Remove incomplete or conflicting JSON-LD.
+
+### Crawling and sharing
+
+- [ ] Confirm `robots.txt` is reachable.
+- [ ] Confirm `sitemap.xml` is reachable.
+- [ ] Confirm every sitemap URL returns 200.
+- [ ] Confirm no private URL appears in the sitemap.
+- [ ] Test Facebook/Open Graph previews.
+- [ ] Test Twitter/X card previews.
+- [ ] Test direct refresh of every public route.
+- [ ] Test route transitions without stale metadata.
+
+### Performance and accessibility
+
+- [ ] Run Lighthouse SEO.
+- [ ] Run Lighthouse accessibility.
+- [ ] Confirm meaningful image alt text.
+- [ ] Confirm semantic heading hierarchy.
+- [ ] Confirm important text is present in the DOM.
+- [ ] Confirm mobile layout and Core Web Vitals remain healthy.
+
+## Expected outcome
+
+The implementation should create a clear entity relationship:
+
+`Pranav Shilu` → `creator and developer` → `LookSphere` → `official project website`
+
+This improves the probability that searches for `Pranav Shilu`, `LookSphere`, and related phrases associate the project and the person correctly. Ranking improvements will depend on crawlability, content quality, indexing, user engagement, and external authority over time.

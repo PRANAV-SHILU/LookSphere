@@ -15,7 +15,7 @@ A comprehensive record of every performance optimization applied to LookSphere, 
   - [1.1 Brotli & DEFLATE Payload Compression (Backend)](#11-brotli--deflate-payload-compression-backend)
   - [1.2 Cloudinary Preconnect (Frontend)](#12-cloudinary-preconnect-frontend)
   - [1.3 In-Memory Request Caching (Frontend)](#13-in-memory-request-caching-frontend)
-  - [1.4 Micro-Batch Ingestion (5–10 Posts per Query)](#14-micro-batch-ingestion-510-posts-per-query)
+  - [1.4 Chunked Feed & Profile Loading](#14-chunked-feed--profile-loading)
 - [2. Media Optimization](#2-media-optimization)
   - [2.1 High-Throughput Multi-Codec 1080p Video Streaming Pipeline](#21-high-throughput-multi-codec-1080p-video-streaming-pipeline)
   - [2.2 Deferred Video DOM Rendering & so_0 Poster Extraction](#22-deferred-video-dom-rendering--so_0-poster-extraction)
@@ -98,18 +98,13 @@ if (config.method.toLowerCase() === "get" && !isSearchQuery) { ... }
 
 ---
 
-### 1.4 Micro-Batch Ingestion (5–10 Posts per Query)
+### 1.4 Chunked Feed & Profile Loading
 
-**Files:** [`frontend/src/loaders/feedLoader.jsx`](./frontend/src/loaders/feedLoader.jsx), [`frontend/src/pages/Feed.jsx`](./frontend/src/pages/Feed.jsx), [`Backend/src/controllers/post.controller.js`](./Backend/src/controllers/post.controller.js)  
-> 📖 *For throughput benchmarks and memory footprint analysis, see [Algorithms: Micro-Batch Ingestion Pipeline](./Algorithms.md#12-micro-batch-ingestion-pipeline-510-posts-per-query).*
+**Files:** [`frontend/src/loaders/feedLoader.jsx`](./frontend/src/loaders/feedLoader.jsx), [`frontend/src/pages/Feed.jsx`](./frontend/src/pages/Feed.jsx), [`frontend/src/pages/Explore.jsx`](./frontend/src/pages/Explore.jsx), [`frontend/src/pages/Profile.jsx`](./frontend/src/pages/Profile.jsx), [`Backend/src/controllers/post.controller.js`](./Backend/src/controllers/post.controller.js), [`Backend/src/controllers/user.controller.js`](./Backend/src/controllers/user.controller.js)
 
-Instead of pulling monolithic 50-to-100-post payloads that stall mobile browsers, LookSphere intentionally bounds feed ingestion to small, high-velocity micro-batches of **5 to 10 posts per network round-trip**.
+The Feed fetches 10 posts per page, Explore fetches 20, and profile pages return the first 12 images and 12 videos. Profile grids request the next 12 items as the user approaches the end of the current list. Each response includes totals so loading stops when there are no more posts.
 
-**Impact:**
-- **Sub-100ms First Contentful Paint (FCP):** React parses, renders, and hydrates 5 to 10 lightweight DOM nodes in single-digit milliseconds, eliminating the main-thread freeze that occurs when mounting 50+ rich media post components simultaneously.
-- **Reduced Memory & GPU Footprint:** Decoding 50 image bitmaps and preparing 50 video poster buffers simultaneously consumes hundreds of megabytes of mobile VRAM. Fetching 5–10 posts keeps initial heap memory under 15MB.
-- **Instant Network Streaming:** A 5-post JSON payload (compressed via Brotli to ~4KB–8KB) transfers across the network in a single TCP packet burst without hitting fragmentation or packet loss penalties.
-- **Just-In-Time Pipeline Concurrency:** Because the `IntersectionObserver` sentinel pre-fetches the next batch 5 posts before reaching the end, the user experiences a continuous, seamless infinite scroll without ever waiting for a heavy upfront download.
+This keeps profile media requests bounded and lets the interface render the first batch without waiting for the user's entire gallery to download.
 
 ---
 
@@ -117,7 +112,7 @@ Instead of pulling monolithic 50-to-100-post payloads that stall mobile browsers
 
 ### 2.1 High-Throughput Multi-Codec 1080p Video Streaming Pipeline
 
-**Files:** [`frontend/src/utils/cloudinaryOptimizer.js`](./frontend/src/utils/cloudinaryOptimizer.js), [`frontend/src/pages/Feed.jsx`](./frontend/src/pages/Feed.jsx), [`frontend/src/pages/Explore.jsx`](./frontend/src/pages/Explore.jsx), [`frontend/src/components/profile/ProfileTabGrid.jsx`](./frontend/src/components/profile/ProfileTabGrid.jsx), [`frontend/src/modals/PostDetailModal.jsx`](./frontend/src/modals/PostDetailModal.jsx)
+**Files:** [`frontend/src/utils/cloudinaryOptimizer.js`](./frontend/src/utils/cloudinaryOptimizer.js), [`frontend/src/pages/Feed.jsx`](./frontend/src/pages/Feed.jsx), [`frontend/src/pages/Explore.jsx`](./frontend/src/pages/Explore.jsx), [`frontend/src/pages/PostDetail.jsx`](./frontend/src/pages/PostDetail.jsx), [`frontend/src/components/profile/ProfileTabGrid.jsx`](./frontend/src/components/profile/ProfileTabGrid.jsx), [`frontend/src/modals/PostDetailModal.jsx`](./frontend/src/modals/PostDetailModal.jsx), [`frontend/src/components/dashboard/LatestPostsTab.jsx`](./frontend/src/components/dashboard/LatestPostsTab.jsx), [`frontend/src/components/admin/ContactCard.jsx`](./frontend/src/components/admin/ContactCard.jsx)
 
 Rather than streaming raw, uncompressed 4K camera videos (50MB–100MB) that stall mobile browsers, LookSphere routes video playback through Cloudinary's dynamic CDN transcoding engine:
 
@@ -136,7 +131,7 @@ getOptimizedVideoUrl(url, { maxResolution: 1080 }); // -> w_1080,c_limit,vc_auto
 3. **Perceptual Compression (`q_auto`):** Discards imperceptible data while preserving sharp motion clarity.
 4. **Adaptive Container (`f_auto`):** Serves the optimal stream container (MP4, WebM) per browser.
 
-**Impact:** Streaming payloads drop by **60% to 80%**, video startup latency drops to **< 300ms**, and mobile playback runs stutter-free across Feed, Explore, Profile Grid, and Modals.
+**Impact:** Cloudinary can deliver optimized video streams across Feed, Explore, Post Detail, Profile Grid, Modals, and admin previews.
 
 ---
 

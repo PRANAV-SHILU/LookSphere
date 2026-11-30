@@ -6,7 +6,10 @@ import {
   Info,
 } from "lucide-react";
 import { PageLoader, BackButton } from "../shared-components/shared-components";
-import { getVideoPosterUrl } from "../utils/cloudinaryOptimizer";
+import {
+  getOptimizedVideoUrl,
+  getVideoPosterUrl,
+} from "../utils/cloudinaryOptimizer";
 import PostDetailModal from "../modals/PostDetailModal";
 import PostInteractions from "../components/post/PostInteractions";
 import { trackPostImpression } from "../services/postService";
@@ -248,7 +251,7 @@ function PostCard({ post }) {
         {isVideo ? (
           <video
             ref={videoRef}
-            src={post.mediaUrl}
+            src={getOptimizedVideoUrl(post.mediaUrl, { maxResolution: 1080 })}
             aria-label={post.altText || post.caption || "Video post"}
             poster={getVideoPosterUrl(post.mediaUrl, 600)}
             preload="metadata"

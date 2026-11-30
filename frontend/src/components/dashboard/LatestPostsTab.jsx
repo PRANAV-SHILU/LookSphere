@@ -3,7 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { Eye, User } from "lucide-react";
 import PostDetailModal from "../../modals/PostDetailModal";
 import { trackPostImpression } from "../../services/postService";
-import { getVideoPosterUrl } from "../../utils/cloudinaryOptimizer";
+import {
+  getOptimizedVideoUrl,
+  getVideoPosterUrl,
+} from "../../utils/cloudinaryOptimizer";
 import {
   syncPostInteraction,
   applyPostInteraction,
@@ -39,7 +42,7 @@ const DashboardVideoCard = memo(function DashboardVideoCard({ post }) {
         <video
           ref={videoRef}
           aria-label={post.altText || post.caption || "Video post - LookSphere"}
-          src={`${post.mediaUrl}#t=1.0`}
+          src={`${getOptimizedVideoUrl(post.mediaUrl, { maxResolution: 1080 })}#t=1.0`}
           className="w-full h-full object-cover"
           muted
           loop

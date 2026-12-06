@@ -18,19 +18,21 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 
 ### High priority
 
-- [ ] Resolve the SPA metadata limitation. Vercel currently rewrites every URL to the same `index.html`, while route metadata is added later by React.
+- [ ] Resolve the SPA metadata limitation. Vercel currently rewrites every URL to the same `index.html`, while route metadata is added later by React. (Phase 3)
 - [ ] Add SSR, SSG, or prerendering for public routes.
 - [ ] Ensure public profile and post pages return meaningful HTML before client-side JavaScript runs.
-- [ ] Extend `useDocumentMetadata` to update all route-specific Open Graph and Twitter fields.
-- [ ] Fix Twitter metadata attributes from `property="twitter:*"` to `name="twitter:*"`.
-- [ ] Normalize canonical URLs to origin plus pathname without query strings or hashes.
-- [ ] Remove invalid and private URLs from the sitemap.
-- [ ] Add `noindex, nofollow` to private, administrative, authentication, and error pages.
+- [x] Extend `useDocumentMetadata` to update all route-specific Open Graph and Twitter fields.
+- [x] Fix Twitter metadata attributes from `property="twitter:*"` to `name="twitter:*"`.
+- [x] Normalize canonical URLs to origin plus pathname without query strings or hashes.
+- [x] Remove invalid and private URLs from the sitemap.
+- [x] Add `noindex, nofollow` to private, administrative, authentication, and error pages.
+
+> **Rendering caveat:** These route-specific signals are set by React after hydration. The initial HTML still has the SPA's generic metadata until Phase 3 adds server rendering or prerendering.
 
 ### Medium priority
 
-- [ ] Make post structured-data URLs consistent between the post page and post modal.
-- [ ] Avoid emitting incomplete JSON-LD with empty or `"Unknown"` author data.
+- [x] Make post structured-data URLs consistent; only the direct post page emits its canonical post URL.
+- [x] Avoid emitting incomplete JSON-LD with empty or `"Unknown"` author data.
 - [ ] Add `og:image:alt`, Twitter image alt text, image dimensions, and stable social preview assets.
 - [ ] Replace reliance on `meta keywords` with useful visible content, headings, internal links, and structured data.
 - [ ] Add a dedicated `Person` entity for Pranav Shilu.
@@ -42,38 +44,39 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 ### [frontend/index.html](frontend/index.html)
 
 - [x] Homepage title, description, author, canonical, Open Graph, and JSON-LD are present.
-- [ ] Replace Twitter `property` attributes with `name` attributes.
-- [ ] Add complete Twitter card metadata.
-- [ ] Add `og:image:alt`.
+- [x] Replace Twitter `property` attributes with `name` attributes.
+- [x] Add complete Twitter card metadata.
+- [x] Add `og:image:alt`.
 - [ ] Keep homepage JSON-LD aligned with the visible page content.
 - [ ] Add a stronger `Person` entity for Pranav Shilu.
 
 ### [frontend/src/hooks/useDocumentMetadata.js](frontend/src/hooks/useDocumentMetadata.js)
 
 - [x] Page-level metadata is centralized in one hook.
-- [ ] Update `og:image` dynamically.
-- [ ] Update `og:type` dynamically.
-- [ ] Update Twitter card, title, description, URL, image, and image alt metadata.
-- [ ] Use a clean canonical URL based on the pathname.
-- [ ] Ensure only one canonical element exists.
-- [ ] Ensure route transitions do not restore stale metadata.
-- [ ] Keep `noindex` behavior explicit for private and error pages.
+- [x] Update `og:image` dynamically.
+- [x] Update `og:type` dynamically.
+- [x] Update Twitter card, title, description, URL, image, and image alt metadata.
+- [x] Use a clean canonical URL based on the pathname.
+- [x] Ensure only one canonical element exists.
+- [x] Ensure route transitions do not restore stale metadata.
+- [x] Keep `noindex` behavior explicit for private and error pages.
 
 ### [frontend/public/sitemap.xml](frontend/public/sitemap.xml)
 
-- [ ] Remove `/posts`; the application defines `/posts/:id`, not `/posts`.
-- [ ] Remove `/settings`.
-- [ ] Remove `/my-inquiries`.
-- [ ] Review `/feed` and `/explore`; only include them if they are genuinely public and indexable.
+- [x] Remove `/posts`; the application defines `/posts/:id`, not `/posts`.
+- [x] Remove `/settings`.
+- [x] Remove `/my-inquiries`.
+- [x] Include `/feed`, `/explore`, and `/creators`; these routes are guest-accessible and indexable.
+- [x] Keep `/login` and `/register` out of the sitemap because they are intentionally `noindex`.
 - [ ] Add `/pranav-shilu` after creating the page.
 - [ ] Add public profile URLs only when they are stable, useful, and indexable.
-- [ ] Add public post URLs only when their content is available without authentication.
+- [ ] Generate sitemap entries for individual `/posts/:id` pages; `/posts` by itself is not a valid route.
 - [ ] Keep every sitemap URL canonical and returning HTTP 200.
 
 ### [frontend/public/robots.txt](frontend/public/robots.txt)
 
-- [ ] Keep the sitemap declaration.
-- [ ] Block crawling of `/admin/`.
+- [x] Keep the sitemap declaration.
+- [x] Block crawling of `/admin/`.
 - [ ] Block crawling of private account paths where appropriate.
 - [ ] Do not use robots.txt as a replacement for `noindex`; use both correctly.
 
@@ -211,13 +214,14 @@ Every public content page should have:
 
 ### Phase 1 — Technical SEO corrections
 
-- [ ] Correct Twitter metadata.
-- [ ] Complete dynamic metadata handling.
-- [ ] Normalize canonical URLs.
-- [ ] Correct sitemap URLs.
-- [ ] Add private-page `noindex`.
-- [ ] Fix post structured-data URL consistency.
-- [ ] Add focused tests for metadata updates and cleanup.
+- [x] Correct Twitter metadata.
+- [x] Complete dynamic metadata handling, including route-specific social image and tag cleanup.
+- [x] Normalize canonical URLs.
+- [x] Correct sitemap URLs and keep only public indexable routes.
+- [x] Add private-page `noindex`.
+- [x] Fix post structured-data URL consistency and omit invalid entities.
+- [x] Add focused tests for canonical URLs, safe images, and post structured data.
+- [x] Verify client-side metadata transitions in a browser.
 
 ### Phase 2 — Personal-brand page
 
@@ -263,9 +267,9 @@ Choose one:
 ### Build and code quality
 
 - [x] Run `npm run build` from `frontend`.
-- [ ] Run the configured linter after metadata changes.
-- [ ] Add focused metadata tests.
-- [ ] Confirm no unrelated files are modified.
+- [x] Run ESLint on all changed JavaScript files.
+- [x] Add focused metadata tests and run `npm run test:seo`.
+- [x] Confirm only SEO audit/implementation files are modified.
 
 ### HTML and metadata
 
@@ -274,8 +278,8 @@ Choose one:
 - [ ] Confirm each page has a unique title.
 - [ ] Confirm each page has a useful description.
 - [ ] Confirm Open Graph title, description, URL, and image are correct.
-- [ ] Confirm Twitter card metadata uses `name` attributes.
-- [ ] Confirm private pages use `noindex`.
+- [x] Confirm Twitter card metadata uses `name` attributes.
+- [x] Confirm private pages use `noindex` after React mounts.
 
 ### Structured data
 
@@ -283,15 +287,15 @@ Choose one:
 - [ ] Validate developer `Person` JSON-LD.
 - [ ] Validate developer `ProfilePage` JSON-LD.
 - [ ] Validate public profile JSON-LD.
-- [ ] Validate public post JSON-LD.
-- [ ] Remove incomplete or conflicting JSON-LD.
+- [x] Validate public post JSON-LD generation and canonical URL with focused tests.
+- [x] Remove incomplete or conflicting post-modal JSON-LD.
 
 ### Crawling and sharing
 
 - [ ] Confirm `robots.txt` is reachable.
 - [ ] Confirm `sitemap.xml` is reachable.
 - [ ] Confirm every sitemap URL returns 200.
-- [ ] Confirm no private URL appears in the sitemap.
+- [x] Confirm no private or invalid URL appears in the sitemap.
 - [ ] Test Facebook/Open Graph previews.
 - [ ] Test Twitter/X card previews.
 - [ ] Test direct refresh of every public route.
@@ -305,6 +309,15 @@ Choose one:
 - [ ] Confirm semantic heading hierarchy.
 - [ ] Confirm important text is present in the DOM.
 - [ ] Confirm mobile layout and Core Web Vitals remain healthy.
+
+### Phase 1 verification record
+
+- `npm run build` — passed.
+- `npm run test:seo` — passed (4 tests), including guest access for feed, explore, creators, login, register, and individual post routes, while private settings still redirect to login.
+- `npx eslint` on every changed JavaScript file — passed.
+- Sitemap/robots validation — passed; sitemap XML parses and contains 10 public indexable URLs, including feed, explore, and creators, with no private or invalid paths.
+- Browser route-transition check — passed; `/about-us?track=1#section` canonicalized to `/about-us`, exactly one canonical remained, login switched robots to `noindex, nofollow`, and navigating back restored `index, follow`.
+- Local preview logged 404s for Vercel Analytics and Speed Insights scripts; those platform-provided scripts are not served by Vite preview and did not affect SEO checks.
 
 ## Expected outcome
 

@@ -1,117 +1,194 @@
 import { useEffect } from "react";
+import {
+  getCanonicalUrl,
+  resolveMetadataImage,
+} from "../utils/seoMetadata.js";
+
+const DEFAULT_DESCRIPTION =
+  "LookSphere is a next-gen social media platform by Pranav Shilu. Share photos, videos, connect with creators, and explore trending content. LookSphere by Pranav Shilu.";
+const DEFAULT_IMAGE_ALT = "LookSphere social media platform by Pranav Shilu";
 
 export default function useDocumentMetadata(
   title,
-  description = "LookSphere is a next-gen social media platform by Pranav Shilu. Share photos, videos, connect with creators, and explore trending content. LookSphere by Pranav Shilu.",
-  noindex = false
+  description = DEFAULT_DESCRIPTION,
+  noindex = false,
+  options = {},
 ) {
+  const {
+    image,
+    imageAlt = DEFAULT_IMAGE_ALT,
+    openGraphType = "website",
+    twitterCard = "summary_large_image",
+  } = options;
+
   useEffect(() => {
     const originalTitle = document.title;
-
-    // Title MUST NOT contain Pranav Shilu
     const finalTitle = title ? `${title} · LookSphere` : "LookSphere";
+    const finalDescription =
+      description || `Explore ${title || "pages"} on LookSphere.`;
+    const canonicalUrl = getCanonicalUrl(window.location);
+    const imageUrl = resolveMetadataImage(
+      image,
+      window.location.origin,
+    );
+
     document.title = finalTitle;
 
-    // Ensure description always ends with "LookSphere by Pranav Shilu"
-    let finalDesc = description || `Explore ${title || "pages"} on LookSphere.`;
-    if (!finalDesc.toLowerCase().includes("looksphere by pranav shilu")) {
-      finalDesc += " LookSphere by Pranav Shilu.";
-    }
-
-    const currentUrl = window.location.href;
-
-    const setMetaTag = (selector, attribute, value, content) => {
+    const updateTag = (selector, attribute, value, content) => {
       let element = document.querySelector(selector);
-      let originalContent = null;
-      let created = false;
+      const created = !element;
+      const originalValue = element?.getAttribute("content") ?? null;
 
       if (!element) {
         element = document.createElement("meta");
         element.setAttribute(attribute, value);
         document.head.appendChild(element);
-        created = true;
-      } else {
-        originalContent = element.getAttribute("content");
       }
+
       element.setAttribute("content", content);
-
-      return { element, originalContent, created };
+      return { element, created, originalValue };
     };
 
-    const setLinkTag = (rel, href) => {
-      let element = document.querySelector(`link[rel="${rel}"]`);
-      let originalHref = null;
-      let created = false;
-
-      if (!element) {
-        element = document.createElement("link");
-        element.setAttribute("rel", rel);
-        document.head.appendChild(element);
-        created = true;
-      } else {
-        originalHref = element.getAttribute("href");
-      }
-      element.setAttribute("href", href);
-
-      return { element, originalHref, created };
-    };
-
-    const tags = [
-      setMetaTag('meta[name="description"]', "name", "description", finalDesc),
-      setMetaTag('meta[name="author"]', "name", "author", "Pranav Shilu"),
-      setMetaTag(
-        'meta[name="keywords"]',
+    const metadataTags = [
+      updateTag(
+        'meta[name="description"]',
         "name",
-        "keywords",
-        "LookSphere, Pranav Shilu, LookSphere Vercel, Vercel, LookSphere by Pranav Shilu, Look Sphere, social media platform, video sharing, MERN stack social media",
+        "description",
+        finalDescription,
       ),
-      setMetaTag(
+      updateTag('meta[name="author"]', "name", "author", "Pranav Shilu"),
+      updateTag(
+        'meta[name="robots"]',
+        "name",
+        "robots",
+        noindex ? "noindex, nofollow" : "index, follow",
+      ),
+      updateTag(
+        'meta[property="og:type"]',
+        "property",
+        "og:type",
+        openGraphType,
+      ),
+      updateTag(
         'meta[property="og:title"]',
         "property",
         "og:title",
         finalTitle,
       ),
-      setMetaTag(
+      updateTag(
         'meta[property="og:description"]',
         "property",
         "og:description",
-        finalDesc,
+        finalDescription,
       ),
-      setMetaTag(
+      updateTag(
         'meta[property="og:site_name"]',
         "property",
         "og:site_name",
         "LookSphere by Pranav Shilu",
       ),
-      setMetaTag('meta[property="og:url"]', "property", "og:url", currentUrl),
-      setMetaTag(
-        'meta[property="twitter:url"]',
+      updateTag(
+        'meta[property="og:url"]',
         "property",
+        "og:url",
+        canonicalUrl,
+      ),
+      updateTag(
+        'meta[property="og:image"]',
+        "property",
+        "og:image",
+        imageUrl,
+      ),
+      updateTag(
+        'meta[property="og:image:alt"]',
+        "property",
+        "og:image:alt",
+        imageAlt,
+      ),
+      updateTag(
+        'meta[name="twitter:card"]',
+        "name",
+        "twitter:card",
+        twitterCard,
+      ),
+      updateTag(
+        'meta[name="twitter:title"]',
+        "name",
+        "twitter:title",
+        finalTitle,
+      ),
+      updateTag(
+        'meta[name="twitter:description"]',
+        "name",
+        "twitter:description",
+        finalDescription,
+      ),
+      updateTag(
+        'meta[name="twitter:url"]',
+        "name",
         "twitter:url",
-        currentUrl,
+        canonicalUrl,
+      ),
+      updateTag(
+        'meta[name="twitter:image"]',
+        "name",
+        "twitter:image",
+        imageUrl,
+      ),
+      updateTag(
+        'meta[name="twitter:image:alt"]',
+        "name",
+        "twitter:image:alt",
+        imageAlt,
       ),
     ];
 
-    if (noindex) {
-      tags.push(setMetaTag('meta[name="robots"]', "name", "robots", "noindex, nofollow"));
-    }
+    const canonicalLinks = document.querySelectorAll('link[rel="canonical"]');
+    let canonicalLink = canonicalLinks[0];
+    const canonicalCreated = !canonicalLink;
+    const originalCanonical = canonicalLink?.getAttribute("href") ?? null;
 
-    const canonicalLink = setLinkTag("canonical", currentUrl);
+    if (!canonicalLink) {
+      canonicalLink = document.createElement("link");
+      canonicalLink.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute("href", canonicalUrl);
+
+    const duplicateCanonicals = Array.from(canonicalLinks).slice(1);
+    duplicateCanonicals.forEach((element) => element.remove());
 
     return () => {
       document.title = originalTitle;
-      tags.forEach(({ element, originalContent, created }) => {
+      metadataTags.forEach(({ element, created, originalValue }) => {
         if (created) {
           element.remove();
-        } else if (originalContent !== null) {
-          element.setAttribute("content", originalContent);
+        } else if (originalValue === null) {
+          element.removeAttribute("content");
+        } else {
+          element.setAttribute("content", originalValue);
         }
       });
-      if (canonicalLink.created) {
-        canonicalLink.element.remove();
-      } else if (canonicalLink.originalHref !== null) {
-        canonicalLink.element.setAttribute("href", canonicalLink.originalHref);
+
+      if (canonicalCreated) {
+        canonicalLink.remove();
+      } else if (originalCanonical === null) {
+        canonicalLink.removeAttribute("href");
+      } else {
+        canonicalLink.setAttribute("href", originalCanonical);
       }
+
+      duplicateCanonicals.forEach((element) =>
+        document.head.appendChild(element),
+      );
     };
-  }, [title, description, noindex]);
+  }, [
+    title,
+    description,
+    noindex,
+    image,
+    imageAlt,
+    openGraphType,
+    twitterCard,
+  ]);
 }

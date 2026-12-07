@@ -207,6 +207,7 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
     user?.username
       ? `View @${user.username}'s profile, posts, and media on LookSphere. Connect with friends and explore personal feeds on this social network developed by Pranav Shilu.`
       : "View user profiles, posts, and media on LookSphere. Connect with friends and explore personal feeds on this social network developed by Pranav Shilu.",
+    true,
   );
 
   const storedUser = localStorage.getItem("user");

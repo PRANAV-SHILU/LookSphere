@@ -6,7 +6,8 @@ import Header from "./Header";
 export default function ErrorBoundary() {
   useDocumentMetadata(
     "Error - LookSphere",
-    "An error occurred on LookSphere. Navigate safely back to the platform developed by Pranav Shilu."
+    "An error occurred on LookSphere. Navigate safely back to the platform developed by Pranav Shilu.",
+    true,
   );
   const error = useRouteError();
   const location = useLocation();

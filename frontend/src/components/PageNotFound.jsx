@@ -5,6 +5,7 @@ export default function PageNotFound() {
   useDocumentMetadata(
     "Page Not Found",
     "Error 404 - The page you are looking for on LookSphere could not be found. Navigate back to the home page of the platform built by Pranav Shilu.",
+    true,
   );
   return (
     <>

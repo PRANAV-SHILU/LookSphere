@@ -44,7 +44,7 @@ const CATEGORY_OPTIONS = [
 ];
 
 export default function ContactUs() {
-  useDocumentMetadata("Contact Us", "Get in touch with the LookSphere team. Send feedback, report issues, or inquire about business opportunities directly to developer Pranav Shilu.");
+  useDocumentMetadata("Contact Us", "Get in touch with the LookSphere team. Send feedback, report issues, or inquire about business opportunities directly to developer Pranav Shilu.", true);
 
   const navigation = useNavigation();
   const submit = useSubmit();

@@ -15,6 +15,10 @@ import PostInteractions from "../components/post/PostInteractions";
 import { trackPostImpression } from "../services/postService";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { applyPostInteraction } from "../utils/interactionUtils";
+import {
+  createPostStructuredData,
+  getCanonicalUrl,
+} from "../utils/seoMetadata.js";
 import DataErrorState from "../shared-components/DataErrorState";
 
 export default function PostDetail() {
@@ -63,38 +67,35 @@ function PostCard({ post }) {
       ? `${post.altText} - Post by @${authorUsername || "user"} on LookSphere.`
       : `View post by @${authorUsername || "user"} on LookSphere.`;
 
+  const canonicalUrl = getCanonicalUrl(window.location);
+  const socialImage =
+    post?.mediaType === "Image" ? post.mediaUrl : undefined;
+
   useDocumentMetadata(
     authorUsername ? `Post by @${authorUsername}` : "Post",
     postDescription,
+    false,
+    {
+      image: socialImage,
+      imageAlt:
+        post?.altText ||
+        post?.caption ||
+        "LookSphere post shared by its creator",
+      openGraphType: "article",
+    },
   );
 
-  // Inject JSON-LD structured data for the post
   useEffect(() => {
-    if (!post?._id) return;
+    const structuredData = createPostStructuredData(
+      post,
+      authorUsername,
+      canonicalUrl,
+    );
+    if (!structuredData) return;
 
     const script = document.createElement("script");
     script.type = "application/ld+json";
     script.id = `json-ld-post-${post._id}`;
-
-    const structuredData = {
-      "@context": "https://schema.org",
-      "@type": "SocialMediaPosting",
-      headline: post.caption || post.altText || "Post on LookSphere",
-      articleBody: post.caption
-        ? post.altText
-          ? `${post.caption} (Alt: ${post.altText})`
-          : post.caption
-        : post.altText || "",
-      description: post.altText || post.caption || "",
-      author: {
-        "@type": "Person",
-        name: authorUsername || "Unknown",
-      },
-      image: post.mediaType === "Image" ? post.mediaUrl : undefined,
-      datePublished: post.createdAt,
-      url: `https://looksphere.vercel.app/posts/${post._id}`,
-    };
-
     script.textContent = JSON.stringify(structuredData);
     document.head.appendChild(script);
 
@@ -104,7 +105,7 @@ function PostCard({ post }) {
         document.head.removeChild(existingScript);
       }
     };
-  }, [post, authorUsername]);
+  }, [post, authorUsername, canonicalUrl]);
 
   const [prevPost, setPrevPost] = useState(post);
   const [currentPost, setCurrentPost] = useState(post);

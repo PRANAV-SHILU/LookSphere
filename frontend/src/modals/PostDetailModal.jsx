@@ -89,44 +89,6 @@ export default function PostDetailModal({
     }
   }
 
-  // Inject JSON-LD structured data for the post
-  useEffect(() => {
-    if (!post || !isOpen) return;
-
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.id = `json-ld-post-${post._id}`;
-
-    const structuredData = {
-      "@context": "https://schema.org",
-      "@type": "SocialMediaPosting",
-      headline: displayCaption || displayAltText || "Post on LookSphere",
-      articleBody: displayCaption
-        ? displayAltText
-          ? `${displayCaption} (Alt: ${displayAltText})`
-          : displayCaption
-        : displayAltText || "",
-      description: displayAltText || displayCaption || "",
-      author: {
-        "@type": "Person",
-        name: postAuthor?.username || "Unknown",
-      },
-      image: post.mediaType === "Image" ? post.mediaUrl : undefined,
-      datePublished: post.createdAt,
-      url: `https://looksphere.vercel.app/profile/${postAuthor?.username || ""}?post=${post._id}`,
-    };
-
-    script.textContent = JSON.stringify(structuredData);
-    document.head.appendChild(script);
-
-    return () => {
-      const existingScript = document.getElementById(script.id);
-      if (existingScript) {
-        document.head.removeChild(existingScript);
-      }
-    };
-  }, [post, isOpen, displayCaption, displayAltText, postAuthor]);
-
   // Lock body scroll when modal is open
   useEffect(() => {
     if (isOpen) {

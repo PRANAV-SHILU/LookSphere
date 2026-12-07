@@ -51,7 +51,7 @@ import { contactAction } from "../actions/contactAction.jsx";
 import { changePasswordAction } from "../actions/changePasswordAction.jsx";
 import { changeEmailAction } from "../actions/changeEmailAction.jsx";
 
-import { authLoader } from "../loaders/authLoader.jsx";
+import { authLoader } from "../loaders/authLoader.js";
 import { profileLoader } from "../loaders/profileLoader.jsx";
 import { creatorsLoader } from "../loaders/creatorsLoader.jsx";
 import { feedLoader } from "../loaders/feedLoader.jsx";

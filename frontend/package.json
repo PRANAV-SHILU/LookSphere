@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:seo": "node --test src/utils/seoMetadata.test.js src/loaders/authLoader.test.js"
+    "test:seo": "node --test api/seo.test.js src/utils/seoMetadata.test.js src/loaders/authLoader.test.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

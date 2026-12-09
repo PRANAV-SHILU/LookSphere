@@ -12,22 +12,22 @@ The goal is to improve visibility for:
 - `Pranav Shilu`
 - `LookSphere by Pranav Shilu`
 
-No ranking position can be guaranteed. The strongest path is a dedicated personal-brand page, server-rendered or prerendered metadata, correct indexing signals, useful content, and authoritative external links.
+No ranking position can be guaranteed. The strongest path is a dedicated personal-brand page, correct indexing signals, useful content, and authoritative external links. Keep the existing React/Vite stack and serve route-specific HTML through the Vercel SEO handler.
 
 ## Confirmed technical issues
 
 ### High priority
 
-- [ ] Resolve the SPA metadata limitation. Vercel currently rewrites every URL to the same `index.html`, while route metadata is added later by React. (Phase 3)
-- [ ] Add SSR, SSG, or prerendering for public routes.
-- [ ] Ensure public profile and post pages return meaningful HTML before client-side JavaScript runs.
+- [x] Resolve the initial-HTML metadata limitation with a Vercel request-time SEO handler, while keeping React/Vite. (Phase 3)
+- [x] Serve route-specific metadata and meaningful HTML for public and private app routes before the React bundle runs.
+- [x] Include profile and post metadata in the initial response using the existing API; preserve the profile page's current `noindex` behavior.
 - [x] Extend `useDocumentMetadata` to update all route-specific Open Graph and Twitter fields.
 - [x] Fix Twitter metadata attributes from `property="twitter:*"` to `name="twitter:*"`.
 - [x] Normalize canonical URLs to origin plus pathname without query strings or hashes.
 - [x] Remove invalid and private URLs from the sitemap.
 - [x] Add `noindex, nofollow` to private, administrative, authentication, and error pages.
 
-> **Rendering caveat:** These route-specific signals are set by React after hydration. The initial HTML still has the SPA's generic metadata until Phase 3 adds server rendering or prerendering.
+> **Rendering caveat:** Vercel's `api/seo.js` handler now injects route-specific metadata and an HTML content shell before the React bundle runs. Profile and post routes fetch their public metadata from the API; `VITE_API_URL` must be available to the function at runtime. React continues to render the interactive application.
 
 ### Medium priority
 
@@ -82,8 +82,8 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 
 ### [frontend/vercel.json](frontend/vercel.json)
 
-- [ ] Keep SPA fallback behavior only for routes that need it.
-- [ ] Add a server-side or prerendered metadata strategy for public pages.
+- [x] Route app pages through the SEO handler before serving the React SPA shell.
+- [x] Include the built `dist/index.html` in the SEO function bundle.
 - [ ] Confirm that static assets, sitemap, robots.txt, and social images are not intercepted incorrectly.
 
 ### [frontend/src/routes/router.jsx](frontend/src/routes/router.jsx)
@@ -105,7 +105,7 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 - [x] Dynamic profile title and description are present.
 - [ ] Add `ProfilePage` JSON-LD for public profiles.
 - [ ] Add a canonical URL based on the username.
-- [ ] Add stable public profile metadata before React hydration.
+- [x] Include profile metadata in the initial HTML while preserving the current `noindex` behavior.
 - [ ] Ensure private profiles are not indexed.
 
 ### [frontend/src/pages/PostDetail.jsx](frontend/src/pages/PostDetail.jsx)
@@ -113,7 +113,7 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 - [x] Dynamic post title, description, and `SocialMediaPosting` JSON-LD are present.
 - [ ] Make the structured-data URL match the canonical route exactly.
 - [ ] Validate author, image, date, and caption before emitting JSON-LD.
-- [ ] Add server-rendered or prerendered metadata for share previews.
+- [x] Include post metadata in the initial HTML for share-preview crawlers.
 
 ### [frontend/src/modals/PostDetailModal.jsx](frontend/src/modals/PostDetailModal.jsx)
 
@@ -231,13 +231,12 @@ Every public content page should have:
 - [ ] Add profile image and social links.
 - [ ] Link to the page from Home, About, Footer, and relevant project content.
 
-### Phase 3 — Rendering and crawlability
+### Phase 3 — Crawlability without changing frameworks
 
-Choose one:
-
-- [ ] Migrate public routes to SSR/SSG with Next.js or a comparable framework.
-- [ ] Add a Vite-compatible prerendering solution.
-- [ ] Add server-generated metadata for public profiles and posts.
+- [x] Keep the existing React/Vite stack; no framework migration.
+- [x] Add a Vercel request-time SEO handler that injects route-specific HTML metadata and a crawlable content shell.
+- [ ] Configure `VITE_API_URL` as a Vercel function runtime environment variable for profile and post metadata.
+- [ ] Verify direct responses for public pages, profiles, and posts on the deployed Vercel site.
 
 ### Phase 4 — Authority and distribution
 

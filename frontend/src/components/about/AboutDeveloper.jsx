@@ -121,6 +121,12 @@ export default function AboutDeveloper() {
                 );
               })}
             </div>
+            <Link
+              to="/pranav-shilu"
+              className="text-sm font-semibold text-(--primary-500) hover:underline"
+            >
+              Read Pranav&apos;s developer profile
+            </Link>
           </div>
         </div>
       </div>

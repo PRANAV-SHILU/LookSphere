@@ -94,6 +94,10 @@ export default function CTASection({ user }) {
           <NavLink to="/faq" className="hover:text-(--primary-500) transition-colors no-underline">
             FAQ
           </NavLink>
+          <span className="hidden xsm:inline opacity-40 select-none">•</span>
+          <NavLink to="/pranav-shilu" className="hover:text-(--primary-500) transition-colors no-underline">
+            About the Developer
+          </NavLink>
         </div>
       </div>
     </div>

@@ -23,6 +23,8 @@
     <meta property="og:description" content="LookSphere is a next-gen social media platform by Pranav Shilu. Share photos, videos, connect with creators, and explore trending content. LookSphere by Pranav Shilu." />
     <meta property="og:image" content="https://looksphere.vercel.app/og-image.jpg" />
     <meta property="og:image:alt" content="LookSphere social media platform by Pranav Shilu" />
+    <meta property="og:image:width" content="1376" />
+    <meta property="og:image:height" content="768" />
     <meta property="og:site_name" content="LookSphere by Pranav Shilu" />
 
     <!-- Twitter -->
@@ -45,18 +47,12 @@
             "url": "https://looksphere.vercel.app/",
             "description": "LookSphere is a next-gen social media platform by Pranav Shilu. Share photos, videos, connect with creators, and explore trending content.",
             "creator": {
-              "@type": "Person",
-              "name": "Pranav Shilu",
-              "url": "https://www.linkedin.com/in/pranavshilu/",
-              "sameAs": [
-                "https://github.com/PRANAV-SHILU",
-                "https://www.linkedin.com/in/pranavshilu/"
-              ],
-              "jobTitle": "Full-Stack Developer"
+              "@id": "https://looksphere.vercel.app/pranav-shilu#person"
             }
           },
           {
             "@type": "WebApplication",
+            "@id": "https://looksphere.vercel.app/#application",
             "name": "LookSphere",
             "url": "https://looksphere.vercel.app/",
             "applicationCategory": "SocialNetworkingApplication",
@@ -67,8 +63,22 @@
               "priceCurrency": "USD"
             },
             "author": {
-              "@type": "Person",
-              "name": "Pranav Shilu"
+              "@id": "https://looksphere.vercel.app/pranav-shilu#person"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://looksphere.vercel.app/pranav-shilu#person",
+            "name": "Pranav Shilu",
+            "jobTitle": "Full-Stack Developer and Creator of LookSphere",
+            "description": "Pranav Shilu is a full-stack developer who created LookSphere as a real-world project to apply and grow his web development skills. What began as a React authentication exercise evolved into a social platform for sharing media, discovering creators, and connecting through community features.",
+            "url": "https://looksphere.vercel.app/pranav-shilu",
+            "sameAs": [
+              "https://github.com/PRANAV-SHILU",
+              "https://www.linkedin.com/in/pranavshilu/"
+            ],
+            "creatorOf": {
+              "@id": "https://looksphere.vercel.app/#application"
             }
           }
         ]

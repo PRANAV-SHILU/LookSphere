@@ -18,6 +18,7 @@ export async function authLoader({ request }) {
       "/terms-and-conditions",
       "/faq",
       "/about-us",
+      "/pranav-shilu",
       "/whats-new",
       "/roadmap"
     ];

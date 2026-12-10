@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  createDeveloperProfileStructuredData,
   createPostStructuredData,
   getCanonicalUrl,
   resolveMetadataImage,
 } from "./seoMetadata.js";
+import { DEVELOPER_IDENTITY } from "./developerIdentity.js";
 
 test("canonical URLs omit query strings, hashes, and trailing slashes", () => {
   assert.equal(
@@ -26,6 +28,32 @@ test("metadata images resolve to absolute HTTP URLs", () => {
   assert.equal(
     resolveMetadataImage("javascript:alert(1)", "https://looksphere.vercel.app"),
     "https://looksphere.vercel.app/og-image.jpg",
+  );
+});
+
+test("developer profile data describes the person and LookSphere relationship", () => {
+  const structuredData = createDeveloperProfileStructuredData(
+    DEVELOPER_IDENTITY,
+    "https://looksphere.vercel.app",
+  );
+  const [profilePage, person] = structuredData["@graph"];
+
+  assert.equal(
+    profilePage["@type"],
+    "ProfilePage",
+  );
+  assert.equal(
+    profilePage.url,
+    "https://looksphere.vercel.app/pranav-shilu",
+  );
+  assert.equal(person["@type"], "Person");
+  assert.equal(person.name, "Pranav Shilu");
+  assert.equal(person.jobTitle, DEVELOPER_IDENTITY.title);
+  assert.deepEqual(person.sameAs, DEVELOPER_IDENTITY.sameAs);
+  assert.equal(person.creatorOf.name, "LookSphere");
+  assert.equal(
+    person.creatorOf.url,
+    "https://looksphere.vercel.app/",
   );
 });
 

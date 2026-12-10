@@ -1,11 +1,19 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { createPostStructuredData } from "../src/utils/seoMetadata.js";
+import {
+  createDeveloperProfileStructuredData,
+  createPostStructuredData,
+  DEFAULT_SOCIAL_IMAGE_DIMENSIONS,
+} from "../src/utils/seoMetadata.js";
+import { DEVELOPER_IDENTITY } from "../src/utils/developerIdentity.js";
 
 const DEFAULT_SITE_URL = "https://looksphere.vercel.app";
+const DEFAULT_IMAGE_ALT = "LookSphere social media platform by Pranav Shilu";
 const INDEX_FILE = path.resolve(process.cwd(), "dist", "index.html");
 const API_TIMEOUT_MS = 8000;
+const SITEMAP_PAGE_SIZE = 10000;
+const MAX_SITEMAP_PAGES = 1000;
 
 const STATIC_PAGES = {
   "/": {
@@ -20,6 +28,12 @@ const STATIC_PAGES = {
     description:
       "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.",
     heading: "About LookSphere",
+    indexable: true,
+  },
+  [DEVELOPER_IDENTITY.profilePath]: {
+    title: "Pranav Shilu - Full-Stack Developer and Creator · LookSphere",
+    description: DEVELOPER_IDENTITY.biography,
+    heading: DEVELOPER_IDENTITY.name,
     indexable: true,
   },
   "/creators": {
@@ -206,6 +220,12 @@ function setMeta(html, selectorAttribute, selectorValue, content) {
   return result.replace("</head>", `  ${tag}\n  </head>`);
 }
 
+function removeMeta(html, selectorAttribute, selectorValue) {
+  return html.replace(/<meta\b[^>]*>/gi, (tag) =>
+    getAttribute(tag, selectorAttribute) === selectorValue ? "" : tag,
+  );
+}
+
 function setCanonical(html, canonicalUrl) {
   let updated = false;
   const result = html.replace(/<link\b[^>]*>/gi, (tag) => {
@@ -276,6 +296,7 @@ function makeProfilePage(profile, username, canonicalUrl, siteUrl) {
     tagline ||
     `Discover ${displayName}'s public profile on LookSphere.`;
   const image = resolveImage(profileImage, siteUrl);
+  const usesDefaultImage = !profileImage;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -304,6 +325,13 @@ function makeProfilePage(profile, username, canonicalUrl, siteUrl) {
     image,
     type: "profile",
     indexable: false,
+    imageAlt: profileImage ? `Profile image for ${displayName}` : DEFAULT_IMAGE_ALT,
+    imageWidth: usesDefaultImage
+      ? DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width
+      : null,
+    imageHeight: usesDefaultImage
+      ? DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height
+      : null,
     structuredData,
     content,
   };
@@ -327,6 +355,7 @@ function makePostPage(post, canonicalUrl, siteUrl) {
     post.mediaType === "Image" ? post.mediaUrl : null,
     siteUrl,
   );
+  const usesPostImage = post.mediaType === "Image" && Boolean(post.mediaUrl);
   const structuredData = createPostStructuredData(
     post,
     username,
@@ -352,6 +381,9 @@ function makePostPage(post, canonicalUrl, siteUrl) {
     description,
     image,
     type: "article",
+    imageAlt: altText || caption || "LookSphere post shared by its creator",
+    imageWidth: usesPostImage ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+    imageHeight: usesPostImage ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
     structuredData,
     content,
   };
@@ -376,13 +408,23 @@ export function injectSeoPage(html, page, canonicalUrl) {
     ["property", "og:description", page.description],
     ["property", "og:url", canonicalUrl],
     ["property", "og:image", page.image],
-    ["property", "og:image:alt", page.title],
+    ["property", "og:image:alt", page.imageAlt || page.title],
+    [
+      "property",
+      "og:image:width",
+      page.imageWidth ? String(page.imageWidth) : null,
+    ],
+    [
+      "property",
+      "og:image:height",
+      page.imageHeight ? String(page.imageHeight) : null,
+    ],
     ["name", "twitter:card", "summary_large_image"],
     ["name", "twitter:title", page.title],
     ["name", "twitter:description", page.description],
     ["name", "twitter:url", canonicalUrl],
     ["name", "twitter:image", page.image],
-    ["name", "twitter:image:alt", page.title],
+    ["name", "twitter:image:alt", page.imageAlt || page.title],
   ];
 
   let result = html.replace(
@@ -390,7 +432,10 @@ export function injectSeoPage(html, page, canonicalUrl) {
     `<title>${escapeHtml(page.title)}</title>`,
   );
   for (const [attribute, name, content] of metadata) {
-    result = setMeta(result, attribute, name, content);
+    result =
+      content === null
+        ? removeMeta(result, attribute, name)
+        : setMeta(result, attribute, name, content);
   }
 
   result = setCanonical(result, canonicalUrl);
@@ -431,6 +476,64 @@ async function fetchJson(fetchImpl, url) {
   }
 }
 
+function escapeXml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+function createSitemapUrlEntry(url, lastmod) {
+  const validLastmod = lastmod ? new Date(lastmod) : null;
+  const lastmodTag =
+    validLastmod && !Number.isNaN(validLastmod.getTime())
+      ? `<lastmod>${validLastmod.toISOString()}</lastmod>`
+      : "";
+  return `<url><loc>${escapeXml(url)}</loc>${lastmodTag}</url>`;
+}
+
+export function createStaticSitemapXml(siteOrigin) {
+  const entries = Object.entries(STATIC_PAGES)
+    .filter(([, page]) => page.indexable === true)
+    .map(([pathname]) =>
+      createSitemapUrlEntry(new URL(pathname, siteOrigin).href),
+    );
+
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</urlset>`;
+}
+
+export function createPostSitemapXml(posts, siteOrigin) {
+  const entries = posts
+    .filter((post) => /^[a-f\d]{24}$/i.test(post?.id || ""))
+    .map((post) =>
+      createSitemapUrlEntry(
+        new URL(`/posts/${post.id}`, siteOrigin).href,
+        post.lastmod,
+      ),
+    );
+
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</urlset>`;
+}
+
+export function createSitemapIndexXml(siteOrigin, postCount) {
+  const pageCount = Math.ceil(postCount / SITEMAP_PAGE_SIZE);
+  const sitemapUrls = [
+    new URL("/sitemap-static.xml", siteOrigin).href,
+    ...Array.from(
+      { length: Math.min(pageCount, MAX_SITEMAP_PAGES) },
+      (_value, index) =>
+        new URL(`/sitemap-posts-${index + 1}.xml`, siteOrigin).href,
+    ),
+  ];
+  const entries = sitemapUrls
+    .map((url) => `<sitemap><loc>${escapeXml(url)}</loc></sitemap>`)
+    .join("");
+
+  return `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</sitemapindex>`;
+}
+
 function getRoute(url) {
   const requestedPath = url.searchParams.get("path") || "/";
   const pathName = `/${requestedPath.split("/").filter(Boolean).join("/")}`;
@@ -440,6 +543,20 @@ function getRoute(url) {
     pathName.includes("//")
   ) {
     return { type: "not-found", path: "/" };
+  }
+
+  if (pathName === "/sitemap.xml") {
+    return { type: "sitemap-index" };
+  }
+  if (pathName === "/sitemap-static.xml") {
+    return { type: "sitemap-static" };
+  }
+  const sitemapMatch = pathName.match(/^\/sitemap-posts-(\d+)\.xml$/);
+  if (sitemapMatch) {
+    const page = Number(sitemapMatch[1]);
+    return Number.isSafeInteger(page) && page > 0
+      ? { type: "sitemap-posts", page }
+      : { type: "not-found", path: pathName };
   }
 
   const profileMatch = pathName.match(/^\/profile\/([\w.-]{1,39})$/);
@@ -465,6 +582,101 @@ function getRoute(url) {
   return { type: "not-found", path: pathName };
 }
 
+async function serveSitemap(req, res, route, { fetchImpl, apiBaseUrl, siteUrl }) {
+  const siteOrigin = new URL(siteUrl).origin;
+  let xml;
+
+  try {
+    if (route.type === "sitemap-static") {
+      xml = createStaticSitemapXml(siteOrigin);
+    } else {
+      if (!apiBaseUrl) {
+        throw new Error("VITE_API_URL is not configured for the sitemap function");
+      }
+
+      if (route.type === "sitemap-index") {
+        const countUrl = getApiUrl(
+          apiBaseUrl,
+          "posts/sitemap?limit=0&page=1",
+        );
+        const payload = await fetchJson(fetchImpl, countUrl);
+        const total = Number(payload?.total);
+        if (!Number.isSafeInteger(total) || total < 0) {
+          throw new Error("Sitemap API returned an invalid post count");
+        }
+        const pageCount = Math.ceil(total / SITEMAP_PAGE_SIZE);
+        if (pageCount > MAX_SITEMAP_PAGES) {
+          throw new Error("Sitemap post count exceeds the supported page limit");
+        }
+        xml = createSitemapIndexXml(siteOrigin, total);
+      } else {
+        const pageUrl = getApiUrl(
+          apiBaseUrl,
+          `posts/sitemap?limit=${SITEMAP_PAGE_SIZE}&page=${route.page}`,
+        );
+        const payload = await fetchJson(fetchImpl, pageUrl);
+        if (!Array.isArray(payload?.data)) {
+          throw new Error("Sitemap API returned an invalid post list");
+        }
+        xml = createPostSitemapXml(payload.data, siteOrigin);
+      }
+    }
+
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.setHeader(
+      "Cache-Control",
+      "public, s-maxage=3600, stale-while-revalidate=86400",
+    );
+    return res.status(200).send(req.method === "HEAD" ? "" : xml);
+  } catch (error) {
+    console.error("Sitemap generation failed:", error);
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(503).send(
+      req.method === "HEAD"
+        ? ""
+        : '<?xml version="1.0" encoding="UTF-8"?><error>Sitemap is temporarily unavailable</error>',
+    );
+  }
+}
+
+function makeDeveloperProfilePage(canonicalUrl, siteOrigin) {
+  const identity = DEVELOPER_IDENTITY;
+  const safeName = escapeHtml(identity.name);
+  const safeTitle = escapeHtml(identity.title);
+  const safeBiography = escapeHtml(identity.biography);
+  const safeProjectDescription = escapeHtml(identity.projectDescription);
+  const content = [
+    `<main><h1>${safeName}</h1>`,
+    `<p><strong>${safeTitle}</strong></p>`,
+    `<p>${safeBiography}</p>`,
+    `<section><h2>Building LookSphere</h2><p>${safeProjectDescription}</p>`,
+    `<p>LookSphere is an ongoing project exploring media sharing, creator discovery, and social interactions.</p>`,
+    `<p>Its development has grown from an authentication learning project into a full-stack application.</p></section>`,
+    `<nav aria-label="Profile links">`,
+    `<a href="${escapeHtml(identity.githubUrl)}" rel="noopener noreferrer">GitHub</a>`,
+    `<a href="${escapeHtml(identity.linkedInUrl)}" rel="noopener noreferrer">LinkedIn</a>`,
+    `<a href="${escapeHtml(identity.email)}">Contact</a>`,
+    `<a href="${escapeHtml(identity.projectUrl)}">Visit LookSphere</a>`,
+    `<a href="/about-us">About the project</a><a href="/roadmap">Project roadmap</a>`,
+    `</nav></main>`,
+  ].join("");
+
+  return {
+    title: "Pranav Shilu - Full-Stack Developer and Creator · LookSphere",
+    description: identity.biography,
+    image: new URL("/og-image.jpg", siteOrigin).href,
+    imageAlt: DEFAULT_IMAGE_ALT,
+    imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+    imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
+    type: "profile",
+    indexable: true,
+    structuredData: createDeveloperProfileStructuredData(identity, siteOrigin),
+    content,
+    canonicalUrl,
+  };
+}
+
 export function createSeoHandler({
   loadHtml = () => readFile(INDEX_FILE, "utf8"),
   fetchImpl = fetch,
@@ -479,6 +691,18 @@ export function createSeoHandler({
     }
 
     const route = getRoute(new URL(req.url, "http://localhost"));
+    if (
+      route.type === "sitemap-index" ||
+      route.type === "sitemap-static" ||
+      route.type === "sitemap-posts"
+    ) {
+      return serveSitemap(req, res, route, {
+        fetchImpl,
+        apiBaseUrl,
+        siteUrl,
+      });
+    }
+
     let html;
     let canonicalUrl;
 
@@ -495,22 +719,28 @@ export function createSeoHandler({
       let page;
 
       if (route.type === "static") {
-        page = {
-          ...route.page,
-          image: new URL("/og-image.jpg", siteOrigin).href,
-          type: "website",
-          structuredData:
-            route.path === "/"
-              ? undefined
-              : {
-                  "@context": "https://schema.org",
-                  "@type": "WebPage",
-                  name: route.page.title,
-                  description: route.page.description,
-                  url: canonicalUrl,
-                },
-          content: `<main><h1>${escapeHtml(route.page.heading)}</h1><p>${escapeHtml(route.page.description)}</p></main>`,
-        };
+        page =
+          route.path === DEVELOPER_IDENTITY.profilePath
+            ? makeDeveloperProfilePage(canonicalUrl, siteOrigin)
+            : {
+                ...route.page,
+                image: new URL("/og-image.jpg", siteOrigin).href,
+                imageAlt: DEFAULT_IMAGE_ALT,
+                imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+                imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
+                type: "website",
+                structuredData:
+                  route.path === "/"
+                    ? undefined
+                    : {
+                        "@context": "https://schema.org",
+                        "@type": "WebPage",
+                        name: route.page.title,
+                        description: route.page.description,
+                        url: canonicalUrl,
+                      },
+                content: `<main><h1>${escapeHtml(route.page.heading)}</h1><p>${escapeHtml(route.page.description)}</p></main>`,
+              };
         if (route.page.indexable === false) {
           page.structuredData = {
             "@context": "https://schema.org",
@@ -530,6 +760,9 @@ export function createSeoHandler({
                   title: "Page not found - LookSphere",
                   description: "This LookSphere page could not be found.",
                   image: new URL("/og-image.jpg", siteOrigin).href,
+                  imageAlt: DEFAULT_IMAGE_ALT,
+                  imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+                  imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
                   type: "website",
                   indexable: false,
                   structuredData: {
@@ -569,6 +802,9 @@ export function createSeoHandler({
                     title: "Profile not found - LookSphere",
                     description: "This LookSphere profile could not be found.",
                     image: new URL("/og-image.jpg", siteOrigin).href,
+                    imageAlt: DEFAULT_IMAGE_ALT,
+                    imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+                    imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
                     type: "profile",
                     indexable: false,
                     structuredData: {
@@ -606,6 +842,9 @@ export function createSeoHandler({
                     title: "Post not found - LookSphere",
                     description: "This LookSphere post could not be found.",
                     image: new URL("/og-image.jpg", siteOrigin).href,
+                    imageAlt: DEFAULT_IMAGE_ALT,
+                    imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+                    imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
                     type: "article",
                     indexable: false,
                     structuredData: {
@@ -645,6 +884,9 @@ export function createSeoHandler({
             description:
               "This LookSphere page is temporarily unavailable. Please try again shortly.",
             image: new URL("/og-image.jpg", siteOrigin).href,
+            imageAlt: DEFAULT_IMAGE_ALT,
+            imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+            imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
             type: "website",
             indexable: false,
             structuredData: {

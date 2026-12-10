@@ -29,6 +29,7 @@ import {
   Binary,
   Sliders,
 } from "lucide-react";
+import { DEVELOPER_IDENTITY } from "./developerIdentity.js";
 
 // ── Hero ──
 export const ABOUT_HERO = {
@@ -167,24 +168,24 @@ export const ABOUT_TECH_ALGORITHMS = [
 
 // ── Developer ──
 export const ABOUT_DEVELOPER = {
-  name: "Pranav Shilu",
-  role: "Full-Stack Developer",
-  bio: "A passionate full-stack developer who built LookSphere as a real-world project to apply and master modern web technologies. What started as a simple authentication exercise evolved into a feature-rich social media platform — all driven by curiosity, persistence, and a love for building things from scratch.",
-  quote: "Why not build something we use every day? That's the best way to learn.",
+  name: DEVELOPER_IDENTITY.name,
+  role: DEVELOPER_IDENTITY.title,
+  bio: DEVELOPER_IDENTITY.biography,
+  quote: DEVELOPER_IDENTITY.quote,
   socials: [
     {
       label: "GitHub",
-      href: "https://github.com/PRANAV-SHILU",
+      href: DEVELOPER_IDENTITY.githubUrl,
       display: "@PRANAV-SHILU",
     },
     {
       label: "LinkedIn",
-      href: "https://www.linkedin.com/in/pranavshilu/",
+      href: DEVELOPER_IDENTITY.linkedInUrl,
       display: "pranavshilu",
     },
     {
       label: "Email",
-      href: "mailto:pranavshilu@zohomail.in",
+      href: DEVELOPER_IDENTITY.email,
       display: "pranavshilu@zohomail.in",
     },
     {

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { createSeoHandler, injectSeoPage } from "./seo.js";
+import {
+  createSeoHandler,
+  createStaticSitemapXml,
+  injectSeoPage,
+} from "./seo.js";
 
 const indexHtml = `<!doctype html>
 <html><head><title>LookSphere</title>
@@ -12,6 +17,8 @@ const indexHtml = `<!doctype html>
 <meta property="og:url" content="https://looksphere.vercel.app/">
 <meta property="og:image" content="https://looksphere.vercel.app/og-image.jpg">
 <meta property="og:image:alt" content="LookSphere">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="768">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="LookSphere">
 <meta name="twitter:description" content="Default description">
@@ -42,11 +49,142 @@ function createResponse() {
   };
 }
 
+test("homepage JSON-LD and stable social image metadata are valid", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const jsonLd = html.match(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+  );
+  assert.ok(jsonLd);
+
+  const structuredData = JSON.parse(jsonLd[1]);
+  const person = structuredData["@graph"].find(
+    (entity) => entity["@type"] === "Person",
+  );
+  assert.equal(person.name, "Pranav Shilu");
+  assert.equal(
+    person.url,
+    "https://looksphere.vercel.app/pranav-shilu",
+  );
+  assert.match(html, /property="og:image:alt" content="[^"]+"/);
+  assert.match(html, /property="og:image:width" content="1376"/);
+  assert.match(html, /property="og:image:height" content="768"/);
+  assert.match(html, /name="twitter:image:alt" content="[^"]+"/);
+});
+
+test("static sitemap contains canonical indexable pages, including developer profile", () => {
+  const xml = createStaticSitemapXml("https://looksphere.vercel.app");
+
+  assert.match(xml, /<loc>https:\/\/looksphere\.vercel\.app\/<\/loc>/);
+  assert.match(
+    xml,
+    /<loc>https:\/\/looksphere\.vercel\.app\/pranav-shilu<\/loc>/,
+  );
+  assert.match(xml, /<loc>https:\/\/looksphere\.vercel\.app\/feed<\/loc>/);
+  assert.doesNotMatch(xml, /\/profile\/|\/login|\/register|\/posts(?:<|\/)/);
+});
+
+test("static sitemap route returns XML without needing the API", async () => {
+  const handler = createSeoHandler({
+    loadHtml: async () => indexHtml,
+    siteUrl: "https://looksphere.vercel.app",
+    logger: { error() {} },
+  });
+  const response = createResponse();
+
+  await handler(
+    { method: "GET", url: "/api/seo?path=%2Fsitemap-static.xml" },
+    response,
+  );
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers["Content-Type"], "application/xml; charset=utf-8");
+  assert.match(response.body, /\/pranav-shilu<\/loc>/);
+});
+
+test("sitemap index references static and paginated post sitemaps", async () => {
+  let requestedUrl;
+  const handler = createSeoHandler({
+    loadHtml: async () => indexHtml,
+    apiBaseUrl: "https://api.looksphere.example/api",
+    siteUrl: "https://looksphere.vercel.app",
+    logger: { error() {} },
+    fetchImpl: async (url) => {
+      requestedUrl = new URL(url);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ total: 10001, data: [] }),
+      };
+    },
+  });
+  const response = createResponse();
+
+  await handler(
+    { method: "GET", url: "/api/seo?path=%2Fsitemap.xml" },
+    response,
+  );
+
+  assert.equal(requestedUrl.pathname, "/api/posts/sitemap");
+  assert.equal(requestedUrl.searchParams.get("limit"), "0");
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers["Content-Type"], "application/xml; charset=utf-8");
+  assert.match(response.body, /<sitemapindex/);
+  assert.match(response.body, /\/sitemap-static\.xml/);
+  assert.match(response.body, /\/sitemap-posts-1\.xml/);
+  assert.match(response.body, /\/sitemap-posts-2\.xml/);
+});
+
+test("post sitemap uses canonical individual URLs and valid lastmod values", async () => {
+  const handler = createSeoHandler({
+    loadHtml: async () => indexHtml,
+    apiBaseUrl: "https://api.looksphere.example/api",
+    siteUrl: "https://looksphere.vercel.app",
+    logger: { error() {} },
+    fetchImpl: async (url) => {
+      const requestUrl = new URL(url);
+      assert.equal(requestUrl.pathname, "/api/posts/sitemap");
+      assert.equal(requestUrl.searchParams.get("limit"), "10000");
+      assert.equal(requestUrl.searchParams.get("page"), "1");
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: [
+            {
+              id: "507f1f77bcf86cd799439011",
+              lastmod: "2026-12-01T10:00:00.000Z",
+            },
+            { id: "not-an-object-id", lastmod: "invalid" },
+          ],
+        }),
+      };
+    },
+  });
+  const response = createResponse();
+
+  await handler(
+    { method: "GET", url: "/api/seo?path=%2Fsitemap-posts-1.xml" },
+    response,
+  );
+
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body, /<urlset/);
+  assert.match(
+    response.body,
+    /<loc>https:\/\/looksphere\.vercel\.app\/posts\/507f1f77bcf86cd799439011<\/loc>/,
+  );
+  assert.match(response.body, /<lastmod>2026-12-01T10:00:00\.000Z<\/lastmod>/);
+  assert.doesNotMatch(response.body, /not-an-object-id|\/posts<\/loc>/);
+});
+
 test("injectSeoPage replaces route metadata and provides crawlable content", () => {
   const page = {
     title: "Post by @pranav - LookSphere",
     description: "A caption with $1 and <markup>.",
     image: "https://looksphere.vercel.app/post.jpg",
+    imageAlt: "A post by Pranav",
+    imageWidth: 1200,
+    imageHeight: 630,
     type: "article",
     structuredData: { "@type": "SocialMediaPosting", headline: "Launch" },
     content: "<main><h1>Post</h1></main>",
@@ -64,6 +202,9 @@ test("injectSeoPage replaces route metadata and provides crawlable content", () 
     /<meta name="description" content="A caption with \$1 and &lt;markup&gt;\.">/,
   );
   assert.match(html, /<meta property="og:type" content="article">/);
+  assert.match(html, /property="og:image:alt" content="A post by Pranav"/);
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.match(html, /property="og:image:height" content="630"/);
   assert.match(
     html,
     /<link rel="canonical" href="https:\/\/looksphere\.vercel\.app\/posts\/abc123">/,
@@ -111,6 +252,8 @@ test("profile handler serves matching metadata from the public users API", async
   assert.equal(requestedUrl.searchParams.get("search"), "pranav");
   assert.equal(response.statusCode, 200);
   assert.match(response.body, /<h1>@Pranav<\/h1>/);
+  assert.match(response.body, /name="robots" content="noindex, nofollow"/);
+  assert.match(response.body, /"@type":"ProfilePage"/);
   assert.match(response.body, /Building LookSphere/);
   assert.match(
     response.body,
@@ -154,6 +297,31 @@ test("post handler includes post metadata and does not break dollar-prefixed tex
   assert.match(response.body, /<meta property="og:type" content="article">/);
   assert.match(response.body, /&lt;today&gt;/);
   assert.match(response.body, /"headline":"\$1 just launched \\u003ctoday>/);
+});
+
+test("developer profile route serves visible content and Person/ProfilePage data", async () => {
+  const handler = createSeoHandler({
+    loadHtml: async () => indexHtml,
+    siteUrl: "https://looksphere.vercel.app",
+    logger: { error() {} },
+  });
+  const response = createResponse();
+
+  await handler(
+    { method: "GET", url: "/api/seo?path=%2Fpranav-shilu" },
+    response,
+  );
+
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body, /<h1>Pranav Shilu<\/h1>/);
+  assert.match(response.body, /Full-Stack Developer and Creator of LookSphere/);
+  assert.match(response.body, /property="og:image:width" content="1376"/);
+  assert.match(response.body, /property="og:image:height" content="768"/);
+  assert.match(response.body, /"@type":"ProfilePage"/);
+  assert.match(response.body, /"@type":"Person"/);
+  assert.match(response.body, /"creatorOf":/);
+  assert.match(response.body, /href="\/about-us"/);
+  assert.match(response.body, /href="\/roadmap"/);
 });
 
 test("static routes get route-specific metadata and private routes stay noindex", async () => {

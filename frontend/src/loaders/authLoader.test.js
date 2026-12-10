@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { authLoader } from "./authLoader.js";
 
-test("feed, discovery, creator, auth, and post routes are guest-accessible", async () => {
+test("public discovery and developer profile routes are guest-accessible", async () => {
   const originalLocalStorage = Object.getOwnPropertyDescriptor(
     globalThis,
     "localStorage",
@@ -21,6 +21,7 @@ test("feed, discovery, creator, auth, and post routes are guest-accessible", asy
       "/login",
       "/register",
       "/posts/post-123",
+      "/pranav-shilu",
     ];
 
     for (const path of publicPaths) {

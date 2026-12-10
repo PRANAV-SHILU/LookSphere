@@ -156,6 +156,12 @@ export default function Footer() {
                 About Us
               </NavLink>
               <NavLink
+                to="/pranav-shilu"
+                className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
+              >
+                Developer Profile
+              </NavLink>
+              <NavLink
                 to="/privacy-policy"
                 className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
               >
@@ -204,7 +210,14 @@ export default function Footer() {
             Thank you for visiting! We hope you enjoy exploring LookSphere.
           </div>
           <p className="text-(--text-secondary) text-sm">
-            © {year} LookSphere. Built by Pranav Shilu. Made with{" "}
+            © {year} LookSphere. Built by{" "}
+            <NavLink
+              to="/pranav-shilu"
+              className="text-(--text-secondary) hover:text-(--primary-500)"
+            >
+              Pranav Shilu
+            </NavLink>
+            . Made with{" "}
             <span className="text-red-500">❤️</span> in India.
           </p>
         </div>

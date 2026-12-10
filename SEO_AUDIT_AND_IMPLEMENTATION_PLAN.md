@@ -33,11 +33,11 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 
 - [x] Make post structured-data URLs consistent; only the direct post page emits its canonical post URL.
 - [x] Avoid emitting incomplete JSON-LD with empty or `"Unknown"` author data.
-- [ ] Add `og:image:alt`, Twitter image alt text, image dimensions, and stable social preview assets.
-- [ ] Replace reliance on `meta keywords` with useful visible content, headings, internal links, and structured data.
-- [ ] Add a dedicated `Person` entity for Pranav Shilu.
-- [ ] Add `ProfilePage` structured data to the developer profile page.
-- [ ] Add stronger internal links from About, Home, Footer, and project content to the developer page.
+- [x] Provide Open Graph and Twitter image alt text, actual dimensions for the stable 1376×768 social image, and keep the existing preview asset.
+- [x] Use visible profile and project content, headings, internal links, and structured data; the site does not use a `meta keywords` tag.
+- [x] Add a dedicated `Person` entity for Pranav Shilu and connect it to LookSphere.
+- [x] Add `ProfilePage` structured data to the developer profile page.
+- [x] Link to the developer page from About, Home, Footer, and related project content.
 
 ## File-level findings
 
@@ -47,8 +47,9 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 - [x] Replace Twitter `property` attributes with `name` attributes.
 - [x] Add complete Twitter card metadata.
 - [x] Add `og:image:alt`.
-- [ ] Keep homepage JSON-LD aligned with the visible page content.
-- [ ] Add a stronger `Person` entity for Pranav Shilu.
+- [x] Add actual `og:image:width` and `og:image:height` values for the stable preview image.
+- [x] Keep homepage JSON-LD aligned with visible LookSphere and developer branding.
+- [x] Add the canonical `Person` entity for Pranav Shilu.
 
 ### [frontend/src/hooks/useDocumentMetadata.js](frontend/src/hooks/useDocumentMetadata.js)
 
@@ -124,22 +125,22 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 ### [frontend/src/components/about/AboutDeveloper.jsx](frontend/src/components/about/AboutDeveloper.jsx)
 
 - [x] Visible Pranav Shilu branding and external profile links exist.
-- [ ] Link to a dedicated `/pranav-shilu` page.
-- [ ] Add a real developer biography and professional focus.
+- [x] Link to a dedicated `/pranav-shilu` page.
+- [x] Reuse the developer biography and professional focus from shared identity data.
 - [ ] Add a professional image with descriptive alt text.
-- [ ] Keep GitHub and LinkedIn identity details consistent.
+- [x] Keep GitHub and LinkedIn identity details consistent.
 
-### [frontend/src/utils/aboutData.js](frontend/src/utils/aboutData.js)
+### [frontend/src/utils/aboutData.js](frontend/src/utils/aboutData.js) and `developerIdentity.js`
 
-- [ ] Add structured personal-brand information:
-  - [ ] Full name
-  - [ ] Professional title
-  - [ ] Biography
+- [x] Add structured personal-brand information:
+  - [x] Full name
+  - [x] Professional title
+  - [x] Biography
   - [ ] Profile image
-  - [ ] GitHub URL
-  - [ ] LinkedIn URL
-  - [ ] LookSphere relationship
-- [ ] Reuse the same identity information in visible content and JSON-LD.
+- [x] GitHub URL
+- [x] LinkedIn URL
+- [x] LookSphere relationship
+- [x] Reuse the same identity information in visible content and JSON-LD.
 
 ## Personal-branding implementation plan
 
@@ -149,26 +150,26 @@ Create:
 
 `/pranav-shilu`
 
-Recommended title:
+Recommended title (the page appends the site name to its document title):
 
-`Pranav Shilu — Full-Stack Developer and Creator of LookSphere`
+`Pranav Shilu - Full-Stack Developer and Creator · LookSphere`
 
 Recommended page content:
 
-- [ ] H1: `Pranav Shilu`
-- [ ] Professional title: `Full-Stack Developer and Creator of LookSphere`
-- [ ] Biography written in natural language.
-- [ ] Explanation of how and why LookSphere was built.
-- [ ] Technologies used in LookSphere.
-- [ ] Project timeline and roadmap.
-- [ ] GitHub and LinkedIn links.
-- [ ] Link to LookSphere.
+- [x] H1: `Pranav Shilu`
+- [x] Professional title: `Full-Stack Developer and Creator of LookSphere`
+- [x] Biography written in natural language.
+- [x] Explanation of how and why LookSphere was built.
+- [x] Technologies used in LookSphere.
+- [x] Project origin and roadmap links.
+- [x] GitHub and LinkedIn links.
+- [x] Link to LookSphere.
 - [ ] Professional profile image.
-- [ ] Contact or collaboration call to action.
-- [ ] `Person` JSON-LD.
-- [ ] `ProfilePage` JSON-LD.
-- [ ] Canonical URL.
-- [ ] Open Graph and Twitter metadata.
+- [x] Contact call to action.
+- [x] `Person` JSON-LD.
+- [x] `ProfilePage` JSON-LD.
+- [x] Canonical URL.
+- [x] Open Graph and Twitter metadata.
 
 ### Maintain entity consistency
 
@@ -184,7 +185,7 @@ Add links between:
 - [ ] GitHub LookSphere README
 - [ ] Developer articles
 - [ ] Other professional profiles
-- [ ] The LookSphere developer page
+- [x] The LookSphere developer page
 
 ## Content strategy
 
@@ -225,11 +226,11 @@ Every public content page should have:
 
 ### Phase 2 — Personal-brand page
 
-- [ ] Create `/pranav-shilu`.
-- [ ] Add visible professional biography.
-- [ ] Add `Person` and `ProfilePage` JSON-LD.
-- [ ] Add profile image and social links.
-- [ ] Link to the page from Home, About, Footer, and relevant project content.
+- [x] Create `/pranav-shilu`.
+- [x] Add visible professional biography.
+- [x] Add `Person` and `ProfilePage` JSON-LD.
+- [x] Add social links; a real personal profile image remains to be supplied.
+- [x] Link to the page from Home, About, Footer, and relevant project content.
 
 ### Phase 3 — Crawlability without changing frameworks
 
@@ -268,7 +269,7 @@ Every public content page should have:
 - [x] Run `npm run build` from `frontend`.
 - [x] Run ESLint on all changed JavaScript files.
 - [x] Add focused metadata tests and run `npm run test:seo`.
-- [x] Confirm only SEO audit/implementation files are modified.
+- [x] Confirm only SEO and developer-profile implementation files are modified.
 
 ### HTML and metadata
 
@@ -282,10 +283,9 @@ Every public content page should have:
 
 ### Structured data
 
-- [ ] Validate homepage JSON-LD.
-- [ ] Validate developer `Person` JSON-LD.
-- [ ] Validate developer `ProfilePage` JSON-LD.
-- [ ] Validate public profile JSON-LD.
+- [x] Validate homepage `Person` JSON-LD and stable image dimensions.
+- [x] Validate developer `Person` and `ProfilePage` JSON-LD.
+- [x] Validate profile JSON-LD while keeping profile routes `noindex`.
 - [x] Validate public post JSON-LD generation and canonical URL with focused tests.
 - [x] Remove incomplete or conflicting post-modal JSON-LD.
 
@@ -305,8 +305,9 @@ Every public content page should have:
 - [ ] Run Lighthouse SEO.
 - [ ] Run Lighthouse accessibility.
 - [ ] Confirm meaningful image alt text.
-- [ ] Confirm semantic heading hierarchy.
-- [ ] Confirm important text is present in the DOM.
+- [x] Confirm social image alt text and dimensions; the developer page uses a text avatar because no personal photo is available.
+- [x] Confirm the developer page has a semantic heading hierarchy.
+- [x] Confirm developer biography, technologies, and project links are present in the DOM.
 - [ ] Confirm mobile layout and Core Web Vitals remain healthy.
 
 ### Phase 1 verification record

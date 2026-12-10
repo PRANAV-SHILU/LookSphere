@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import {
+  DEFAULT_SOCIAL_IMAGE_DIMENSIONS,
   getCanonicalUrl,
   resolveMetadataImage,
 } from "../utils/seoMetadata.js";
@@ -19,7 +20,14 @@ export default function useDocumentMetadata(
     imageAlt = DEFAULT_IMAGE_ALT,
     openGraphType = "website",
     twitterCard = "summary_large_image",
+    structuredData,
   } = options;
+  const imageWidth =
+    options.imageWidth ??
+    (image ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width);
+  const imageHeight =
+    options.imageHeight ??
+    (image ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height);
 
   useEffect(() => {
     const originalTitle = document.title;
@@ -38,6 +46,21 @@ export default function useDocumentMetadata(
       let element = document.querySelector(selector);
       const created = !element;
       const originalValue = element?.getAttribute("content") ?? null;
+
+      if (content === null) {
+        if (!element) return null;
+        const parent = element.parentNode;
+        const nextSibling = element.nextSibling;
+        element.remove();
+        return {
+          element,
+          created: false,
+          originalValue,
+          removed: true,
+          parent,
+          nextSibling,
+        };
+      }
 
       if (!element) {
         element = document.createElement("meta");
@@ -106,6 +129,18 @@ export default function useDocumentMetadata(
         imageAlt,
       ),
       updateTag(
+        'meta[property="og:image:width"]',
+        "property",
+        "og:image:width",
+        imageWidth === null ? null : String(imageWidth),
+      ),
+      updateTag(
+        'meta[property="og:image:height"]',
+        "property",
+        "og:image:height",
+        imageHeight === null ? null : String(imageHeight),
+      ),
+      updateTag(
         'meta[name="twitter:card"]',
         "name",
         "twitter:card",
@@ -158,17 +193,58 @@ export default function useDocumentMetadata(
     const duplicateCanonicals = Array.from(canonicalLinks).slice(1);
     duplicateCanonicals.forEach((element) => element.remove());
 
+    const schemaScripts = structuredData
+      ? Array.from(
+          document.querySelectorAll('script[type="application/ld+json"]'),
+        )
+      : [];
+    let schemaScript = schemaScripts[0];
+    const schemaCreated = structuredData && !schemaScript;
+    const originalSchema = schemaScript?.textContent ?? null;
+    const duplicateSchemas = schemaScripts.slice(1).map((element) => ({
+      element,
+      parent: element.parentNode,
+      nextSibling: element.nextSibling,
+    }));
+
+    if (structuredData) {
+      if (!schemaScript) {
+        schemaScript = document.createElement("script");
+        schemaScript.type = "application/ld+json";
+        document.head.appendChild(schemaScript);
+      }
+      schemaScript.textContent = JSON.stringify(structuredData).replaceAll(
+        "<",
+        "\\u003c",
+      );
+      duplicateSchemas.forEach(({ element }) => element.remove());
+    }
+
     return () => {
       document.title = originalTitle;
-      metadataTags.forEach(({ element, created, originalValue }) => {
-        if (created) {
-          element.remove();
-        } else if (originalValue === null) {
-          element.removeAttribute("content");
-        } else {
-          element.setAttribute("content", originalValue);
-        }
-      });
+      metadataTags.filter(Boolean).forEach(
+        ({
+          element,
+          created,
+          originalValue,
+          removed,
+          parent,
+          nextSibling,
+        }) => {
+          if (created) {
+            element.remove();
+          } else if (removed) {
+            parent.insertBefore(
+              element,
+              nextSibling?.parentNode === parent ? nextSibling : null,
+            );
+          } else if (originalValue === null) {
+            element.removeAttribute("content");
+          } else {
+            element.setAttribute("content", originalValue);
+          }
+        },
+      );
 
       if (canonicalCreated) {
         canonicalLink.remove();
@@ -181,6 +257,19 @@ export default function useDocumentMetadata(
       duplicateCanonicals.forEach((element) =>
         document.head.appendChild(element),
       );
+      if (structuredData) {
+        if (schemaCreated) {
+          schemaScript.remove();
+        } else {
+          schemaScript.textContent = originalSchema;
+        }
+        duplicateSchemas.forEach(({ element, parent, nextSibling }) => {
+          parent.insertBefore(
+            element,
+            nextSibling?.parentNode === parent ? nextSibling : null,
+          );
+        });
+      }
     };
   }, [
     title,
@@ -190,5 +279,8 @@ export default function useDocumentMetadata(
     imageAlt,
     openGraphType,
     twitterCard,
+    imageWidth,
+    imageHeight,
+    structuredData,
   ]);
 }

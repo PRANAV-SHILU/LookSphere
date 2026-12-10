@@ -1,4 +1,8 @@
 const DEFAULT_IMAGE_PATH = "/og-image.jpg";
+export const DEFAULT_SOCIAL_IMAGE_DIMENSIONS = {
+  width: 1376,
+  height: 768,
+};
 
 export function getCanonicalUrl(location) {
   const pathname = location.pathname.replace(/\/+$/, "") || "/";
@@ -20,6 +24,41 @@ export function resolveMetadataImage(image, origin) {
   }
 
   return new URL(DEFAULT_IMAGE_PATH, origin).href;
+}
+
+export function createDeveloperProfileStructuredData(identity, origin) {
+  const profileUrl = new URL(identity.profilePath, origin).href;
+  const projectUrl = new URL(identity.projectUrl, origin).href;
+  const personId = `${profileUrl}#person`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": `${profileUrl}#profilepage`,
+        name: `${identity.name} - ${identity.title}`,
+        url: profileUrl,
+        description: identity.biography,
+        mainEntity: { "@id": personId },
+      },
+      {
+        "@type": "Person",
+        "@id": personId,
+        name: identity.name,
+        jobTitle: identity.title,
+        description: identity.biography,
+        url: profileUrl,
+        sameAs: identity.sameAs,
+        creatorOf: {
+          "@type": "WebApplication",
+          name: identity.projectName,
+          url: projectUrl,
+          description: identity.projectDescription,
+        },
+      },
+    ],
+  };
 }
 
 export function createPostStructuredData(post, authorUsername, canonicalUrl) {

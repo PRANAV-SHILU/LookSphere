@@ -8,6 +8,11 @@ import {
 } from "react-router-dom";
 import { toast } from "react-toastify";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
+import {
+  createUserProfileStructuredData,
+  getCanonicalUrl,
+  resolveMetadataImage,
+} from "../utils/seoMetadata.js";
 import ProfileSkeleton from "../skeletons/ProfileSkeleton";
 import { User, Link as LinkIcon, Check } from "lucide-react";
 import { BackButton } from "../shared-components/shared-components";
@@ -202,12 +207,34 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
     );
   };
 
+  const profileDescription =
+    (typeof user?.tagline === "string" ? user.tagline.trim() : "") ||
+    (user?.username
+      ? `Discover @${user.username}'s public profile on LookSphere.`
+      : "View your LookSphere profile and manage your personal media.");
+  const profileImage = resolveMetadataImage(
+    user?.profileImage,
+    window.location.origin,
+  );
+  const profileStructuredData = createUserProfileStructuredData(
+    user || {},
+    getCanonicalUrl(window.location),
+    profileDescription,
+    profileImage,
+  );
+
   useDocumentMetadata(
     user?.username ? `@${user.username}'s profile` : "Profile",
-    user?.username
-      ? `View @${user.username}'s profile, posts, and media on LookSphere. Connect with friends and explore personal feeds on this social network developed by Pranav Shilu.`
-      : "View user profiles, posts, and media on LookSphere. Connect with friends and explore personal feeds on this social network developed by Pranav Shilu.",
+    profileDescription,
     true,
+    {
+      image: user?.profileImage,
+      imageAlt: user?.profileImage
+        ? `Profile image for @${user.username}`
+        : undefined,
+      openGraphType: "profile",
+      structuredData: profileStructuredData,
+    },
   );
 
   const storedUser = localStorage.getItem("user");

@@ -61,6 +61,31 @@ export function createDeveloperProfileStructuredData(identity, origin) {
   };
 }
 
+export function createUserProfileStructuredData(
+  profile,
+  canonicalUrl,
+  description,
+  image,
+) {
+  const username =
+    typeof profile.username === "string" ? profile.username : "";
+  const displayName = `@${username || "creator"}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    name: `${displayName} - LookSphere Profile`,
+    description,
+    url: canonicalUrl,
+    mainEntity: {
+      "@type": "Person",
+      name: displayName,
+      url: canonicalUrl,
+      image,
+    },
+  };
+}
+
 export function createPostStructuredData(post, authorUsername, canonicalUrl) {
   const postId = post?._id;
   const authorName =

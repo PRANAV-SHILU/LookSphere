@@ -62,65 +62,66 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 - [x] Ensure route transitions do not restore stale metadata.
 - [x] Keep `noindex` behavior explicit for private and error pages.
 
-### [frontend/public/sitemap.xml](frontend/public/sitemap.xml)
+### Sitemap routes served by [frontend/api/seo.js](frontend/api/seo.js)
 
 - [x] Remove `/posts`; the application defines `/posts/:id`, not `/posts`.
 - [x] Remove `/settings`.
 - [x] Remove `/my-inquiries`.
 - [x] Include `/feed`, `/explore`, and `/creators`; these routes are guest-accessible and indexable.
 - [x] Keep `/login` and `/register` out of the sitemap because they are intentionally `noindex`.
-- [ ] Add `/pranav-shilu` after creating the page.
-- [ ] Add public profile URLs only when they are stable, useful, and indexable.
-- [ ] Generate sitemap entries for individual `/posts/:id` pages; `/posts` by itself is not a valid route.
-- [ ] Keep every sitemap URL canonical and returning HTTP 200.
+- [x] Add `/pranav-shilu` as a canonical sitemap URL.
+- [x] Keep dynamic `/profile/:username` URLs out while profile pages are `noindex`; add them only if stable, useful, and indexable.
+- [x] Generate paginated sitemap entries for individual public `/posts/:id` routes; `/posts` itself is not added.
+- [x] Emit canonical URLs only and return HTTP 200 for sitemap routes when the post API is available; API failures return 503 rather than an incomplete sitemap.
+- [x] Keep `robots.txt`'s sitemap URL pointed at the dynamically served `/sitemap.xml`.
 
 ### [frontend/public/robots.txt](frontend/public/robots.txt)
 
 - [x] Keep the sitemap declaration.
 - [x] Block crawling of `/admin/`.
-- [ ] Block crawling of private account paths where appropriate.
-- [ ] Do not use robots.txt as a replacement for `noindex`; use both correctly.
+- [x] Keep private account pages out of the sitemap; leave them crawlable so crawlers can read their `noindex` directives. Keep the more sensitive `/admin/` area crawl-blocked.
+- [x] Use `noindex, nofollow` on private pages; robots.txt crawl restrictions are supplementary and are not used to deindex account pages.
 
 ### [frontend/vercel.json](frontend/vercel.json)
 
 - [x] Route app pages through the SEO handler before serving the React SPA shell.
 - [x] Include the built `dist/index.html` in the SEO function bundle.
-- [ ] Confirm that static assets, sitemap, robots.txt, and social images are not intercepted incorrectly.
+- [x] Confirm Vercel's filesystem-first rewrite behavior serves built static assets (`/assets/*`, `/robots.txt`, `/og-image.jpg`, `/favicon.png`, and `/manifest.json`) directly; dynamic sitemap routes are intentionally handled by the SEO function.
 
 ### [frontend/src/routes/router.jsx](frontend/src/routes/router.jsx)
 
 - [x] Public and authenticated routes are defined centrally.
-- [ ] Explicitly classify routes as public-indexable, public-noindex, or authenticated-noindex.
-- [ ] Review the optional `/profile/:username?` route for public indexing behavior.
-- [ ] Ensure every public route has a unique title, description, canonical, and structured-data strategy.
+- [x] Explicitly classify routes as public-indexable, public-noindex, or authenticated-noindex in shared SEO route definitions.
+- [x] Split `/profile` (authenticated, noindex) from `/profile/:username` (guest-accessible, noindex); keep user profiles out of the sitemap.
+- [x] Define unique metadata, canonical, and structured-data strategies for public routes, including dynamic profiles and posts.
 
 ### [frontend/src/loaders/authLoader.jsx](frontend/src/loaders/authLoader.jsx)
 
 - [x] Authentication redirects are implemented.
-- [ ] Confirm that authenticated routes cannot accidentally appear in the sitemap.
-- [ ] Ensure crawlers do not receive indexable-looking private page content.
-- [ ] Use `noindex` on pages that can be reached but should not appear in search.
+- [x] Confirm that authenticated routes cannot accidentally appear in the sitemap.
+- [x] Ensure authenticated pages render `noindex` metadata; protected routes redirect guests and private routes are excluded from sitemaps.
+- [x] Use `noindex` on pages that can be reached but should not appear in search.
 
 ### [frontend/src/pages/Profile.jsx](frontend/src/pages/Profile.jsx)
 
 - [x] Dynamic profile title and description are present.
-- [ ] Add `ProfilePage` JSON-LD for public profiles.
-- [ ] Add a canonical URL based on the username.
+- [x] Add `ProfilePage` JSON-LD for profiles, including public profiles.
+- [x] Add a canonical URL based on the profile route.
 - [x] Include profile metadata in the initial HTML while preserving the current `noindex` behavior.
-- [ ] Ensure private profiles are not indexed.
+- [x] Keep all user profiles `noindex`; do not include them in the sitemap.
 
 ### [frontend/src/pages/PostDetail.jsx](frontend/src/pages/PostDetail.jsx)
 
 - [x] Dynamic post title, description, and `SocialMediaPosting` JSON-LD are present.
-- [ ] Make the structured-data URL match the canonical route exactly.
-- [ ] Validate author, image, date, and caption before emitting JSON-LD.
+- [x] Make the structured-data URL match the canonical route exactly.
+- [x] Validate required author and post data before emitting `SocialMediaPosting`; omit invalid optional dates and images.
 - [x] Include post metadata in the initial HTML for share-preview crawlers.
 
 ### [frontend/src/modals/PostDetailModal.jsx](frontend/src/modals/PostDetailModal.jsx)
 
-- [ ] Avoid creating structured data that conflicts with the main post page.
-- [ ] Use one canonical post URL.
-- [ ] Remove modal-only JSON-LD if the post page already owns the structured data.
+- [x] Avoid creating structured data that conflicts with the main post page; the modal does not emit JSON-LD.
+- [x] Keep the canonical post URL on the main post page.
+- [x] No modal-only JSON-LD is present.
 
 ### [frontend/src/components/about/AboutDeveloper.jsx](frontend/src/components/about/AboutDeveloper.jsx)
 

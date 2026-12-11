@@ -1,9 +1,11 @@
 import { useEffect } from "react";
+import { useMatches } from "react-router-dom";
 import {
   DEFAULT_SOCIAL_IMAGE_DIMENSIONS,
   getCanonicalUrl,
   resolveMetadataImage,
 } from "../utils/seoMetadata.js";
+import { shouldNoindexRoute } from "../utils/seoRoutes.js";
 
 const DEFAULT_DESCRIPTION =
   "LookSphere is a next-gen social media platform by Pranav Shilu. Share photos, videos, connect with creators, and explore trending content. LookSphere by Pranav Shilu.";
@@ -15,6 +17,12 @@ export default function useDocumentMetadata(
   noindex = false,
   options = {},
 ) {
+  const matches = useMatches();
+  const routeSeo = matches.reduce(
+    (seo, match) => match.handle?.seo || seo,
+    null,
+  );
+  const shouldNoindex = shouldNoindexRoute(noindex, routeSeo);
   const {
     image,
     imageAlt = DEFAULT_IMAGE_ALT,
@@ -84,7 +92,7 @@ export default function useDocumentMetadata(
         'meta[name="robots"]',
         "name",
         "robots",
-        noindex ? "noindex, nofollow" : "index, follow",
+        shouldNoindex ? "noindex, nofollow" : "index, follow",
       ),
       updateTag(
         'meta[property="og:type"]',
@@ -275,6 +283,8 @@ export default function useDocumentMetadata(
     title,
     description,
     noindex,
+    shouldNoindex,
+    routeSeo,
     image,
     imageAlt,
     openGraphType,

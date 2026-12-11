@@ -22,6 +22,7 @@ test("public discovery and developer profile routes are guest-accessible", async
       "/register",
       "/posts/post-123",
       "/pranav-shilu",
+      "/profile/creator",
     ];
 
     for (const path of publicPaths) {
@@ -36,6 +37,12 @@ test("public discovery and developer profile routes are guest-accessible", async
     });
     assert.equal(protectedResult.status, 302);
     assert.equal(protectedResult.headers.get("Location"), "/login");
+
+    const ownProfileResult = await authLoader({
+      request: new Request("https://looksphere.vercel.app/profile"),
+    });
+    assert.equal(ownProfileResult.status, 302);
+    assert.equal(ownProfileResult.headers.get("Location"), "/login");
   } finally {
     if (originalLocalStorage === undefined) {
       delete globalThis.localStorage;

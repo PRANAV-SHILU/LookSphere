@@ -4,9 +4,14 @@ import process from "node:process";
 import {
   createDeveloperProfileStructuredData,
   createPostStructuredData,
+  createUserProfileStructuredData,
   DEFAULT_SOCIAL_IMAGE_DIMENSIONS,
 } from "../src/utils/seoMetadata.js";
 import { DEVELOPER_IDENTITY } from "../src/utils/developerIdentity.js";
+import {
+  SEO_STATIC_PAGES,
+  SEO_ROUTES,
+} from "../src/utils/seoRoutes.js";
 
 const DEFAULT_SITE_URL = "https://looksphere.vercel.app";
 const DEFAULT_IMAGE_ALT = "LookSphere social media platform by Pranav Shilu";
@@ -15,161 +20,20 @@ const API_TIMEOUT_MS = 8000;
 const SITEMAP_PAGE_SIZE = 10000;
 const MAX_SITEMAP_PAGES = 1000;
 
-const STATIC_PAGES = {
-  "/": {
-    title: "Home · LookSphere",
-    description:
-      "Welcome to LookSphere, a next-generation social media platform by Pranav Shilu. Spark posts, reshare creations, track support inquiries, and discover and connect with global creators.",
-    heading: "LookSphere",
-    indexable: true,
-  },
-  "/about-us": {
-    title: "About Us · LookSphere",
-    description:
-      "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.",
-    heading: "About LookSphere",
-    indexable: true,
-  },
-  [DEVELOPER_IDENTITY.profilePath]: {
-    title: "Pranav Shilu - Full-Stack Developer and Creator · LookSphere",
-    description: DEVELOPER_IDENTITY.biography,
-    heading: DEVELOPER_IDENTITY.name,
-    indexable: true,
-  },
-  "/creators": {
-    title: "Creators · LookSphere",
-    description:
-      "Discover top creators, influencers, and trending profiles on LookSphere. Explore amazing content curated on the platform built by Pranav Shilu.",
-    heading: "Discover Creators",
-    indexable: true,
-  },
-  "/explore": {
-    title: "Explore · LookSphere",
-    description:
-      "Explore trending content, viral videos, and discover new creators on LookSphere. Dive into the best of social media, brought to you by Pranav Shilu.",
-    heading: "Explore LookSphere",
-    indexable: true,
-  },
-  "/faq": {
-    title: "FAQ · LookSphere",
-    description:
-      "Got questions? Find answers about LookSphere features, account management, and security in our FAQ section, maintained by developer Pranav Shilu.",
-    heading: "Frequently Asked Questions",
-    indexable: true,
-  },
-  "/feed": {
-    title: "Feed · LookSphere",
-    description:
-      "Browse your LookSphere feed for the latest updates, photos, and videos from people you follow. Enjoy a seamless social experience crafted by Pranav Shilu.",
-    heading: "LookSphere Feed",
-    indexable: true,
-  },
-  "/privacy-policy": {
-    title: "Privacy Policy · LookSphere",
-    description:
-      "Read the LookSphere Privacy Policy. Learn how we protect your data and ensure a secure, transparent social media experience developed by Pranav Shilu.",
-    heading: "Privacy Policy",
-    indexable: true,
-  },
-  "/roadmap": {
-    title: "Roadmap · LookSphere",
-    description:
-      "Explore the development roadmap for LookSphere. See upcoming features and the future vision for the platform being built by developer Pranav Shilu.",
-    heading: "LookSphere Roadmap",
-    indexable: true,
-  },
-  "/terms-and-conditions": {
-    title: "Terms and Conditions · LookSphere",
-    description:
-      "Review the Terms and Conditions for LookSphere. Understand the rules and guidelines for using the social platform created by full-stack developer Pranav Shilu.",
-    heading: "Terms and Conditions",
-    indexable: true,
-  },
-  "/whats-new": {
-    title: "What's New · LookSphere",
-    description:
-      "Check out the latest features, updates, and release notes for LookSphere. See what developer Pranav Shilu has recently added to improve your experience.",
-    heading: "What's New on LookSphere",
-    indexable: true,
-  },
-  "/contact-us": {
-    title: "Contact Us · LookSphere",
-    description:
-      "Get in touch with the LookSphere team. Send feedback, report issues, or inquire about business opportunities directly to developer Pranav Shilu.",
-    heading: "Contact LookSphere",
-    indexable: false,
-  },
-  "/edit-profile": {
-    title: "Edit Profile · LookSphere",
-    description:
-      "Customize your LookSphere profile. Update your avatar, bio, and personal details to stand out in the community created by developer Pranav Shilu.",
-    heading: "Edit Profile",
-    indexable: false,
-  },
-  "/login": {
-    title: "Login · LookSphere",
-    description:
-      "Login to LookSphere to access your personalized feed, interact with creators, and stay connected. A secure social experience developed by Pranav Shilu.",
-    heading: "Login to LookSphere",
-    indexable: false,
-  },
-  "/my-inquiries": {
-    title: "My Inquiries · LookSphere",
-    description:
-      "Track the status of your support tickets and inquiries on LookSphere. Get fast, reliable assistance on the social platform developed by Pranav Shilu.",
-    heading: "My Inquiries",
-    indexable: false,
-  },
-  "/register": {
-    title: "Register · LookSphere",
-    description:
-      "Join LookSphere today! Create your account to start sharing photos, videos, and connecting with a vibrant community. Built by Pranav Shilu.",
-    heading: "Create a LookSphere Account",
-    indexable: false,
-  },
-  "/settings": {
-    title: "Settings · LookSphere",
-    description:
-      "Manage your LookSphere account settings and preferences.",
-    heading: "Settings",
-    indexable: false,
-  },
-  "/settings/change-email": {
-    title: "Change Email · LookSphere",
-    description:
-      "Securely update your LookSphere account email address.",
-    heading: "Change Email",
-    indexable: false,
-  },
-  "/settings/change-password": {
-    title: "Change Password · LookSphere",
-    description:
-      "Securely update and change your LookSphere account password.",
-    heading: "Change Password",
-    indexable: false,
-  },
-  "/admin/contact": {
-    title: "Admin Contact · LookSphere",
-    description:
-      "LookSphere admin contact portal for managing and responding to support tickets.",
-    heading: "Admin Contact",
-    indexable: false,
-  },
-  "/admin/dashboard": {
-    title: "Dashboard · LookSphere",
-    description:
-      "Access your LookSphere admin dashboard to manage posts, track analytics, and oversee platform activity.",
-    heading: "Dashboard",
-    indexable: false,
-  },
-  "/profile": {
-    title: "Profile · LookSphere",
-    description:
-      "View user profiles, posts, and media on LookSphere.",
-    heading: "Profile",
-    indexable: false,
-  },
-};
+const STATIC_PAGES = Object.fromEntries(
+  Object.entries(SEO_STATIC_PAGES).map(([pathname, page]) => [
+    pathname,
+    {
+      title: page.title,
+      description: page.description,
+      heading: page.heading,
+      indexable: page.indexable,
+      classification: page.classification,
+      canonicalStrategy: page.canonicalStrategy,
+      structuredDataStrategy: page.structuredDataStrategy,
+    },
+  ]),
+);
 
 function escapeHtml(value) {
   return String(value)
@@ -287,7 +151,7 @@ function resolveImage(image, origin) {
 
 function makeProfilePage(profile, username, canonicalUrl, siteUrl) {
   const displayName = `@${profile.username || username}`;
-  const title = `${displayName} - LookSphere Profile`;
+  const title = `${displayName}'s profile · LookSphere`;
   const tagline =
     typeof profile.tagline === "string" ? profile.tagline.trim() : "";
   const profileImage =
@@ -297,19 +161,12 @@ function makeProfilePage(profile, username, canonicalUrl, siteUrl) {
     `Discover ${displayName}'s public profile on LookSphere.`;
   const image = resolveImage(profileImage, siteUrl);
   const usesDefaultImage = !profileImage;
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    name: title,
+  const structuredData = createUserProfileStructuredData(
+    { ...profile, username: profile.username || username },
+    canonicalUrl,
     description,
-    url: canonicalUrl,
-    mainEntity: {
-      "@type": "Person",
-      name: displayName,
-      url: canonicalUrl,
-      image,
-    },
-  };
+    image,
+  );
   const content = [
     `<main><h1>${escapeHtml(displayName)}</h1>`,
     `<p>${escapeHtml(description)}</p>`,
@@ -325,6 +182,10 @@ function makeProfilePage(profile, username, canonicalUrl, siteUrl) {
     image,
     type: "profile",
     indexable: false,
+    classification: SEO_ROUTES.publicProfile.classification,
+    canonicalStrategy: SEO_ROUTES.publicProfile.canonicalStrategy,
+    structuredDataStrategy:
+      SEO_ROUTES.publicProfile.structuredDataStrategy,
     imageAlt: profileImage ? `Profile image for ${displayName}` : DEFAULT_IMAGE_ALT,
     imageWidth: usesDefaultImage
       ? DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width
@@ -345,7 +206,9 @@ function makePostPage(post, canonicalUrl, siteUrl) {
     typeof post.caption === "string" ? post.caption.trim() : "";
   const altText =
     typeof post.altText === "string" ? post.altText.trim() : "";
-  const title = username ? `Post by ${author} - LookSphere` : "LookSphere Post";
+  const title = username
+    ? `Post by ${author} · LookSphere`
+    : "Post · LookSphere";
   const description = caption
     ? `${caption} — Post by ${author} on LookSphere.`
     : altText
@@ -381,6 +244,9 @@ function makePostPage(post, canonicalUrl, siteUrl) {
     description,
     image,
     type: "article",
+    classification: SEO_ROUTES.post.classification,
+    canonicalStrategy: SEO_ROUTES.post.canonicalStrategy,
+    structuredDataStrategy: SEO_ROUTES.post.structuredDataStrategy,
     imageAlt: altText || caption || "LookSphere post shared by its creator",
     imageWidth: usesPostImage ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
     imageHeight: usesPostImage ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
@@ -671,6 +537,9 @@ function makeDeveloperProfilePage(canonicalUrl, siteOrigin) {
     imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
     type: "profile",
     indexable: true,
+    classification: SEO_ROUTES.developer.classification,
+    canonicalStrategy: SEO_ROUTES.developer.canonicalStrategy,
+    structuredDataStrategy: SEO_ROUTES.developer.structuredDataStrategy,
     structuredData: createDeveloperProfileStructuredData(identity, siteOrigin),
     content,
     canonicalUrl,

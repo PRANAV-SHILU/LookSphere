@@ -1,4 +1,8 @@
 import { redirect } from "react-router-dom";
+import {
+  getSeoRouteDefinition,
+  SEO_CLASSIFICATION,
+} from "../utils/seoRoutes.js";
 
 export async function authLoader({ request }) {
   try {
@@ -6,28 +10,10 @@ export async function authLoader({ request }) {
     const user = stored ? JSON.parse(stored) : null;
     const url = new URL(request.url);
 
-    // Define routes that guests are allowed to visit
-    const publicRoutes = [
-      "/",
-      "/login",
-      "/register",
-      "/feed",
-      "/explore",
-      "/creators",
-      "/privacy-policy",
-      "/terms-and-conditions",
-      "/faq",
-      "/about-us",
-      "/pranav-shilu",
-      "/whats-new",
-      "/roadmap"
-    ];
-
     const path = url.pathname || "/";
-
+    const route = getSeoRouteDefinition(path);
     const isPublicRoute =
-      publicRoutes.includes(path) ||
-      path.startsWith("/posts/");
+      route.classification !== SEO_CLASSIFICATION.AUTHENTICATED_NOINDEX;
 
     if (!user && !isPublicRoute) {
       return redirect("/login");

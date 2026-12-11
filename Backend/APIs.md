@@ -122,6 +122,14 @@ Fetch all posts for the feed sorted by newest first
 
 - **Response:** `200` `{ message, data }` (each post includes `counts: { spark, archive, reshare, comment, impression }`) | `500`
 
+### GET /posts/sitemap
+
+Fetch a lightweight, paginated list of public post IDs and modification dates for sitemap generation
+
+- **Auth:** None (Public)
+- **Query:** `page` (1-based, defaults to 1), `limit` (maximum 10,000; `0` returns only the total count)
+- **Response:** `200` `{ message, data: [{ id, lastmod }], total }` | `500`
+
 ### GET /posts/:id
 
 Fetch single post by ID

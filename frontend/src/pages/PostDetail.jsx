@@ -62,14 +62,25 @@ function PostCard({ post }) {
       : "";
 
   const postDescription = post?.caption
-    ? `${post.caption}${post.altText ? ` (Alt: ${post.altText})` : ""} - Post by @${authorUsername || "user"} on LookSphere.`
+    ? `${post.caption} — Post by ${authorUsername ? `@${authorUsername}` : "a LookSphere creator"} on LookSphere.`
     : post?.altText
-      ? `${post.altText} - Post by @${authorUsername || "user"} on LookSphere.`
-      : `View post by @${authorUsername || "user"} on LookSphere.`;
+      ? `${post.altText} — Post by ${authorUsername ? `@${authorUsername}` : "a LookSphere creator"} on LookSphere.`
+      : `View a post by ${authorUsername ? `@${authorUsername}` : "a LookSphere creator"} on LookSphere.`;
 
   const canonicalUrl = getCanonicalUrl(window.location);
   const socialImage =
     post?.mediaType === "Image" ? post.mediaUrl : undefined;
+  const structuredData = createPostStructuredData(
+    post,
+    authorUsername,
+    canonicalUrl,
+  ) || {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: authorUsername ? `Post by @${authorUsername} · LookSphere` : "Post · LookSphere",
+    description: postDescription,
+    url: canonicalUrl,
+  };
 
   useDocumentMetadata(
     authorUsername ? `Post by @${authorUsername}` : "Post",
@@ -82,30 +93,9 @@ function PostCard({ post }) {
         post?.caption ||
         "LookSphere post shared by its creator",
       openGraphType: "article",
+      structuredData,
     },
   );
-
-  useEffect(() => {
-    const structuredData = createPostStructuredData(
-      post,
-      authorUsername,
-      canonicalUrl,
-    );
-    if (!structuredData) return;
-
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.id = `json-ld-post-${post._id}`;
-    script.textContent = JSON.stringify(structuredData);
-    document.head.appendChild(script);
-
-    return () => {
-      const existingScript = document.getElementById(script.id);
-      if (existingScript) {
-        document.head.removeChild(existingScript);
-      }
-    };
-  }, [post, authorUsername, canonicalUrl]);
 
   const [prevPost, setPrevPost] = useState(post);
   const [currentPost, setCurrentPost] = useState(post);

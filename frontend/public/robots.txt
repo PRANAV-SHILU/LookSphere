@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+# Admin routes are crawl-blocked and also return noindex from the SEO handler.
 Disallow: /admin/
 
+# Account routes stay crawlable so search engines can see their noindex directives.
+# Do not add these paths to the sitemap.
 Sitemap: https://looksphere.vercel.app/sitemap.xml

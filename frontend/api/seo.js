@@ -4,6 +4,8 @@ import process from "node:process";
 import {
   createDeveloperProfileStructuredData,
   createPostStructuredData,
+  createPostSeoMetadata,
+  getPostImageAlt,
   createUserProfileStructuredData,
   DEFAULT_SOCIAL_IMAGE_DIMENSIONS,
 } from "../src/utils/seoMetadata.js";
@@ -31,6 +33,7 @@ const STATIC_PAGES = Object.fromEntries(
       classification: page.classification,
       canonicalStrategy: page.canonicalStrategy,
       structuredDataStrategy: page.structuredDataStrategy,
+      nextAction: page.nextAction,
     },
   ]),
 );
@@ -202,18 +205,10 @@ function makePostPage(post, canonicalUrl, siteUrl) {
   const username =
     typeof post.userId === "object" ? post.userId?.username : "";
   const author = username ? `@${username}` : "a LookSphere creator";
-  const caption =
-    typeof post.caption === "string" ? post.caption.trim() : "";
-  const altText =
-    typeof post.altText === "string" ? post.altText.trim() : "";
-  const title = username
-    ? `Post by ${author} · LookSphere`
-    : "Post · LookSphere";
-  const description = caption
-    ? `${caption} — Post by ${author} on LookSphere.`
-    : altText
-      ? `${altText} — Post by ${author} on LookSphere.`
-      : `View a post by ${author} on LookSphere.`;
+  const postMetadata = createPostSeoMetadata(post, username);
+  const description = postMetadata.description;
+  const title = `${postMetadata.title} · LookSphere`;
+  const postImageAlt = getPostImageAlt(post, username);
   const image = resolveImage(
     post.mediaType === "Image" ? post.mediaUrl : null,
     siteUrl,
@@ -230,12 +225,16 @@ function makePostPage(post, canonicalUrl, siteUrl) {
     description,
     url: canonicalUrl,
   };
+  const imageMarkup = usesPostImage
+    ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(postImageAlt)}" />`
+    : `<img src="${escapeHtml(image)}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`;
   const content = [
-    `<main><h1>${escapeHtml(title)}</h1>`,
+    `<main><h1>${escapeHtml(postMetadata.heading)}</h1>`,
     `<p>${escapeHtml(description)}</p>`,
-    post.mediaType === "Image" && post.mediaUrl
-      ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(altText || caption || "LookSphere post")}" />`
-      : "",
+    imageMarkup,
+    `<nav aria-label="Related LookSphere pages">`,
+    `<a href="${username ? `/profile/${encodeURIComponent(username)}` : "/creators"}">${username ? `View ${escapeHtml(author)}'s profile` : "Discover creators"}</a>`,
+    `<a href="/explore">Explore LookSphere</a></nav>`,
     "</main>",
   ].join("");
 
@@ -247,7 +246,7 @@ function makePostPage(post, canonicalUrl, siteUrl) {
     classification: SEO_ROUTES.post.classification,
     canonicalStrategy: SEO_ROUTES.post.canonicalStrategy,
     structuredDataStrategy: SEO_ROUTES.post.structuredDataStrategy,
-    imageAlt: altText || caption || "LookSphere post shared by its creator",
+    imageAlt: usesPostImage ? postImageAlt : DEFAULT_IMAGE_ALT,
     imageWidth: usesPostImage ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
     imageHeight: usesPostImage ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
     structuredData,
@@ -512,8 +511,10 @@ function makeDeveloperProfilePage(canonicalUrl, siteOrigin) {
   const safeTitle = escapeHtml(identity.title);
   const safeBiography = escapeHtml(identity.biography);
   const safeProjectDescription = escapeHtml(identity.projectDescription);
+  const profileImage = new URL(identity.profileImagePath, siteOrigin).href;
   const content = [
     `<main><h1>${safeName}</h1>`,
+    `<img src="${escapeHtml(profileImage)}" alt="${escapeHtml(identity.profileImageAlt)}" width="256" height="256" />`,
     `<p><strong>${safeTitle}</strong></p>`,
     `<p>${safeBiography}</p>`,
     `<section><h2>Building LookSphere</h2><p>${safeProjectDescription}</p>`,
@@ -522,6 +523,7 @@ function makeDeveloperProfilePage(canonicalUrl, siteOrigin) {
     `<nav aria-label="Profile links">`,
     `<a href="${escapeHtml(identity.githubUrl)}" rel="noopener noreferrer">GitHub</a>`,
     `<a href="${escapeHtml(identity.linkedInUrl)}" rel="noopener noreferrer">LinkedIn</a>`,
+    `<a href="${escapeHtml(identity.lookSphereReadmeUrl)}" rel="noopener noreferrer">LookSphere on GitHub</a>`,
     `<a href="${escapeHtml(identity.email)}">Contact</a>`,
     `<a href="${escapeHtml(identity.projectUrl)}">Visit LookSphere</a>`,
     `<a href="/about-us">About the project</a><a href="/roadmap">Project roadmap</a>`,
@@ -531,10 +533,10 @@ function makeDeveloperProfilePage(canonicalUrl, siteOrigin) {
   return {
     title: "Pranav Shilu - Full-Stack Developer and Creator · LookSphere",
     description: identity.biography,
-    image: new URL("/og-image.jpg", siteOrigin).href,
-    imageAlt: DEFAULT_IMAGE_ALT,
-    imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
-    imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
+    image: profileImage,
+    imageAlt: identity.profileImageAlt,
+    imageWidth: 256,
+    imageHeight: 256,
     type: "profile",
     indexable: true,
     classification: SEO_ROUTES.developer.classification,
@@ -608,7 +610,15 @@ export function createSeoHandler({
                         description: route.page.description,
                         url: canonicalUrl,
                       },
-                content: `<main><h1>${escapeHtml(route.page.heading)}</h1><p>${escapeHtml(route.page.description)}</p></main>`,
+                content: [
+                  `<main><h1>${escapeHtml(route.page.heading)}</h1>`,
+                  `<p>${escapeHtml(route.page.description)}</p>`,
+                  `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`,
+                  `<nav aria-label="Related LookSphere pages">`,
+                  `<a href="${escapeHtml(route.page.nextAction?.href || "/")}">${escapeHtml(route.page.nextAction?.label || "Explore LookSphere")}</a>`,
+                  `<a href="${route.path === "/about-us" ? DEVELOPER_IDENTITY.profilePath : "/about-us"}">${route.path === "/about-us" ? "Meet the developer" : "About LookSphere"}</a>`,
+                  `</nav></main>`,
+                ].join(""),
               };
         if (route.page.indexable === false) {
           page.structuredData = {

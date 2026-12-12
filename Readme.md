@@ -39,8 +39,13 @@
 
 </div>
 
-**🌐 Live Demo:** [LookSphere (looksphere.vercel.app)](https://looksphere.vercel.app/)  
+**🌐 Live Demo:** [LookSphere (looksphere.vercel.app)](https://looksphere.vercel.app/)
+
+**👨‍💻 Developer:** [Pranav Shilu](https://looksphere.vercel.app/pranav-shilu)
+
 **🐱 GitHub Profile:** [@PRANAV-SHILU](https://github.com/PRANAV-SHILU)
+
+**💼 LinkedIn:** [Pranav Shilu](https://www.linkedin.com/in/pranavshilu/)
 
 ## 📖 Overview
 

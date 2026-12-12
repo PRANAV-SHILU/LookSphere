@@ -1,3 +1,5 @@
+import { DEVELOPER_IDENTITY } from "./developerIdentity.js";
+
 const DEFAULT_IMAGE_PATH = "/og-image.jpg";
 export const DEFAULT_SOCIAL_IMAGE_DIMENSIONS = {
   width: 1376,
@@ -49,6 +51,7 @@ export function createDeveloperProfileStructuredData(identity, origin) {
         jobTitle: identity.title,
         description: identity.biography,
         url: profileUrl,
+        image: new URL(identity.profileImagePath, origin).href,
         sameAs: identity.sameAs,
         creatorOf: {
           "@type": "WebApplication",
@@ -59,6 +62,98 @@ export function createDeveloperProfileStructuredData(identity, origin) {
       },
     ],
   };
+}
+
+export function createRouteStructuredData(
+  route,
+  title,
+  description,
+  canonicalUrl,
+  origin,
+) {
+  if (!route?.indexable) return null;
+
+  if (route.structuredDataStrategy.includes("WebSite")) {
+    const identityData = createDeveloperProfileStructuredData(
+      DEVELOPER_IDENTITY,
+      origin,
+    );
+    const person = identityData["@graph"].find(
+      (entity) => entity["@type"] === "Person",
+    );
+    const developerId = `${new URL(DEVELOPER_IDENTITY.profilePath, origin).href}#person`;
+
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          name: "LookSphere",
+          url: canonicalUrl,
+          description,
+          creator: { "@id": developerId },
+        },
+        {
+          "@type": "WebApplication",
+          "@id": `${canonicalUrl}#application`,
+          name: "LookSphere",
+          url: canonicalUrl,
+          applicationCategory: "SocialNetworkingApplication",
+          operatingSystem: "Web",
+          author: { "@id": developerId },
+        },
+        person,
+      ],
+    };
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description,
+    url: canonicalUrl,
+  };
+}
+
+export function createPostSeoMetadata(post, authorUsername) {
+  const postId =
+    typeof post?._id === "string" && post._id.trim() ? post._id.trim() : "post";
+  const username =
+    typeof authorUsername === "string" ? authorUsername.trim() : "";
+  const author = username ? `@${username}` : "a LookSphere creator";
+  const caption =
+    typeof post?.caption === "string" ? post.caption.trim() : "";
+  const altText =
+    typeof post?.altText === "string" ? post.altText.trim() : "";
+  const excerpt = (caption || altText)
+    .replace(/\s+/g, " ")
+    .slice(0, 100);
+  const heading = `Post by ${author}`;
+  const title = `${excerpt || heading} — Post ${postId} by ${author}`;
+  const description = excerpt
+    ? `${excerpt} — Shared by ${author} on LookSphere (post ${postId}).`
+    : `View post ${postId} shared by ${author} on LookSphere.`;
+
+  return { title, description, heading };
+}
+
+export function getPostImageAlt(post, authorUsername) {
+  const altText =
+    typeof post?.altText === "string" ? post.altText.trim() : "";
+  if (altText) return altText;
+
+  const username =
+    typeof authorUsername === "string" ? authorUsername.trim() : "";
+  const author = username ? `@${username}` : "a LookSphere creator";
+  const caption =
+    typeof post?.caption === "string"
+      ? post.caption.trim().replace(/\s+/g, " ")
+      : "";
+
+  return caption
+    ? `Post by ${author}: ${caption.slice(0, 120)}`
+    : `Image shared by ${author} on LookSphere`;
 }
 
 export function createUserProfileStructuredData(

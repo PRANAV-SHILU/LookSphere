@@ -30,7 +30,8 @@ export default function DeveloperProfile() {
     DEVELOPER_IDENTITY.biography,
     false,
     {
-      imageAlt: "LookSphere, the social platform created by Pranav Shilu",
+      image: DEVELOPER_IDENTITY.profileImagePath,
+      imageAlt: DEVELOPER_IDENTITY.profileImageAlt,
       structuredData,
     },
   );
@@ -38,12 +39,14 @@ export default function DeveloperProfile() {
   return (
     <article className="mx-auto my-8 w-full max-w-4xl">
       <header className="liquid-glass rounded-2xl p-6 text-center sm:p-10">
-        <div
-          aria-hidden="true"
-          className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-linear-to-br from-(--primary-500) to-purple-500 text-2xl font-extrabold text-white shadow-xl sm:h-24 sm:w-24 sm:text-3xl"
-        >
-          PS
-        </div>
+        <img
+          src={DEVELOPER_IDENTITY.profileImagePath}
+          alt={DEVELOPER_IDENTITY.profileImageAlt}
+          width="256"
+          height="256"
+          fetchPriority="high"
+          className="mx-auto mb-5 h-24 w-24 rounded-full object-cover shadow-xl ring-2 ring-(--primary-500) sm:h-28 sm:w-28"
+        />
         <h1 className="mb-3 text-3xl font-extrabold text-(--text-primary) sm:text-5xl">
           {DEVELOPER_IDENTITY.name}
         </h1>
@@ -72,6 +75,14 @@ export default function DeveloperProfile() {
             className="rounded-lg border border-(--border-normal) px-4 py-2 text-sm font-semibold text-(--text-primary) no-underline hover:text-(--primary-500)"
           >
             LinkedIn
+          </a>
+          <a
+            href={DEVELOPER_IDENTITY.lookSphereReadmeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg border border-(--border-normal) px-4 py-2 text-sm font-semibold text-(--text-primary) no-underline hover:text-(--primary-500)"
+          >
+            LookSphere on GitHub
           </a>
           <a
             href={DEVELOPER_IDENTITY.email}

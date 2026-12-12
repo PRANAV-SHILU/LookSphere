@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useMatches } from "react-router-dom";
 import {
   DEFAULT_SOCIAL_IMAGE_DIMENSIONS,
   getCanonicalUrl,
+  createRouteStructuredData,
   resolveMetadataImage,
 } from "../utils/seoMetadata.js";
 import { shouldNoindexRoute } from "../utils/seoRoutes.js";
@@ -36,6 +37,18 @@ export default function useDocumentMetadata(
   const imageHeight =
     options.imageHeight ??
     (image ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height);
+  const routeStructuredData = useMemo(
+    () =>
+      structuredData ??
+      createRouteStructuredData(
+        routeSeo,
+        title ? `${title} · LookSphere` : "LookSphere",
+        description || `Explore ${title || "pages"} on LookSphere.`,
+        getCanonicalUrl(window.location),
+        window.location.origin,
+      ),
+    [description, routeSeo, structuredData, title],
+  );
 
   useEffect(() => {
     const originalTitle = document.title;
@@ -201,31 +214,34 @@ export default function useDocumentMetadata(
     const duplicateCanonicals = Array.from(canonicalLinks).slice(1);
     duplicateCanonicals.forEach((element) => element.remove());
 
-    const schemaScripts = structuredData
-      ? Array.from(
-          document.querySelectorAll('script[type="application/ld+json"]'),
-        )
-      : [];
+    const schemaScripts = Array.from(
+      document.querySelectorAll('script[type="application/ld+json"]'),
+    );
     let schemaScript = schemaScripts[0];
-    const schemaCreated = structuredData && !schemaScript;
+    const schemaCreated = routeStructuredData && !schemaScript;
     const originalSchema = schemaScript?.textContent ?? null;
-    const duplicateSchemas = schemaScripts.slice(1).map((element) => ({
+    const removedSchemas = (routeStructuredData
+      ? schemaScripts.slice(1)
+      : schemaScripts
+    ).map((element) => ({
       element,
       parent: element.parentNode,
       nextSibling: element.nextSibling,
     }));
 
-    if (structuredData) {
+    if (routeStructuredData) {
       if (!schemaScript) {
         schemaScript = document.createElement("script");
         schemaScript.type = "application/ld+json";
         document.head.appendChild(schemaScript);
       }
-      schemaScript.textContent = JSON.stringify(structuredData).replaceAll(
+      schemaScript.textContent = JSON.stringify(routeStructuredData).replaceAll(
         "<",
         "\\u003c",
       );
-      duplicateSchemas.forEach(({ element }) => element.remove());
+      removedSchemas.forEach(({ element }) => element.remove());
+    } else {
+      removedSchemas.forEach(({ element }) => element.remove());
     }
 
     return () => {
@@ -265,19 +281,19 @@ export default function useDocumentMetadata(
       duplicateCanonicals.forEach((element) =>
         document.head.appendChild(element),
       );
-      if (structuredData) {
+      if (routeStructuredData) {
         if (schemaCreated) {
           schemaScript.remove();
         } else {
           schemaScript.textContent = originalSchema;
         }
-        duplicateSchemas.forEach(({ element, parent, nextSibling }) => {
-          parent.insertBefore(
-            element,
-            nextSibling?.parentNode === parent ? nextSibling : null,
-          );
-        });
       }
+      removedSchemas.forEach(({ element, parent, nextSibling }) => {
+        parent.insertBefore(
+          element,
+          nextSibling?.parentNode === parent ? nextSibling : null,
+        );
+      });
     };
   }, [
     title,
@@ -291,6 +307,6 @@ export default function useDocumentMetadata(
     twitterCard,
     imageWidth,
     imageHeight,
-    structuredData,
+    routeStructuredData,
   ]);
 }

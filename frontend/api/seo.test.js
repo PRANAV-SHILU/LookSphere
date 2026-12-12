@@ -6,6 +6,10 @@ import {
   createStaticSitemapXml,
   injectSeoPage,
 } from "./seo.js";
+import {
+  SEO_CLASSIFICATION,
+  SEO_STATIC_PAGES,
+} from "../src/utils/seoRoutes.js";
 
 const indexHtml = `<!doctype html>
 <html><head><title>LookSphere</title>
@@ -296,6 +300,21 @@ test("post handler includes post metadata and does not break dollar-prefixed tex
   assert.equal(response.statusCode, 200);
   assert.match(response.body, /<meta property="og:type" content="article">/);
   assert.match(response.body, /&lt;today&gt;/);
+  assert.match(
+    response.body,
+    /<title>\$1 just launched &lt;today&gt; — Post abc123 by @pranav · LookSphere<\/title>/,
+  );
+  assert.match(
+    response.body,
+    /<link rel="canonical" href="https:\/\/looksphere\.vercel\.app\/posts\/abc123">/,
+  );
+  assert.match(response.body, /<h1>Post by @pranav<\/h1>/);
+  assert.equal((response.body.match(/<h1\b/g) || []).length, 1);
+  assert.match(
+    response.body,
+    /<img src="https:\/\/images\.example\/post\.jpg" alt="Post by @pranav: \$1 just launched &lt;today&gt;" \/>/,
+  );
+  assert.match(response.body, /href="\/profile\/pranav"/);
   assert.match(response.body, /"headline":"\$1 just launched \\u003ctoday>/);
 });
 
@@ -314,14 +333,26 @@ test("developer profile route serves visible content and Person/ProfilePage data
 
   assert.equal(response.statusCode, 200);
   assert.match(response.body, /<h1>Pranav Shilu<\/h1>/);
+  assert.match(
+    response.body,
+    /<img src="https:\/\/looksphere\.vercel\.app\/pranav-shilu\.jpg" alt="Pranav Shilu, full-stack developer and creator of LookSphere" width="256" height="256" \/>/,
+  );
+  assert.match(
+    response.body,
+    /property="og:image" content="https:\/\/looksphere\.vercel\.app\/pranav-shilu\.jpg"/,
+  );
   assert.match(response.body, /Full-Stack Developer and Creator of LookSphere/);
-  assert.match(response.body, /property="og:image:width" content="1376"/);
-  assert.match(response.body, /property="og:image:height" content="768"/);
+  assert.match(response.body, /property="og:image:width" content="256"/);
+  assert.match(response.body, /property="og:image:height" content="256"/);
   assert.match(response.body, /"@type":"ProfilePage"/);
   assert.match(response.body, /"@type":"Person"/);
   assert.match(response.body, /"creatorOf":/);
   assert.match(response.body, /href="\/about-us"/);
   assert.match(response.body, /href="\/roadmap"/);
+  assert.match(
+    response.body,
+    /href="https:\/\/github\.com\/PRANAV-SHILU\/LookSphere#readme" rel="noopener noreferrer">LookSphere on GitHub<\/a>/,
+  );
 });
 
 test("static routes get route-specific metadata and private routes stay noindex", async () => {
@@ -330,6 +361,80 @@ test("static routes get route-specific metadata and private routes stay noindex"
     siteUrl: "https://looksphere.vercel.app",
     logger: { error() {} },
   });
+
+  test("every indexable static route has crawlable content, metadata, links, and a next action", async () => {
+    const handler = createSeoHandler({
+      loadHtml: async () => indexHtml,
+      siteUrl: "https://looksphere.vercel.app",
+      logger: { error() {} },
+    });
+    const routes = Object.entries(SEO_STATIC_PAGES).filter(
+      ([, route]) =>
+        route.classification === SEO_CLASSIFICATION.PUBLIC_INDEXABLE,
+    );
+    const titles = new Set();
+    const descriptions = new Set();
+
+    for (const [pathname, route] of routes) {
+      const response = createResponse();
+      await handler(
+        {
+          method: "GET",
+          url: `/api/seo?path=${encodeURIComponent(pathname)}`,
+        },
+        response,
+      );
+
+      assert.equal(response.statusCode, 200, pathname);
+      assert.equal((response.body.match(/<h1\b/g) || []).length, 1, pathname);
+      assert.match(response.body, /<meta name="robots" content="index, follow">/);
+      assert.ok(
+        response.body.includes(`<title>${escapeHtmlForTest(route.title)}</title>`),
+        `${pathname} has its unique title`,
+      );
+      assert.ok(
+        response.body.includes(
+          `<meta name="description" content="${escapeHtmlForTest(route.description)}">`,
+        ),
+        `${pathname} has its unique description`,
+      );
+      assert.ok(
+        response.body.includes(
+          `<link rel="canonical" href="https://looksphere.vercel.app${pathname}">`,
+        ),
+        `${pathname} has a clean canonical URL`,
+      );
+      assert.match(response.body, /<img\b[^>]*alt="[^"]+"/);
+      assert.match(response.body, /<a href="\/[^"]+">[^<]+<\/a>/);
+      assert.match(response.body, /application\/ld\+json/);
+      assert.ok(route.nextAction?.label, `${pathname} has a next action label`);
+      assert.ok(route.nextAction?.href, `${pathname} has a next action URL`);
+      assert.ok(
+        response.body.includes(
+          `href="${escapeHtmlForTest(route.nextAction.href)}">${escapeHtmlForTest(route.nextAction.label)}</a>`,
+        ),
+        `${pathname} renders its clear next action`,
+      );
+
+      const title = response.body.match(/<title>(.*?)<\/title>/)?.[1];
+      const description = response.body.match(
+        /<meta name="description" content="([^"]+)">/,
+      )?.[1];
+      assert.ok(!titles.has(title), `${pathname} title is unique`);
+      assert.ok(!descriptions.has(description), `${pathname} description is unique`);
+      titles.add(title);
+      descriptions.add(description);
+    }
+  });
+
+  function escapeHtmlForTest(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
   const feedResponse = createResponse();
   const loginResponse = createResponse();
 

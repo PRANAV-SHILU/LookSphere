@@ -7,6 +7,7 @@ import {
 } from "../../shared-components/SharedHomeComponents";
 import { GithubIcon, LinkedinIcon } from "../../shared-components/shared-components";
 import { ABOUT_DEVELOPER } from "../../utils/aboutData";
+import { DEVELOPER_IDENTITY } from "../../utils/developerIdentity.js";
 
 const SOCIAL_ICONS = {
   GitHub: GithubIcon,
@@ -31,15 +32,14 @@ export default function AboutDeveloper() {
         >
           <CardGlow />
           <div className="flex-col gap-5 text-center relative flex items-center xsm:gap-6">
-            {/* Avatar */}
-            <div className="w-20 h-20 rounded-full bg-linear-to-br justify-center text-white shadow-xl shadow-(--primary-500)/25 sm:w-24 sm:h-24 from-(--primary-500) to-purple-500 flex items-center">
-              <span className="text-2xl font-extrabold sm:text-3xl">
-                {ABOUT_DEVELOPER.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")}
-              </span>
-            </div>
+            <img
+              src={DEVELOPER_IDENTITY.profileImagePath}
+              alt={DEVELOPER_IDENTITY.profileImageAlt}
+              width="256"
+              height="256"
+              loading="lazy"
+              className="h-20 w-20 rounded-full object-cover shadow-xl shadow-(--primary-500)/25 ring-2 ring-(--primary-500) sm:h-24 sm:w-24"
+            />
 
             {/* Name & Role */}
             <div>

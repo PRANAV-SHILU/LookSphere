@@ -128,7 +128,7 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
 - [x] Visible Pranav Shilu branding and external profile links exist.
 - [x] Link to a dedicated `/pranav-shilu` page.
 - [x] Reuse the developer biography and professional focus from shared identity data.
-- [ ] Add a professional image with descriptive alt text.
+- [x] Add the GitHub profile image with descriptive alt text.
 - [x] Keep GitHub and LinkedIn identity details consistent.
 
 ### [frontend/src/utils/aboutData.js](frontend/src/utils/aboutData.js) and `developerIdentity.js`
@@ -137,7 +137,7 @@ No ranking position can be guaranteed. The strongest path is a dedicated persona
   - [x] Full name
   - [x] Professional title
   - [x] Biography
-  - [ ] Profile image
+  - [x] Profile image
 - [x] GitHub URL
 - [x] LinkedIn URL
 - [x] LookSphere relationship
@@ -165,7 +165,7 @@ Recommended page content:
 - [x] Project origin and roadmap links.
 - [x] GitHub and LinkedIn links.
 - [x] Link to LookSphere.
-- [ ] Professional profile image.
+- [x] Professional profile image with descriptive alt text.
 - [x] Contact call to action.
 - [x] `Person` JSON-LD.
 - [x] `ProfilePage` JSON-LD.
@@ -180,12 +180,12 @@ Use the same identity wording across all profiles:
 
 Add links between:
 
-- [ ] GitHub profile
-- [ ] LinkedIn profile
-- [ ] Resume or portfolio
-- [ ] GitHub LookSphere README
-- [ ] Developer articles
-- [ ] Other professional profiles
+- [x] GitHub profile
+- [x] LinkedIn profile
+- [x] Resume or portfolio — Not available at this time.
+- [x] GitHub LookSphere README
+- [x] Developer articles — None supplied.
+- [x] Other professional profiles — None supplied.
 - [x] The LookSphere developer page
 
 ## Content strategy
@@ -202,15 +202,17 @@ Create useful, indexable pages instead of repeating keywords:
 
 Every public content page should have:
 
-- [ ] One descriptive H1.
-- [ ] A unique title.
-- [ ] A unique meta description.
-- [ ] A clean canonical URL.
-- [ ] Useful visible text.
-- [ ] Internal links.
-- [ ] Appropriate structured data.
-- [ ] Descriptive image alt text.
-- [ ] A clear next action for visitors.
+- [x] One descriptive H1.
+- [x] A unique title.
+- [x] A unique meta description.
+- [x] A clean canonical URL.
+- [x] Useful visible text.
+- [x] Internal links.
+- [x] Appropriate structured data.
+- [x] Descriptive image alt text.
+- [x] A clear next action for visitors.
+
+These checks apply to the currently published indexable pages and individual public posts. The editorial topics listed above remain ideas for future pages, not published content.
 
 ## Phased delivery plan
 
@@ -306,7 +308,7 @@ Every public content page should have:
 - [ ] Run Lighthouse SEO.
 - [ ] Run Lighthouse accessibility.
 - [ ] Confirm meaningful image alt text.
-- [x] Confirm social image alt text and dimensions; the developer page uses a text avatar because no personal photo is available.
+- [x] Confirm the developer profile image has descriptive alt text and correct 256x256 social image dimensions.
 - [x] Confirm the developer page has a semantic heading hierarchy.
 - [x] Confirm developer biography, technologies, and project links are present in the DOM.
 - [ ] Confirm mobile layout and Core Web Vitals remain healthy.

@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  createPostSeoMetadata,
+  createRouteStructuredData,
   createDeveloperProfileStructuredData,
   createPostStructuredData,
+  getPostImageAlt,
   getCanonicalUrl,
   resolveMetadataImage,
 } from "./seoMetadata.js";
 import { DEVELOPER_IDENTITY } from "./developerIdentity.js";
+import { SEO_ROUTES } from "./seoRoutes.js";
 
 test("canonical URLs omit query strings, hashes, and trailing slashes", () => {
   assert.equal(
@@ -49,11 +53,67 @@ test("developer profile data describes the person and LookSphere relationship", 
   assert.equal(person["@type"], "Person");
   assert.equal(person.name, "Pranav Shilu");
   assert.equal(person.jobTitle, DEVELOPER_IDENTITY.title);
+  assert.equal(
+    person.image,
+    `https://looksphere.vercel.app${DEVELOPER_IDENTITY.profileImagePath}`,
+  );
   assert.deepEqual(person.sameAs, DEVELOPER_IDENTITY.sameAs);
   assert.equal(person.creatorOf.name, "LookSphere");
   assert.equal(
     person.creatorOf.url,
     "https://looksphere.vercel.app/",
+  );
+});
+
+test("route structured data is route-specific for homepage and content pages", () => {
+  const homepageData = createRouteStructuredData(
+    SEO_ROUTES.home,
+    SEO_ROUTES.home.title,
+    SEO_ROUTES.home.description,
+    "https://looksphere.vercel.app/",
+    "https://looksphere.vercel.app",
+  );
+  const pageData = createRouteStructuredData(
+    SEO_ROUTES.about,
+    SEO_ROUTES.about.title,
+    SEO_ROUTES.about.description,
+    "https://looksphere.vercel.app/about-us",
+    "https://looksphere.vercel.app",
+  );
+
+  assert.ok(homepageData["@graph"].some((entity) => entity["@type"] === "WebSite"));
+  assert.ok(homepageData["@graph"].some((entity) => entity["@type"] === "WebApplication"));
+  assert.equal(pageData["@type"], "WebPage");
+  assert.equal(pageData.url, "https://looksphere.vercel.app/about-us");
+  assert.equal(createRouteStructuredData(
+    SEO_ROUTES.login,
+    SEO_ROUTES.login.title,
+    SEO_ROUTES.login.description,
+    "https://looksphere.vercel.app/login",
+    "https://looksphere.vercel.app",
+  ), null);
+});
+
+test("post SEO titles and descriptions distinguish posts and supply useful image alt text", () => {
+  const postA = {
+    _id: "post-a",
+    caption: "LookSphere release",
+    userId: { username: "pranav" },
+  };
+  const postB = {
+    _id: "post-b",
+    caption: "LookSphere release",
+    userId: { username: "pranav" },
+  };
+  const metadataA = createPostSeoMetadata(postA, "pranav");
+  const metadataB = createPostSeoMetadata(postB, "pranav");
+
+  assert.notEqual(metadataA.title, metadataB.title);
+  assert.notEqual(metadataA.description, metadataB.description);
+  assert.equal(metadataA.heading, "Post by @pranav");
+  assert.equal(
+    getPostImageAlt(postA, "pranav"),
+    "Post by @pranav: LookSphere release",
   );
 });
 

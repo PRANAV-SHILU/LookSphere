@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, Suspense } from "react";
+import { useState, useRef, useEffect, useMemo, Suspense } from "react";
 import { useLoaderData, Await, Link, useRevalidator } from "react-router-dom";
 import {
   User,
@@ -16,8 +16,10 @@ import { trackPostImpression } from "../services/postService";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { applyPostInteraction } from "../utils/interactionUtils";
 import {
+  createPostSeoMetadata,
   createPostStructuredData,
   getCanonicalUrl,
+  getPostImageAlt,
 } from "../utils/seoMetadata.js";
 import DataErrorState from "../shared-components/DataErrorState";
 
@@ -61,37 +63,33 @@ function PostCard({ post }) {
       ? post.userId.username
       : "";
 
-  const postDescription = post?.caption
-    ? `${post.caption} — Post by ${authorUsername ? `@${authorUsername}` : "a LookSphere creator"} on LookSphere.`
-    : post?.altText
-      ? `${post.altText} — Post by ${authorUsername ? `@${authorUsername}` : "a LookSphere creator"} on LookSphere.`
-      : `View a post by ${authorUsername ? `@${authorUsername}` : "a LookSphere creator"} on LookSphere.`;
+  const postMetadata = useMemo(
+    () => createPostSeoMetadata(post, authorUsername),
+    [post, authorUsername],
+  );
 
   const canonicalUrl = getCanonicalUrl(window.location);
   const socialImage =
     post?.mediaType === "Image" ? post.mediaUrl : undefined;
-  const structuredData = createPostStructuredData(
-    post,
-    authorUsername,
-    canonicalUrl,
-  ) || {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: authorUsername ? `Post by @${authorUsername} · LookSphere` : "Post · LookSphere",
-    description: postDescription,
-    url: canonicalUrl,
-  };
+  const structuredData = useMemo(
+    () =>
+      createPostStructuredData(post, authorUsername, canonicalUrl) || {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: `${postMetadata.title} · LookSphere`,
+        description: postMetadata.description,
+        url: canonicalUrl,
+      },
+    [authorUsername, canonicalUrl, post, postMetadata],
+  );
 
   useDocumentMetadata(
-    authorUsername ? `Post by @${authorUsername}` : "Post",
-    postDescription,
+    postMetadata.title,
+    postMetadata.description,
     false,
     {
       image: socialImage,
-      imageAlt:
-        post?.altText ||
-        post?.caption ||
-        "LookSphere post shared by its creator",
+      imageAlt: getPostImageAlt(post, authorUsername),
       openGraphType: "article",
       structuredData,
     },
@@ -188,6 +186,10 @@ function PostCard({ post }) {
         borderColor: "var(--border-light)",
       }}
     >
+      <h1 className="px-4 pt-4 text-xl font-bold text-(--text-primary)">
+        {postMetadata.heading}
+      </h1>
+
       {/* Header */}
       <div
         className="p-4 justify-between border-b flex items-center"

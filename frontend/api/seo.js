@@ -508,7 +508,7 @@ async function serveSitemap(req, res, route, { fetchImpl, apiBaseUrl, siteUrl })
 function makeDeveloperProfilePage(canonicalUrl, siteOrigin) {
   const identity = DEVELOPER_IDENTITY;
   const safeName = escapeHtml(identity.name);
-  const safeTitle = escapeHtml(identity.title);
+  const safeTitle = escapeHtml(identity.role);
   const safeBiography = escapeHtml(identity.biography);
   const safeProjectDescription = escapeHtml(identity.projectDescription);
   const profileImage = new URL(identity.profileImagePath, siteOrigin).href;
@@ -531,7 +531,7 @@ function makeDeveloperProfilePage(canonicalUrl, siteOrigin) {
   ].join("");
 
   return {
-    title: "Pranav Shilu - Full-Stack Developer and Creator · LookSphere",
+    title: SEO_ROUTES.developer.title,
     description: identity.biography,
     image: profileImage,
     imageAlt: identity.profileImageAlt,

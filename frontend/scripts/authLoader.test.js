@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { authLoader } from "./authLoader.js";
+import { authLoader } from "../src/loaders/authLoader.js";
 
 test("public discovery and developer profile routes are guest-accessible", async () => {
   const originalLocalStorage = Object.getOwnPropertyDescriptor(

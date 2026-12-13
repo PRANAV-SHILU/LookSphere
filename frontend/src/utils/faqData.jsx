@@ -259,7 +259,7 @@ export const FAQ_CATEGORIES = [
         q: "How do I report bugs, security concerns, or inappropriate content?",
         a: (
           <span>
-            If you encounter a bug, a visual layout issue, a security concern, or inappropriate user-generated content, you can report it directly by submitting the details on our internal <Link to="/contact-us" className="text-(--primary-500) hover:underline">/contact-us</Link> form, emailing us at <a href="mailto:pranavshilu@zohomail.in" className="text-(--primary-500) hover:underline">pranavshilu@zohomail.in</a>, or by sending a direct message on LinkedIn (<a href="https://linkedin.com/in/pranavshilu" target="_blank" rel="noopener noreferrer" className="text-(--primary-500) hover:underline">linkedin.com/in/pranavshilu</a>). All reports are reviewed promptly.{"\n\n"}
+            If you encounter a bug, a visual layout issue, a security concern, or inappropriate user-generated content, you can report it directly by submitting the details on our internal <Link to="/contact-us" className="text-(--primary-500) hover:underline">/contact-us</Link> form, emailing us at <a href="mailto:pranavshilu@zohomail.in" className="text-(--primary-500) hover:underline">pranavshilu@zohomail.in</a>, or by sending a direct message on LinkedIn (<a href="https://www.linkedin.com/in/pranavshilu/" target="_blank" rel="noopener noreferrer" className="text-(--primary-500) hover:underline">linkedin.com/in/pranavshilu</a>). All reports are reviewed promptly.{"\n\n"}
             Once submitted, you can track your inquiry and view admin responses anytime at <Link to="/my-inquiries" className="text-(--primary-500) hover:underline">/my-inquiries</Link>. You will also receive a mail notification when your inquiry is responded to.
           </span>
         ),
@@ -271,7 +271,7 @@ export const FAQ_CATEGORIES = [
             You can reach out through any of the following channels:{"\n\n"}
             1. Contact Form: Navigate to our internal <Link to="/contact-us" className="text-(--primary-500) hover:underline">/contact-us</Link> page.{"\n"}
             2. Email: Send an email directly to <a href="mailto:pranavshilu@zohomail.in" className="text-(--primary-500) hover:underline">pranavshilu@zohomail.in</a>.{"\n"}
-            3. LinkedIn: Connect at <a href="https://www.linkedin.com/in/pranavshilu" target="_blank" rel="noopener noreferrer" className="text-(--primary-500) hover:underline">linkedin.com/in/pranavshilu</a>.{"\n\n"}
+            3. LinkedIn: Connect at <a href="https://www.linkedin.com/in/pranavshilu/" target="_blank" rel="noopener noreferrer" className="text-(--primary-500) hover:underline">linkedin.com/in/pranavshilu</a>.{"\n\n"}
             All responses to your contact form submissions will appear in your <Link to="/my-inquiries" className="text-(--primary-500) hover:underline">My Inquiries</Link> page, accessible from your profile menu. You will also be notified via email when a response is sent.
           </span>
         ),

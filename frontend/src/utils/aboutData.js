@@ -169,7 +169,7 @@ export const ABOUT_TECH_ALGORITHMS = [
 // ── Developer ──
 export const ABOUT_DEVELOPER = {
   name: DEVELOPER_IDENTITY.name,
-  role: DEVELOPER_IDENTITY.title,
+  role: DEVELOPER_IDENTITY.role,
   bio: DEVELOPER_IDENTITY.biography,
   quote: DEVELOPER_IDENTITY.quote,
   socials: [

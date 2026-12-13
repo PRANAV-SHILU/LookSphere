@@ -7,7 +7,7 @@ import {
   SEO_ROUTES,
   SEO_STATIC_PAGES,
   shouldNoindexRoute,
-} from "./seoRoutes.js";
+} from "../src/utils/seoRoutes.js";
 
 test("every declared route has classification and metadata strategies", () => {
   for (const [pathname, route] of Object.entries(SEO_ROUTE_PATHS)) {

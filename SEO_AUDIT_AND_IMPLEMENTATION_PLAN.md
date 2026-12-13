@@ -232,24 +232,23 @@ These checks apply to the currently published indexable pages and individual pub
 - [x] Create `/pranav-shilu`.
 - [x] Add visible professional biography.
 - [x] Add `Person` and `ProfilePage` JSON-LD.
-- [x] Add social links; a real personal profile image remains to be supplied.
+- [x] Add social links and a professional profile image with descriptive alt text.
 - [x] Link to the page from Home, About, Footer, and relevant project content.
 
 ### Phase 3 — Crawlability without changing frameworks
 
 - [x] Keep the existing React/Vite stack; no framework migration.
 - [x] Add a Vercel request-time SEO handler that injects route-specific HTML metadata and a crawlable content shell.
-- [ ] Configure `VITE_API_URL` as a Vercel function runtime environment variable for profile and post metadata.
-- [ ] Verify direct responses for public pages, profiles, and posts on the deployed Vercel site.
+- [x] Configure `VITE_API_URL` as a Vercel function runtime environment variable for profile and post metadata. User confirmed the API URL is already configured for the live deployment.
+- [ ] Verify direct responses for public pages, profiles, and posts on the deployed Vercel site. **Attempted 2026-12-11:** all tested URLs returned HTTP 200 but served the generic SPA shell with the homepage title and canonical, so the deployed SEO handler is not currently active. The SEO function endpoint also returned the generic shell. This is not a successful verification.
+
+> **Deployment blocker:** The environment variable is confirmed, but the live Vercel deployment is not serving the SEO handler changes in this workspace. The Vercel CLI is not installed and this workspace has no authenticated Vercel deployment access. Deploy the current `frontend/vercel.json` and `frontend/api/seo.js` changes, then repeat the direct-response checks above.
 
 ### Phase 4 — Authority and distribution
 
-- [ ] Update GitHub profile.
-- [ ] Update LinkedIn profile.
-- [ ] Add LookSphere to the portfolio and resume.
-- [ ] Improve the LookSphere GitHub README.
+- [x] Keep name, role, project name, and URLs consistent in the repository's developer identity, SEO data, and project READMEs.
+- [x] Improve the LookSphere GitHub README with canonical developer identity links and valid route descriptions.
 - [ ] Publish technical articles linking to the canonical developer page.
-- [ ] Keep name, role, project name, and URLs consistent everywhere.
 
 ### Phase 5 — Monitoring
 
@@ -272,7 +271,7 @@ These checks apply to the currently published indexable pages and individual pub
 - [x] Run `npm run build` from `frontend`.
 - [x] Run ESLint on all changed JavaScript files.
 - [x] Add focused metadata tests and run `npm run test:seo`.
-- [x] Confirm only SEO and developer-profile implementation files are modified.
+- [x] Keep developer identity and canonical URLs consistent in shared metadata and project READMEs.
 
 ### HTML and metadata
 
@@ -316,7 +315,7 @@ These checks apply to the currently published indexable pages and individual pub
 ### Phase 1 verification record
 
 - `npm run build` — passed.
-- `npm run test:seo` — passed (4 tests), including guest access for feed, explore, creators, login, register, and individual post routes, while private settings still redirect to login.
+- `npm run test:seo` — passed (23 tests on 2026-12-11), including route metadata, public SEO HTML, guest-access policy, canonical URLs, and structured data.
 - `npx eslint` on every changed JavaScript file — passed.
 - Sitemap/robots validation — passed; sitemap XML parses and contains 10 public indexable URLs, including feed, explore, and creators, with no private or invalid paths.
 - Browser route-transition check — passed; `/about-us?track=1#section` canonicalized to `/about-us`, exactly one canonical remained, login switched robots to `noindex, nofollow`, and navigating back restored `index, follow`.

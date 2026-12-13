@@ -8,9 +8,9 @@ import {
   getPostImageAlt,
   getCanonicalUrl,
   resolveMetadataImage,
-} from "./seoMetadata.js";
-import { DEVELOPER_IDENTITY } from "./developerIdentity.js";
-import { SEO_ROUTES } from "./seoRoutes.js";
+} from "../src/utils/seoMetadata.js";
+import { DEVELOPER_IDENTITY } from "../src/utils/developerIdentity.js";
+import { SEO_ROUTES } from "../src/utils/seoRoutes.js";
 
 test("canonical URLs omit query strings, hashes, and trailing slashes", () => {
   assert.equal(
@@ -52,7 +52,23 @@ test("developer profile data describes the person and LookSphere relationship", 
   );
   assert.equal(person["@type"], "Person");
   assert.equal(person.name, "Pranav Shilu");
-  assert.equal(person.jobTitle, DEVELOPER_IDENTITY.title);
+  assert.equal(person.jobTitle, DEVELOPER_IDENTITY.role);
+  assert.equal(DEVELOPER_IDENTITY.name, "Pranav Shilu");
+  assert.equal(DEVELOPER_IDENTITY.role, "Full-Stack Developer and Creator of LookSphere");
+  assert.equal(DEVELOPER_IDENTITY.projectName, "LookSphere");
+  assert.equal(DEVELOPER_IDENTITY.projectUrl, "https://looksphere.vercel.app/");
+  assert.equal(
+    DEVELOPER_IDENTITY.profilePath,
+    new URL(DEVELOPER_IDENTITY.profilePath, DEVELOPER_IDENTITY.projectUrl).pathname,
+  );
+  assert.deepEqual(DEVELOPER_IDENTITY.sameAs, [
+    DEVELOPER_IDENTITY.githubUrl,
+    DEVELOPER_IDENTITY.linkedInUrl,
+  ]);
+  assert.equal(
+    DEVELOPER_IDENTITY.lookSphereReadmeUrl,
+    "https://github.com/PRANAV-SHILU/LookSphere#readme",
+  );
   assert.equal(
     person.image,
     `https://looksphere.vercel.app${DEVELOPER_IDENTITY.profileImagePath}`,

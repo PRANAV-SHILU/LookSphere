@@ -5,11 +5,12 @@ import {
   createSeoHandler,
   createStaticSitemapXml,
   injectSeoPage,
-} from "./seo.js";
+} from "../api/seo.js";
 import {
   SEO_CLASSIFICATION,
   SEO_STATIC_PAGES,
 } from "../src/utils/seoRoutes.js";
+import { DEVELOPER_IDENTITY } from "../src/utils/developerIdentity.js";
 
 const indexHtml = `<!doctype html>
 <html><head><title>LookSphere</title>
@@ -65,6 +66,8 @@ test("homepage JSON-LD and stable social image metadata are valid", async () => 
     (entity) => entity["@type"] === "Person",
   );
   assert.equal(person.name, "Pranav Shilu");
+  assert.equal(person.jobTitle, DEVELOPER_IDENTITY.role);
+  assert.deepEqual(person.sameAs, DEVELOPER_IDENTITY.sameAs);
   assert.equal(
     person.url,
     "https://looksphere.vercel.app/pranav-shilu",

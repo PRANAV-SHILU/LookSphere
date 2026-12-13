@@ -1,7 +1,6 @@
 export const DEVELOPER_IDENTITY = {
   name: "Pranav Shilu",
-  role: "Full-Stack Developer",
-  title: "Full-Stack Developer and Creator of LookSphere",
+  role: "Full-Stack Developer and Creator of LookSphere",
   biography:
     "Pranav Shilu is a full-stack developer who created LookSphere as a real-world project to apply and grow his web development skills. What began as a React authentication exercise evolved into a social platform for sharing media, discovering creators, and connecting through community features.",
   quote: "Why not build something we use every day? That's the best way to learn.",

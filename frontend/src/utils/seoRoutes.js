@@ -49,7 +49,7 @@ export const SEO_ROUTES = Object.freeze({
   ),
   developer: defineRoute(
     publicIndexable,
-    "Pranav Shilu - Full-Stack Developer and Creator · LookSphere",
+    `${DEVELOPER_IDENTITY.name} - ${DEVELOPER_IDENTITY.role} · LookSphere`,
     DEVELOPER_IDENTITY.biography,
     DEVELOPER_IDENTITY.name,
     "ProfilePage and Person",

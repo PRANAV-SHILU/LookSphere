@@ -26,7 +26,7 @@ export default function DeveloperProfile() {
   );
 
   useDocumentMetadata(
-    "Pranav Shilu - Full-Stack Developer and Creator",
+    `${DEVELOPER_IDENTITY.name} - ${DEVELOPER_IDENTITY.role}`,
     DEVELOPER_IDENTITY.biography,
     false,
     {
@@ -51,7 +51,7 @@ export default function DeveloperProfile() {
           {DEVELOPER_IDENTITY.name}
         </h1>
         <p className="mb-5 text-lg font-semibold text-(--primary-500) sm:text-xl">
-          {DEVELOPER_IDENTITY.title}
+          {DEVELOPER_IDENTITY.role}
         </p>
         <p className="mx-auto max-w-2xl leading-relaxed text-(--text-secondary)">
           {DEVELOPER_IDENTITY.biography}

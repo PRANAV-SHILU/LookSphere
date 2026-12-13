@@ -39,7 +39,7 @@ export function createDeveloperProfileStructuredData(identity, origin) {
       {
         "@type": "ProfilePage",
         "@id": `${profileUrl}#profilepage`,
-        name: `${identity.name} - ${identity.title}`,
+        name: `${identity.name} - ${identity.role}`,
         url: profileUrl,
         description: identity.biography,
         mainEntity: { "@id": personId },
@@ -48,7 +48,7 @@ export function createDeveloperProfileStructuredData(identity, origin) {
         "@type": "Person",
         "@id": personId,
         name: identity.name,
-        jobTitle: identity.title,
+        jobTitle: identity.role,
         description: identity.biography,
         url: profileUrl,
         image: new URL(identity.profileImagePath, origin).href,

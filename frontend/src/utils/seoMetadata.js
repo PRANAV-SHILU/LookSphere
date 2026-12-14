@@ -64,6 +64,30 @@ export function createDeveloperProfileStructuredData(identity, origin) {
   };
 }
 
+export function createTechArticleStructuredData(
+  article,
+  canonicalUrl,
+  origin,
+) {
+  const authorUrl = new URL(DEVELOPER_IDENTITY.profilePath, origin).href;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: article.title,
+    description: article.description,
+    image: new URL(DEFAULT_IMAGE_PATH, origin).href,
+    datePublished: article.publishedAt,
+    author: {
+      "@type": "Person",
+      name: DEVELOPER_IDENTITY.name,
+      url: authorUrl,
+    },
+    mainEntityOfPage: canonicalUrl,
+    url: canonicalUrl,
+  };
+}
+
 export function createRouteStructuredData(
   route,
   title,

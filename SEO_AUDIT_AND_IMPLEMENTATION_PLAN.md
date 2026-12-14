@@ -184,7 +184,7 @@ Add links between:
 - [x] LinkedIn profile
 - [x] Resume or portfolio — Not available at this time.
 - [x] GitHub LookSphere README
-- [x] Developer articles — None supplied.
+- [x] Add on-site technical articles that link to the canonical developer page.
 - [x] Other professional profiles — None supplied.
 - [x] The LookSphere developer page
 
@@ -192,12 +192,12 @@ Add links between:
 
 Create useful, indexable pages instead of repeating keywords:
 
-- [ ] How Pranav Shilu built LookSphere
-- [ ] LookSphere MERN stack architecture
+- [x] How Pranav Shilu built LookSphere (`from-secureauth-to-looksphere`)
+- [x] LookSphere MERN stack architecture (`looksphere-mern-architecture`)
 - [ ] LookSphere features and roadmap
 - [ ] LookSphere security and privacy
 - [ ] LookSphere release notes
-- [ ] LookSphere technical case study
+- [x] Route-specific SEO for a React application (`route-specific-seo-for-react`)
 - [ ] Pranav Shilu developer portfolio
 
 Every public content page should have:
@@ -212,7 +212,7 @@ Every public content page should have:
 - [x] Descriptive image alt text.
 - [x] A clear next action for visitors.
 
-These checks apply to the currently published indexable pages and individual public posts. The editorial topics listed above remain ideas for future pages, not published content.
+Three on-site article pages are implemented at `/articles` and `/articles/:id`; each links to `/pranav-shilu`. The remaining topics are ideas for future pages. These routes will become publicly available after deployment.
 
 ## Phased delivery plan
 
@@ -242,13 +242,13 @@ These checks apply to the currently published indexable pages and individual pub
 - [x] Configure `VITE_API_URL` as a Vercel function runtime environment variable for profile and post metadata. User confirmed the API URL is already configured for the live deployment.
 - [ ] Verify direct responses for public pages, profiles, and posts on the deployed Vercel site. **Attempted 2026-12-11:** all tested URLs returned HTTP 200 but served the generic SPA shell with the homepage title and canonical, so the deployed SEO handler is not currently active. The SEO function endpoint also returned the generic shell. This is not a successful verification.
 
-> **Deployment blocker:** The environment variable is confirmed, but the live Vercel deployment is not serving the SEO handler changes in this workspace. The Vercel CLI is not installed and this workspace has no authenticated Vercel deployment access. Deploy the current `frontend/vercel.json` and `frontend/api/seo.js` changes, then repeat the direct-response checks above.
+> **Deployment verification pending:** The user confirmed these workspace changes have not been deployed. The live site therefore still serves the previous generic SPA shell. Deploy the current `frontend/vercel.json` and `frontend/api/seo.js` changes, then repeat the direct-response checks above.
 
 ### Phase 4 — Authority and distribution
 
 - [x] Keep name, role, project name, and URLs consistent in the repository's developer identity, SEO data, and project READMEs.
 - [x] Improve the LookSphere GitHub README with canonical developer identity links and valid route descriptions.
-- [ ] Publish technical articles linking to the canonical developer page.
+- [x] Create three technical article pages linking to the canonical developer page. `/articles` lists the article objects and `/articles/:id` renders each with route-specific metadata and a developer-page link; live publication follows deployment.
 
 ### Phase 5 — Monitoring
 
@@ -275,11 +275,11 @@ These checks apply to the currently published indexable pages and individual pub
 
 ### HTML and metadata
 
-- [ ] Inspect initial server HTML for every public page.
-- [ ] Confirm each public page has exactly one canonical.
-- [ ] Confirm each page has a unique title.
-- [ ] Confirm each page has a useful description.
-- [ ] Confirm Open Graph title, description, URL, and image are correct.
+- [x] Inspect initial server HTML for every public route template.
+- [x] Confirm each public route template has exactly one canonical.
+- [x] Confirm each indexable page has a unique title.
+- [x] Confirm each public route template has a useful description.
+- [x] Confirm Open Graph title, description, URL, and image are correct.
 - [x] Confirm Twitter card metadata uses `name` attributes.
 - [x] Confirm private pages use `noindex` after React mounts.
 
@@ -320,6 +320,13 @@ These checks apply to the currently published indexable pages and individual pub
 - Sitemap/robots validation — passed; sitemap XML parses and contains 10 public indexable URLs, including feed, explore, and creators, with no private or invalid paths.
 - Browser route-transition check — passed; `/about-us?track=1#section` canonicalized to `/about-us`, exactly one canonical remained, login switched robots to `noindex, nofollow`, and navigating back restored `index, follow`.
 - Local preview logged 404s for Vercel Analytics and Speed Insights scripts; those platform-provided scripts are not served by Vite preview and did not affect SEO checks.
+
+### Technical article and initial HTML verification
+
+- `npm run test:seo` — passed (25 tests); covers all static public routes, all three technical articles, and representative dynamic profile/post responses.
+- `npm run build` — passed with the article collection and detail chunks.
+- Built SEO handler output — verified one canonical per checked route, unique static public titles/descriptions, and matching Open Graph title, description, URL, and image.
+- Direct live HTML verification remains pending until these changes are deployed.
 
 ## Expected outcome
 

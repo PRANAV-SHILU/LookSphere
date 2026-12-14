@@ -5,6 +5,7 @@ import {
   createRouteStructuredData,
   createDeveloperProfileStructuredData,
   createPostStructuredData,
+  createTechArticleStructuredData,
   getPostImageAlt,
   getCanonicalUrl,
   resolveMetadataImage,
@@ -79,6 +80,29 @@ test("developer profile data describes the person and LookSphere relationship", 
     person.creatorOf.url,
     "https://looksphere.vercel.app/",
   );
+});
+
+test("technical article structured data identifies the canonical developer author", () => {
+  const structuredData = createTechArticleStructuredData(
+    {
+      title: "LookSphere Architecture",
+      description: "A technical overview of the LookSphere application.",
+      publishedAt: "2026-12-12",
+    },
+    "https://looksphere.vercel.app/articles/looksphere-architecture",
+    "https://looksphere.vercel.app",
+  );
+
+  assert.equal(structuredData["@type"], "TechArticle");
+  assert.equal(
+    structuredData.url,
+    "https://looksphere.vercel.app/articles/looksphere-architecture",
+  );
+  assert.equal(
+    structuredData.author.url,
+    "https://looksphere.vercel.app/pranav-shilu",
+  );
+  assert.equal(structuredData.datePublished, "2026-12-12");
 });
 
 test("route structured data is route-specific for homepage and content pages", () => {

@@ -47,6 +47,8 @@
 
 **💼 LinkedIn:** [Pranav Shilu](https://www.linkedin.com/in/pranavshilu/)
 
+**📝 Technical Articles:** [Read articles about LookSphere](https://looksphere.vercel.app/articles)
+
 ## 📖 Overview
 
 **LookSphere** is a modern, privacy-first social media platform built using the MERN stack (MongoDB, Express, React, Node.js). Originally starting as a pure React/JSON-server authentication practice app ("SecureAuth"), it has evolved into a robust, secure, and full-featured social networking platform.
@@ -105,6 +107,7 @@ Explore the detailed documentation across the project:
 - **Synchronized Profile Media Tabs:** Profile ([`/profile`](https://looksphere.vercel.app/profile)) showcases dynamic media tabs (Images, Videos, Reshares, Archived, Sparks) with automatic cross-tab interaction state synchronization without full-page reloads.
 - **Account & Security Settings:** Dedicated Settings hub ([`/settings`](https://looksphere.vercel.app/settings)) with secure self-service **Change Email** ([`/settings/change-email`](https://looksphere.vercel.app/settings/change-email)) and **Change Password** ([`/settings/change-password`](https://looksphere.vercel.app/settings/change-password)) backed by Yup validation schemas.
 - **Dedicated Post Page & Link Sharing:** Standalone post pages at `/posts/:id` (each route uses a real post ID), one-click link copying for profiles and posts, alt-text accessibility, and live impression telemetry.
+- **Technical Articles:** Articles cover the project's origin, MERN architecture, and route-specific SEO. Each article links to the canonical [Pranav Shilu developer page](https://looksphere.vercel.app/pranav-shilu).
 - **Post Upload Manager:** Run multiple post uploads at once with separate draggable status cards, retry failed uploads without selecting the file again, and receive a browser confirmation before refreshing or closing while uploads remain active or retryable.
 - **Support & Inquiries Desk:** Comprehensive Contact Us portal ([`/contact-us`](https://looksphere.vercel.app/contact-us)) supporting multiple inquiry categories with image and video attachments. Users track admin responses under My Inquiries ([`/my-inquiries`](https://looksphere.vercel.app/my-inquiries)) and track administrative resolutions.
 - **Offline Resilience & Error Boundaries:** Zero-delay fast-failing offline requests (`navigator.onLine`), real-time connectivity toasts, sanitized database driver error feedback, `localStorage` profile caching during network drops, and full-page/inline error boundaries with skeleton re-renders on retry.

@@ -35,6 +35,8 @@ const Settings = lazy(() => import("../pages/Settings.jsx"));
 const ChangePassword = lazy(() => import("../pages/ChangePassword.jsx"));
 const ChangeEmail = lazy(() => import("../pages/ChangeEmail.jsx"));
 const PostDetail = lazy(() => import("../pages/PostDetail.jsx"));
+const TechnicalArticles = lazy(() => import("../pages/TechnicalArticles.jsx"));
+const TechnicalArticle = lazy(() => import("../pages/TechnicalArticle.jsx"));
 
 import FeedSkeleton from "../skeletons/FeedSkeleton.jsx";
 import ExploreSkeleton from "../skeletons/ExploreSkeleton.jsx";
@@ -141,6 +143,24 @@ const router = createBrowserRouter([
           </Suspense>
         ),
         loader: postDetailLoader,
+      },
+      {
+        path: "articles",
+        handle: { seo: SEO_ROUTES.articles },
+        element: (
+          <Suspense fallback={<PageLoader />}>
+            <TechnicalArticles />
+          </Suspense>
+        ),
+      },
+      {
+        path: "articles/:id",
+        handle: { seo: SEO_ROUTES.article },
+        element: (
+          <Suspense fallback={<PageLoader />}>
+            <TechnicalArticle />
+          </Suspense>
+        ),
       },
       {
         path: "admin/dashboard",

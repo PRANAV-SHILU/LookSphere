@@ -3,6 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import {
   createDeveloperProfileStructuredData,
+  createTechArticleStructuredData,
   createPostStructuredData,
   createPostSeoMetadata,
   getPostImageAlt,
@@ -14,6 +15,10 @@ import {
   SEO_STATIC_PAGES,
   SEO_ROUTES,
 } from "../src/utils/seoRoutes.js";
+import {
+  getTechnicalArticle,
+  TECHNICAL_ARTICLES,
+} from "../src/utils/technicalArticles.js";
 
 const DEFAULT_SITE_URL = "https://looksphere.vercel.app";
 const DEFAULT_IMAGE_ALT = "LookSphere social media platform by Pranav Shilu";
@@ -365,8 +370,14 @@ export function createStaticSitemapXml(siteOrigin) {
     .map(([pathname]) =>
       createSitemapUrlEntry(new URL(pathname, siteOrigin).href),
     );
+  const articleEntries = TECHNICAL_ARTICLES.map((article) =>
+    createSitemapUrlEntry(
+      new URL(`/articles/${article.id}`, siteOrigin).href,
+      article.publishedAt,
+    ),
+  );
 
-  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.concat(articleEntries).join("")}</urlset>`;
 }
 
 export function createPostSitemapXml(posts, siteOrigin) {
@@ -439,6 +450,13 @@ function getRoute(url) {
       return { error: "Invalid post ID" };
     }
     return { type: "post", id };
+  }
+  const articleMatch = pathName.match(/^\/articles\/([a-z0-9-]{1,120})$/);
+  if (articleMatch) {
+    const article = getTechnicalArticle(articleMatch[1]);
+    return article
+      ? { type: "article", article }
+      : { type: "not-found", path: pathName };
   }
   const staticPage = STATIC_PAGES[pathName];
   if (staticPage) {
@@ -548,6 +566,94 @@ function makeDeveloperProfilePage(canonicalUrl, siteOrigin) {
   };
 }
 
+function makeTechnicalArticlesIndexPage(canonicalUrl, siteOrigin) {
+  const content = [
+    `<main><h1>${escapeHtml(SEO_ROUTES.articles.heading)}</h1>`,
+    `<p>${escapeHtml(SEO_ROUTES.articles.description)}</p>`,
+    `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`,
+    `<ul>${TECHNICAL_ARTICLES.map((article) => [
+      "<li>",
+      `<h2><a href="/articles/${encodeURIComponent(article.id)}">${escapeHtml(article.title)}</a></h2>`,
+      `<p>${escapeHtml(article.description)}</p>`,
+      "</li>",
+    ].join("")).join("")}</ul>`,
+    `<p>By <a href="${escapeHtml(DEVELOPER_IDENTITY.profilePath)}">${escapeHtml(DEVELOPER_IDENTITY.name)}</a></p>`,
+    `<a href="${escapeHtml(SEO_ROUTES.articles.nextAction.href)}">${escapeHtml(SEO_ROUTES.articles.nextAction.label)}</a>`,
+    "</main>",
+  ].join("");
+
+  return {
+    ...SEO_ROUTES.articles,
+    image: new URL("/og-image.jpg", siteOrigin).href,
+    imageAlt: DEFAULT_IMAGE_ALT,
+    imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+    imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
+    type: "website",
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: SEO_ROUTES.articles.title,
+      description: SEO_ROUTES.articles.description,
+      url: canonicalUrl,
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: TECHNICAL_ARTICLES.map((article, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: article.title,
+          url: new URL(`/articles/${article.id}`, siteOrigin).href,
+        })),
+      },
+    },
+    content,
+  };
+}
+
+function makeTechnicalArticlePage(article, canonicalUrl, siteOrigin) {
+  const title = `${article.title} · LookSphere`;
+  const image = new URL("/og-image.jpg", siteOrigin).href;
+  const sections = article.sections
+    .map(
+      (section) => [
+        `<section><h2>${escapeHtml(section.heading)}</h2>`,
+        section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join(""),
+        "</section>",
+      ].join(""),
+    )
+    .join("");
+  const content = [
+    "<main><article>",
+    `<header><h1>${escapeHtml(article.title)}</h1>`,
+    `<p>${escapeHtml(article.intro)}</p>`,
+    `<p>By <a href="${escapeHtml(DEVELOPER_IDENTITY.profilePath)}">${escapeHtml(DEVELOPER_IDENTITY.name)}</a></p>`,
+    `<time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(article.publishedAt)}</time></header>`,
+    sections,
+    `<footer><p>This article is part of the LookSphere project by <a href="${escapeHtml(DEVELOPER_IDENTITY.profilePath)}">${escapeHtml(DEVELOPER_IDENTITY.name)}</a>.</p>`,
+    `<a href="/articles">All technical articles</a></footer>`,
+    "</article></main>",
+  ].join("");
+
+  return {
+    title,
+    description: article.description,
+    image,
+    imageAlt: title,
+    imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+    imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
+    type: "article",
+    indexable: true,
+    classification: SEO_ROUTES.article.classification,
+    canonicalStrategy: SEO_ROUTES.article.canonicalStrategy,
+    structuredDataStrategy: SEO_ROUTES.article.structuredDataStrategy,
+    structuredData: createTechArticleStructuredData(
+      article,
+      canonicalUrl,
+      siteOrigin,
+    ),
+    content,
+  };
+}
+
 export function createSeoHandler({
   loadHtml = () => readFile(INDEX_FILE, "utf8"),
   fetchImpl = fetch,
@@ -580,46 +686,51 @@ export function createSeoHandler({
     try {
       html = await loadHtml();
       const siteOrigin = new URL(siteUrl).origin;
-      const pathname =
-        route.type === "profile"
-          ? `/profile/${encodeURIComponent(route.username)}`
-          : route.type === "post"
-            ? `/posts/${encodeURIComponent(route.id)}`
-            : route.path;
+      let pathname = route.path;
+      if (route.type === "profile") {
+        pathname = `/profile/${encodeURIComponent(route.username)}`;
+      } else if (route.type === "post") {
+        pathname = `/posts/${encodeURIComponent(route.id)}`;
+      } else if (route.type === "article") {
+        pathname = `/articles/${encodeURIComponent(route.article.id)}`;
+      }
       canonicalUrl = new URL(pathname, siteOrigin).href;
       let page;
 
       if (route.type === "static") {
-        page =
-          route.path === DEVELOPER_IDENTITY.profilePath
-            ? makeDeveloperProfilePage(canonicalUrl, siteOrigin)
-            : {
-                ...route.page,
-                image: new URL("/og-image.jpg", siteOrigin).href,
-                imageAlt: DEFAULT_IMAGE_ALT,
-                imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
-                imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
-                type: "website",
-                structuredData:
-                  route.path === "/"
-                    ? undefined
-                    : {
-                        "@context": "https://schema.org",
-                        "@type": "WebPage",
-                        name: route.page.title,
-                        description: route.page.description,
-                        url: canonicalUrl,
-                      },
-                content: [
-                  `<main><h1>${escapeHtml(route.page.heading)}</h1>`,
-                  `<p>${escapeHtml(route.page.description)}</p>`,
-                  `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`,
-                  `<nav aria-label="Related LookSphere pages">`,
-                  `<a href="${escapeHtml(route.page.nextAction?.href || "/")}">${escapeHtml(route.page.nextAction?.label || "Explore LookSphere")}</a>`,
-                  `<a href="${route.path === "/about-us" ? DEVELOPER_IDENTITY.profilePath : "/about-us"}">${route.path === "/about-us" ? "Meet the developer" : "About LookSphere"}</a>`,
-                  `</nav></main>`,
-                ].join(""),
-              };
+        if (route.path === DEVELOPER_IDENTITY.profilePath) {
+          page = makeDeveloperProfilePage(canonicalUrl, siteOrigin);
+        } else if (route.path === "/articles") {
+          page = makeTechnicalArticlesIndexPage(canonicalUrl, siteOrigin);
+        } else {
+          page = {
+            ...route.page,
+            image: new URL("/og-image.jpg", siteOrigin).href,
+            imageAlt: DEFAULT_IMAGE_ALT,
+            imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+            imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
+            type: "website",
+            structuredData:
+              route.path === "/"
+                ? undefined
+                : {
+                    "@context": "https://schema.org",
+                    "@type": "WebPage",
+                    name: route.page.title,
+                    description: route.page.description,
+                    url: canonicalUrl,
+                  },
+            content: [
+              `<main><h1>${escapeHtml(route.page.heading)}</h1>`,
+              `<p>${escapeHtml(route.page.description)}</p>`,
+              `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`,
+              `<nav aria-label="Related LookSphere pages">`,
+              `<a href="${escapeHtml(route.page.nextAction?.href || "/")}">${escapeHtml(route.page.nextAction?.label || "Explore LookSphere")}</a>`,
+              `<a href="${route.path === "/about-us" ? DEVELOPER_IDENTITY.profilePath : "/about-us"}">${route.path === "/about-us" ? "Meet the developer" : "About LookSphere"}</a>`,
+              `</nav></main>`,
+            ].join(""),
+          };
+        }
         if (route.page.indexable === false) {
           page.structuredData = {
             "@context": "https://schema.org",
@@ -700,7 +811,7 @@ export function createSeoHandler({
           );
         }
         page = makeProfilePage(profile, route.username, canonicalUrl, siteOrigin);
-      } else {
+      } else if (route.type === "post") {
         if (!apiBaseUrl) {
           throw new Error("VITE_API_URL is not configured for the SEO function");
         }
@@ -740,6 +851,12 @@ export function createSeoHandler({
           );
         }
         page = makePostPage(post, canonicalUrl, siteOrigin);
+      } else {
+        page = makeTechnicalArticlePage(
+          route.article,
+          canonicalUrl,
+          siteOrigin,
+        );
       }
 
       const responseHtml = injectSeoPage(html, page, canonicalUrl);

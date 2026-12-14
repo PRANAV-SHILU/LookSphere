@@ -58,6 +58,22 @@ export const SEO_ROUTES = Object.freeze({
       href: DEVELOPER_IDENTITY.projectUrl,
     },
   ),
+  articles: defineRoute(
+    publicIndexable,
+    "Technical Articles · LookSphere",
+    "Read technical articles about building LookSphere, its React and MERN architecture, and route-specific SEO for web applications.",
+    "LookSphere Technical Articles",
+    "CollectionPage",
+    { label: "Meet the developer", href: DEVELOPER_IDENTITY.profilePath },
+  ),
+  article: defineRoute(
+    publicIndexable,
+    "{title} · LookSphere",
+    "{description}",
+    "{title}",
+    "TechArticle",
+    { label: "Meet the developer", href: DEVELOPER_IDENTITY.profilePath },
+  ),
   creators: defineRoute(
     publicIndexable,
     "Creators · LookSphere",
@@ -233,6 +249,8 @@ export const SEO_ROUTE_PATHS = Object.freeze({
   "/": SEO_ROUTES.home,
   "/about-us": SEO_ROUTES.about,
   [DEVELOPER_IDENTITY.profilePath]: SEO_ROUTES.developer,
+  "/articles": SEO_ROUTES.articles,
+  "/articles/:id": SEO_ROUTES.article,
   "/creators": SEO_ROUTES.creators,
   "/explore": SEO_ROUTES.explore,
   "/faq": SEO_ROUTES.faq,
@@ -273,6 +291,9 @@ export function getSeoRouteDefinition(pathname) {
 
   if (/^\/profile\/[^/]+$/.test(normalizedPath)) {
     return SEO_ROUTES.publicProfile;
+  }
+  if (/^\/articles\/[a-z0-9-]+$/i.test(normalizedPath)) {
+    return SEO_ROUTES.article;
   }
   if (/^\/posts\/[^/]+$/.test(normalizedPath)) {
     return SEO_ROUTES.post;

@@ -48,6 +48,10 @@ test("dynamic profile is public-noindex while the account profile is protected",
     getSeoRouteDefinition("/posts/post-123").classification,
     SEO_CLASSIFICATION.PUBLIC_INDEXABLE,
   );
+  assert.equal(
+    getSeoRouteDefinition("/articles/from-secureauth-to-looksphere").classification,
+    SEO_CLASSIFICATION.PUBLIC_INDEXABLE,
+  );
 });
 
 test("route handle policy forces noindex without overriding explicit noindex", () => {

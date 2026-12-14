@@ -154,6 +154,12 @@ export default function DeveloperProfile() {
         >
           Project roadmap
         </Link>
+        <Link
+          to="/articles"
+          className="text-(--primary-500) hover:underline"
+        >
+          Technical articles
+        </Link>
       </nav>
     </article>
   );

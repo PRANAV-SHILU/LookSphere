@@ -135,6 +135,12 @@ export default function Footer() {
               >
                 Creators
               </NavLink>
+              <NavLink
+                to="/articles"
+                className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
+              >
+                Technical Articles
+              </NavLink>
             </div>
 
             {/* Group 3: Legal */}

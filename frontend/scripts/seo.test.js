@@ -11,6 +11,7 @@ import {
   SEO_STATIC_PAGES,
 } from "../src/utils/seoRoutes.js";
 import { DEVELOPER_IDENTITY } from "../src/utils/developerIdentity.js";
+import { TECHNICAL_ARTICLES } from "../src/utils/technicalArticles.js";
 
 const indexHtml = `<!doctype html>
 <html><head><title>LookSphere</title>
@@ -54,6 +55,15 @@ function createResponse() {
   };
 }
 
+function escapeForHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
 test("homepage JSON-LD and stable social image metadata are valid", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const jsonLd = html.match(
@@ -87,6 +97,14 @@ test("static sitemap contains canonical indexable pages, including developer pro
     /<loc>https:\/\/looksphere\.vercel\.app\/pranav-shilu<\/loc>/,
   );
   assert.match(xml, /<loc>https:\/\/looksphere\.vercel\.app\/feed<\/loc>/);
+  for (const article of TECHNICAL_ARTICLES) {
+    assert.match(
+      xml,
+      new RegExp(
+        `<loc>https://looksphere\\.vercel\\.app/articles/${article.id}</loc>`,
+      ),
+    );
+  }
   assert.doesNotMatch(xml, /\/profile\/|\/login|\/register|\/posts(?:<|\/)/);
 });
 
@@ -260,6 +278,27 @@ test("profile handler serves matching metadata from the public users API", async
   assert.equal(response.statusCode, 200);
   assert.match(response.body, /<h1>@Pranav<\/h1>/);
   assert.match(response.body, /name="robots" content="noindex, nofollow"/);
+  assert.equal((response.body.match(/rel="canonical"/g) || []).length, 1);
+  assert.ok(
+    response.body.includes(
+      'property="og:title" content="@Pranav&#39;s profile · LookSphere"',
+    ),
+  );
+  assert.ok(
+    response.body.includes(
+      'property="og:description" content="Building LookSphere"',
+    ),
+  );
+  assert.ok(
+    response.body.includes(
+      'property="og:url" content="https://looksphere.vercel.app/profile/pranav"',
+    ),
+  );
+  assert.ok(
+    response.body.includes(
+      'property="og:image" content="https://images.example/pranav.jpg"',
+    ),
+  );
   assert.match(response.body, /"@type":"ProfilePage"/);
   assert.match(response.body, /Building LookSphere/);
   assert.match(
@@ -319,6 +358,27 @@ test("post handler includes post metadata and does not break dollar-prefixed tex
   );
   assert.match(response.body, /href="\/profile\/pranav"/);
   assert.match(response.body, /"headline":"\$1 just launched \\u003ctoday>/);
+  assert.equal((response.body.match(/rel="canonical"/g) || []).length, 1);
+  assert.ok(
+    response.body.includes(
+      'property="og:title" content="$1 just launched &lt;today&gt; — Post abc123 by @pranav · LookSphere"',
+    ),
+  );
+  assert.ok(
+    response.body.includes(
+      'property="og:description" content="$1 just launched &lt;today&gt; — Shared by @pranav on LookSphere (post abc123)."',
+    ),
+  );
+  assert.ok(
+    response.body.includes(
+      'property="og:url" content="https://looksphere.vercel.app/posts/abc123"',
+    ),
+  );
+  assert.ok(
+    response.body.includes(
+      'property="og:image" content="https://images.example/post.jpg"',
+    ),
+  );
 });
 
 test("developer profile route serves visible content and Person/ProfilePage data", async () => {
@@ -358,6 +418,105 @@ test("developer profile route serves visible content and Person/ProfilePage data
   );
 });
 
+test("technical article routes render unique metadata, crawlable content, and developer links", async () => {
+  const handler = createSeoHandler({
+    loadHtml: async () => indexHtml,
+    siteUrl: "https://looksphere.vercel.app",
+    logger: { error() {} },
+  });
+  const titles = new Set();
+  const descriptions = new Set();
+
+  for (const article of TECHNICAL_ARTICLES) {
+    const response = createResponse();
+    const canonicalUrl = `https://looksphere.vercel.app/articles/${article.id}`;
+
+    await handler(
+      {
+        method: "GET",
+        url: `/api/seo?path=${encodeURIComponent(`/articles/${article.id}`)}`,
+      },
+      response,
+    );
+
+    assert.equal(response.statusCode, 200);
+    assert.ok(
+      response.body.includes(
+        `<title>${escapeForHtml(article.title)} · LookSphere</title>`,
+      ),
+    );
+    assert.ok(
+      response.body.includes(
+        `<meta name="description" content="${escapeForHtml(article.description)}">`,
+      ),
+    );
+    assert.equal(
+      (response.body.match(/rel="canonical"/g) || []).length,
+      1,
+    );
+    assert.ok(
+      response.body.includes(
+        `<link rel="canonical" href="${canonicalUrl}">`,
+      ),
+    );
+    assert.ok(
+      response.body.includes(
+        `property="og:title" content="${escapeForHtml(`${article.title} · LookSphere`)}"`,
+      ),
+    );
+    assert.ok(
+      response.body.includes(
+        `property="og:description" content="${escapeForHtml(article.description)}"`,
+      ),
+    );
+    assert.ok(
+      response.body.includes(
+        'property="og:image" content="https://looksphere.vercel.app/og-image.jpg"',
+      ),
+    );
+    assert.ok(
+      response.body.includes(
+        `property="og:url" content="${canonicalUrl}"`,
+      ),
+    );
+    assert.ok(
+      response.body.includes(
+        `<a href="${DEVELOPER_IDENTITY.profilePath}">${DEVELOPER_IDENTITY.name}</a>`,
+      ),
+    );
+    assert.match(response.body, /<main><article>/);
+
+    const structuredDataMatch = response.body.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    );
+    assert.ok(structuredDataMatch);
+    const structuredData = JSON.parse(structuredDataMatch[1]);
+    assert.equal(structuredData["@type"], "TechArticle");
+    assert.equal(structuredData.url, canonicalUrl);
+    assert.equal(
+      structuredData.author.url,
+      `https://looksphere.vercel.app${DEVELOPER_IDENTITY.profilePath}`,
+    );
+
+    const title = response.body.match(/<title>(.*?)<\/title>/)?.[1];
+    const description = response.body.match(
+      /<meta name="description" content="([^"]+)">/,
+    )?.[1];
+    assert.ok(!titles.has(title), `${article.id} title is unique`);
+    assert.ok(!descriptions.has(description), `${article.id} description is unique`);
+    titles.add(title);
+    descriptions.add(description);
+  }
+
+  const missingResponse = createResponse();
+  await handler(
+    { method: "GET", url: "/api/seo?path=%2Farticles%2Fmissing-article" },
+    missingResponse,
+  );
+  assert.equal(missingResponse.statusCode, 404);
+  assert.match(missingResponse.body, /noindex, nofollow/);
+});
+
 test("static routes get route-specific metadata and private routes stay noindex", async () => {
   const handler = createSeoHandler({
     loadHtml: async () => indexHtml,
@@ -373,7 +532,8 @@ test("static routes get route-specific metadata and private routes stay noindex"
     });
     const routes = Object.entries(SEO_STATIC_PAGES).filter(
       ([, route]) =>
-        route.classification === SEO_CLASSIFICATION.PUBLIC_INDEXABLE,
+        route.classification === SEO_CLASSIFICATION.PUBLIC_INDEXABLE ||
+        route.classification === SEO_CLASSIFICATION.PUBLIC_NOINDEX,
     );
     const titles = new Set();
     const descriptions = new Set();
@@ -390,7 +550,12 @@ test("static routes get route-specific metadata and private routes stay noindex"
 
       assert.equal(response.statusCode, 200, pathname);
       assert.equal((response.body.match(/<h1\b/g) || []).length, 1, pathname);
-      assert.match(response.body, /<meta name="robots" content="index, follow">/);
+      assert.match(
+        response.body,
+        new RegExp(
+          `<meta name="robots" content="${route.indexable ? "index, follow" : "noindex, nofollow"}">`,
+        ),
+      );
       assert.ok(
         response.body.includes(`<title>${escapeHtmlForTest(route.title)}</title>`),
         `${pathname} has its unique title`,
@@ -407,17 +572,50 @@ test("static routes get route-specific metadata and private routes stay noindex"
         ),
         `${pathname} has a clean canonical URL`,
       );
+      assert.equal(
+        (response.body.match(/rel="canonical"/g) || []).length,
+        1,
+        `${pathname} has exactly one canonical`,
+      );
+      assert.ok(
+        response.body.includes(
+          `<meta property="og:title" content="${escapeForHtml(route.title)}">`,
+        ),
+        `${pathname} has a matching Open Graph title`,
+      );
+      assert.ok(
+        response.body.includes(
+          `<meta property="og:description" content="${escapeForHtml(route.description)}">`,
+        ),
+        `${pathname} has a matching Open Graph description`,
+      );
+      assert.ok(
+        response.body.includes(
+          `<meta property="og:url" content="https://looksphere.vercel.app${pathname}">`,
+        ),
+        `${pathname} has a matching Open Graph URL`,
+      );
+      const expectedImage =
+        pathname === DEVELOPER_IDENTITY.profilePath
+          ? `https://looksphere.vercel.app${DEVELOPER_IDENTITY.profileImagePath}`
+          : "https://looksphere.vercel.app/og-image.jpg";
+      assert.ok(
+        response.body.includes(
+          `<meta property="og:image" content="${expectedImage}">`,
+        ),
+        `${pathname} has the expected Open Graph image`,
+      );
       assert.match(response.body, /<img\b[^>]*alt="[^"]+"/);
       assert.match(response.body, /<a href="\/[^"]+">[^<]+<\/a>/);
       assert.match(response.body, /application\/ld\+json/);
-      assert.ok(route.nextAction?.label, `${pathname} has a next action label`);
-      assert.ok(route.nextAction?.href, `${pathname} has a next action URL`);
-      assert.ok(
-        response.body.includes(
-          `href="${escapeHtmlForTest(route.nextAction.href)}">${escapeHtmlForTest(route.nextAction.label)}</a>`,
-        ),
-        `${pathname} renders its clear next action`,
-      );
+      if (route.nextAction?.label && route.nextAction?.href) {
+        assert.ok(
+          response.body.includes(
+            `href="${escapeHtmlForTest(route.nextAction.href)}">${escapeHtmlForTest(route.nextAction.label)}</a>`,
+          ),
+          `${pathname} renders its clear next action`,
+        );
+      }
 
       const title = response.body.match(/<title>(.*?)<\/title>/)?.[1];
       const description = response.body.match(

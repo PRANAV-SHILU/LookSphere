@@ -33,59 +33,67 @@ export default function TechnicalArticles() {
   );
 
   return (
-    <main className="mx-auto my-8 w-full max-w-5xl px-4">
-      <header className="liquid-glass rounded-2xl p-6 sm:p-10">
-        <h1 className="text-3xl font-extrabold text-(--text-primary) sm:text-4xl">
-          LookSphere Technical Articles
+    <main className="mx-auto my-8 w-full">
+      <header className="rounded-2xl border border-(--border-normal) bg-(--surface-card) p-4 sm:p-6 md:p-8 lg:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            Engineering Journal
+          </span>
+          <span className="text-sm text-(--text-muted)">
+            {TECHNICAL_ARTICLES.length} articles
+          </span>
+        </div>
+        <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-(--text-primary) sm:text-5xl">
+          LookSphere <span className="hero-text">Technical Articles</span>
         </h1>
-        <p className="mt-4 max-w-3xl leading-relaxed text-(--text-secondary)">
-          Notes and case studies on building LookSphere, its full-stack
-          architecture, and the engineering decisions behind its public pages.
+        <p className="mt-4  text-base leading-relaxed text-(--text-secondary) sm:text-lg">
+          Engineering notes on LookSphere's architecture, product decisions, and
+          the work behind its public pages.
         </p>
-        <p className="mt-3 text-sm text-(--text-secondary)">
+        <p className="mt-5 border-t border-(--border-normal) pt-4 text-sm text-(--text-secondary)">
           Written by{" "}
-          <Link
-            to={DEVELOPER_IDENTITY.profilePath}
-            className="font-semibold text-(--primary-500) hover:underline"
-          >
+          <span className="font-semibold text-(--primary-500)">
             {DEVELOPER_IDENTITY.name}
-          </Link>
-          , {DEVELOPER_IDENTITY.role}.
+          </span>
+          ,{" "}
+          {DEVELOPER_IDENTITY.role}.
         </p>
       </header>
 
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
+      <div className="technical-articles-grid mt-6 grid gap-5">
         {TECHNICAL_ARTICLES.map((article) => (
-          <article
+          <Link
             key={article.id}
-            className="liquid-glass flex flex-col rounded-2xl p-6"
+            to={`/articles/${article.id}`}
+            aria-label={`Read article: ${article.title}`}
+            className="group block rounded-2xl no-underline"
           >
-            <p className="text-sm text-(--text-muted)">
-              <time dateTime={article.publishedAt}>
-                {new Date(`${article.publishedAt}T00:00:00`).toLocaleDateString(
-                  undefined,
-                  { year: "numeric", month: "long", day: "numeric" },
-                )}
-              </time>
-            </p>
-            <h2 className="mt-3 text-xl font-bold text-(--text-primary)">
-              <Link
-                to={`/articles/${article.id}`}
-                className="text-(--text-primary) hover:text-(--primary-500)"
+            <article className="flex h-full flex-col rounded-2xl border border-(--border-normal) bg-(--surface-card) px-4 py-6 transition-colors duration-200 hover:bg-(--surface-hover)/30 hover:ring-2 hover:ring-(--primary-500)">
+              <p className="flex w-full items-center justify-between gap-3 text-sm text-(--text-muted)">
+                <time dateTime={article.publishedAt}>
+                  {new Date(`${article.publishedAt}T00:00:00`).toLocaleDateString(
+                    undefined,
+                    { year: "numeric", month: "long", day: "numeric" },
+                  )}
+                </time>
+                {article.readingTimeMinutes ? (
+                  <span>{article.readingTimeMinutes} min read</span>
+                ) : null}
+              </p>
+              <h2
+                className="mt-3 text-xl font-bold"
+                style={{ color: "var(--primary-500)" }}
               >
                 {article.title}
-              </Link>
-            </h2>
-            <p className="mt-3 flex-1 leading-relaxed text-(--text-secondary)">
-              {article.description}
-            </p>
-            <Link
-              to={`/articles/${article.id}`}
-              className="mt-5 w-fit font-semibold text-(--primary-500) hover:underline"
-            >
-              Read article
-            </Link>
-          </article>
+              </h2>
+              <p className="mt-3 flex-1 leading-relaxed text-(--text-secondary)">
+                {article.description}
+              </p>
+              <span className="mt-5 w-fit text-sm font-medium text-(--text-muted) transition-colors group-hover:text-(--primary-500) group-hover:underline">
+                Read article
+              </span>
+            </article>
+          </Link>
         ))}
       </div>
     </main>

@@ -5,6 +5,7 @@ import {
   NavLink,
   Await,
   useRevalidator,
+  useNavigate,
 } from "react-router-dom";
 import { toast } from "react-toastify";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
@@ -14,8 +15,7 @@ import {
   resolveMetadataImage,
 } from "../utils/seoMetadata.js";
 import ProfileSkeleton from "../skeletons/ProfileSkeleton";
-import { User, Link as LinkIcon, Check } from "lucide-react";
-import { BackButton } from "../shared-components/shared-components";
+import { ArrowLeft, User, Link as LinkIcon, Check } from "lucide-react";
 import DataErrorState from "../shared-components/DataErrorState";
 import UploadMediaModal from "../modals/UploadMediaModal";
 import PostDetailModal from "../modals/PostDetailModal";
@@ -136,6 +136,7 @@ const ProfileStats = React.memo(function ProfileStats({
 
 function ProfileContent({ data, username, isLoadingPosts = false }) {
   console.log("Profile", data);
+  const navigate = useNavigate();
   const profileDataObj = data?.data || data || {};
   const { user, images = [], videos = [] } = profileDataObj;
   const [imgErr, setImgErr] = useState(false);
@@ -471,7 +472,26 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
         >
           The profile you are looking for doesn't exist or has been removed.
         </p>
-        <BackButton />
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="group inline-flex cursor-pointer items-center gap-2 border-none bg-transparent text-sm font-semibold transition-colors"
+          style={{ color: "white" }}
+          onMouseEnter={(event) =>
+            (event.currentTarget.style.color = "var(--primary-500)")
+          }
+          onMouseLeave={(event) => (event.currentTarget.style.color = "white")}
+          onFocus={(event) =>
+            (event.currentTarget.style.color = "var(--primary-500)")
+          }
+          onBlur={(event) => (event.currentTarget.style.color = "white")}
+        >
+          <ArrowLeft
+            size={16}
+            className="transition-transform duration-200 group-hover:-translate-x-1"
+          />
+          Back
+        </button>
       </div>
     );
   }
@@ -503,7 +523,30 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
             {/* --- Back Button --- */}
 
             <div className="shrink-0 ml-auto">
-              <BackButton />
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="group inline-flex cursor-pointer items-center gap-2 border-none bg-transparent text-sm font-semibold transition-colors"
+                style={{ color: "white" }}
+                onMouseEnter={(event) =>
+                  (event.currentTarget.style.color = "var(--primary-500)")
+                }
+                onMouseLeave={(event) =>
+                  (event.currentTarget.style.color = "white")
+                }
+                onFocus={(event) =>
+                  (event.currentTarget.style.color = "var(--primary-500)")
+                }
+                onBlur={(event) =>
+                  (event.currentTarget.style.color = "white")
+                }
+              >
+                <ArrowLeft
+                  size={16}
+                  className="transition-transform duration-200 group-hover:-translate-x-1"
+                />
+                Back
+              </button>
             </div>
           </div>
 

@@ -58,18 +58,20 @@ export default function Roadmap() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 relative z-10">
               {COMPLETED_FEATURES.items.map((item, index) => (
-                <div key={index} className="group/item flex flex-wrap items-start gap-4 py-4 px-3 xsm:px-4 rounded-2xl bg-(--surface-card) border border-(--border-light) transition-colors duration-300 md:hover:border-(--primary-500) md:hover:bg-(--surface-hover)">
+                <div key={index} className="group/item flex flex-col items-start gap-3 py-4 px-3 xsm:px-4 rounded-2xl bg-(--surface-card) border border-(--border-light) transition-colors duration-300 md:hover:border-(--primary-500) md:hover:bg-(--surface-hover)">
                   <div className="w-10 h-10 rounded-xl bg-(--surface-input) flex shrink-0 items-center justify-center border border-(--border-normal) transition-all duration-300 md:group-hover/item:scale-110 md:group-hover/item:border-(--primary-500) md:group-hover/item:shadow-[0_4px_12px_rgba(59,130,246,0.15)]">
-                    <item.icon size={18} className="text-(--text-muted) transition-colors duration-300 md:group-hover/item:text-(--primary-500)" />
+                    <item.icon
+                      size={18}
+                      className="transition-colors duration-300"
+                      style={{ color: COMPLETED_FEATURES.color }}
+                    />
                   </div>
-                  <div>
-                    <h3 className="text-sm sm:text-base font-semibold text-(--text-primary) mb-1">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-(--text-secondary) leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
+                  <h3 className="text-sm sm:text-base font-semibold text-(--text-primary)">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-(--text-secondary) leading-relaxed">
+                    {item.description}
+                  </p>
                 </div>
               ))}
             </div>
@@ -100,18 +102,20 @@ export default function Roadmap() {
 
               <div className="flex flex-col gap-5 relative z-10">
                 {category.items.map((item, index) => (
-                  <div key={index} className="group/item flex flex-wrap items-start gap-4 py-4 px-3 xsm:px-4 rounded-2xl bg-(--surface-card) border border-(--border-light) transition-colors duration-300 md:hover:border-(--primary-500) md:hover:bg-(--surface-hover)">
+                  <div key={index} className="group/item flex flex-col items-start gap-2 py-4 px-3 xsm:px-4 rounded-2xl bg-(--surface-card) border border-(--border-light) transition-colors duration-300 md:hover:border-(--primary-500) md:hover:bg-(--surface-hover)">
                     <div className="w-10 h-10 rounded-xl bg-(--surface-input) flex shrink-0 items-center justify-center border border-(--border-normal) transition-all duration-300 md:group-hover/item:scale-110 md:group-hover/item:border-(--primary-500) md:group-hover/item:shadow-[0_4px_12px_rgba(59,130,246,0.15)]">
-                      <item.icon size={18} className="text-(--text-muted) transition-colors duration-300 md:group-hover/item:text-(--primary-500)" />
+                      <item.icon
+                        size={18}
+                        className="transition-colors duration-300"
+                        style={{ color: category.color }}
+                      />
                     </div>
-                    <div>
-                      <h3 className="text-sm sm:text-base font-semibold text-(--text-primary) mb-1">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-(--text-secondary) leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
+                    <h3 className="text-sm sm:text-base font-semibold text-(--text-primary)">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-(--text-secondary) leading-relaxed">
+                      {item.description}
+                    </p>
                   </div>
                 ))}
               </div>

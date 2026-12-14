@@ -18,7 +18,10 @@ const SOCIAL_ICONS = {
 
 export default function AboutDeveloper() {
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div
+      id="developer"
+      className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12"
+    >
       <SectionHeading
         icon={User}
         title="Meet the Developer"
@@ -41,7 +44,6 @@ export default function AboutDeveloper() {
               className="h-20 w-20 rounded-full object-cover shadow-xl shadow-(--primary-500)/25 ring-2 ring-(--primary-500) sm:h-24 sm:w-24"
             />
 
-            {/* Name & Role */}
             <div>
               <h3 className="mb-1 text-xl font-extrabold text-(--text-primary) sm:text-2xl">
                 {ABOUT_DEVELOPER.name}
@@ -54,12 +56,10 @@ export default function AboutDeveloper() {
               </span>
             </div>
 
-            {/* Bio */}
             <p className="text-sm text-(--text-muted) max-w-xl sm:text-base leading-relaxed">
               {ABOUT_DEVELOPER.bio}
             </p>
 
-            {/* Quote */}
             <div
               className="px-5 py-4 gap-3 rounded-xl max-w-lg glass flex items-start"
               style={GLASS_SHADOW}
@@ -70,16 +70,17 @@ export default function AboutDeveloper() {
                 style={{ color: "var(--primary-500)" }}
               />
               <p className="text-sm text-(--text-secondary) sm:text-base italic leading-relaxed">
-                "{ABOUT_DEVELOPER.quote}"
+                &quot;{ABOUT_DEVELOPER.quote}&quot;
               </p>
             </div>
 
-            {/* Social Links */}
             <div className="flex-wrap gap-3 mt-2 justify-center flex">
               {ABOUT_DEVELOPER.socials.map((social) => {
                 const Icon = SOCIAL_ICONS[social.label] || Mail;
-                const isExternal = !social.internal && !social.href.startsWith("mailto:");
-                const sharedClassName = "flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all duration-200 md:hover:-translate-y-0.5 md:hover:shadow-md group";
+                const isExternal =
+                  !social.internal && !social.href.startsWith("mailto:");
+                const sharedClassName =
+                  "flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all duration-200 md:hover:-translate-y-0.5 md:hover:shadow-md group";
                 const sharedStyle = {
                   backgroundColor: "var(--surface-input)",
                   borderColor: "var(--border-normal)",
@@ -121,12 +122,6 @@ export default function AboutDeveloper() {
                 );
               })}
             </div>
-            <Link
-              to="/pranav-shilu"
-              className="text-sm font-semibold text-(--primary-500) hover:underline"
-            >
-              Read Pranav&apos;s developer profile
-            </Link>
           </div>
         </div>
       </div>

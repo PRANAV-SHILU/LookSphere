@@ -95,8 +95,8 @@ export default function CTASection({ user }) {
             FAQ
           </NavLink>
           <span className="hidden xsm:inline opacity-40 select-none">•</span>
-          <NavLink to="/pranav-shilu" className="hover:text-(--primary-500) transition-colors no-underline">
-            About the Developer
+          <NavLink to="/about-us" className="hover:text-(--primary-500) transition-colors no-underline">
+            About LookSphere
           </NavLink>
         </div>
       </div>

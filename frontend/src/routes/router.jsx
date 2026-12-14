@@ -29,7 +29,6 @@ const FAQ = lazy(() => import("../pages/FAQ.jsx"));
 const About = lazy(() => import("../pages/About.jsx"));
 const Roadmap = lazy(() => import("../pages/Roadmap.jsx"));
 const ContactUs = lazy(() => import("../pages/ContactUs.jsx"));
-const DeveloperProfile = lazy(() => import("../pages/DeveloperProfile.jsx"));
 const AdminContact = lazy(() => import("../pages/AdminContact.jsx"));
 const Settings = lazy(() => import("../pages/Settings.jsx"));
 const ChangePassword = lazy(() => import("../pages/ChangePassword.jsx"));
@@ -260,15 +259,6 @@ const router = createBrowserRouter([
         element: (
           <Suspense fallback={<PageLoader />}>
             <About />
-          </Suspense>
-        ),
-      },
-      {
-        path: "pranav-shilu",
-        handle: { seo: SEO_ROUTES.developer },
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <DeveloperProfile />
           </Suspense>
         ),
       },

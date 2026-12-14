@@ -96,16 +96,14 @@ export default function Footer() {
                   </NavLink>
                   <NavLink
                     to="/settings"
-                    className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm flex items-center gap-2 w-fit"
+                    className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
                   >
-                    <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
                     Settings
                   </NavLink>
                   <NavLink
                     to="/my-inquiries"
-                    className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm flex items-center gap-2 w-fit"
+                    className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
                   >
-                    <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
                     My Inquiries
                   </NavLink>
                 </>
@@ -137,8 +135,9 @@ export default function Footer() {
               </NavLink>
               <NavLink
                 to="/articles"
-                className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
+                className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm flex items-center gap-2 w-fit"
               >
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
                 Technical Articles
               </NavLink>
             </div>
@@ -160,12 +159,6 @@ export default function Footer() {
                 className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
               >
                 About Us
-              </NavLink>
-              <NavLink
-                to="/pranav-shilu"
-                className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
-              >
-                Developer Profile
               </NavLink>
               <NavLink
                 to="/privacy-policy"
@@ -201,9 +194,8 @@ export default function Footer() {
               </NavLink>
               <NavLink
                 to="/contact-us"
-                className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm flex items-center gap-2 w-fit"
+                className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
               >
-                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
                 Contact Us
               </NavLink>
             </div>
@@ -217,12 +209,9 @@ export default function Footer() {
           </div>
           <p className="text-(--text-secondary) text-sm">
             © {year} LookSphere. Built by{" "}
-            <NavLink
-              to="/pranav-shilu"
-              className="text-(--text-secondary) hover:text-(--primary-500)"
-            >
+            <span>
               Pranav Shilu
-            </NavLink>
+            </span>
             . Made with{" "}
             <span className="text-red-500">❤️</span> in India.
           </p>

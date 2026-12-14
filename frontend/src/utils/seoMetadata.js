@@ -28,49 +28,11 @@ export function resolveMetadataImage(image, origin) {
   return new URL(DEFAULT_IMAGE_PATH, origin).href;
 }
 
-export function createDeveloperProfileStructuredData(identity, origin) {
-  const profileUrl = new URL(identity.profilePath, origin).href;
-  const projectUrl = new URL(identity.projectUrl, origin).href;
-  const personId = `${profileUrl}#person`;
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "ProfilePage",
-        "@id": `${profileUrl}#profilepage`,
-        name: `${identity.name} - ${identity.role}`,
-        url: profileUrl,
-        description: identity.biography,
-        mainEntity: { "@id": personId },
-      },
-      {
-        "@type": "Person",
-        "@id": personId,
-        name: identity.name,
-        jobTitle: identity.role,
-        description: identity.biography,
-        url: profileUrl,
-        image: new URL(identity.profileImagePath, origin).href,
-        sameAs: identity.sameAs,
-        creatorOf: {
-          "@type": "WebApplication",
-          name: identity.projectName,
-          url: projectUrl,
-          description: identity.projectDescription,
-        },
-      },
-    ],
-  };
-}
-
 export function createTechArticleStructuredData(
   article,
   canonicalUrl,
   origin,
 ) {
-  const authorUrl = new URL(DEVELOPER_IDENTITY.profilePath, origin).href;
-
   return {
     "@context": "https://schema.org",
     "@type": "TechArticle",
@@ -81,7 +43,6 @@ export function createTechArticleStructuredData(
     author: {
       "@type": "Person",
       name: DEVELOPER_IDENTITY.name,
-      url: authorUrl,
     },
     mainEntityOfPage: canonicalUrl,
     url: canonicalUrl,
@@ -93,19 +54,11 @@ export function createRouteStructuredData(
   title,
   description,
   canonicalUrl,
-  origin,
 ) {
   if (!route?.indexable) return null;
 
   if (route.structuredDataStrategy.includes("WebSite")) {
-    const identityData = createDeveloperProfileStructuredData(
-      DEVELOPER_IDENTITY,
-      origin,
-    );
-    const person = identityData["@graph"].find(
-      (entity) => entity["@type"] === "Person",
-    );
-    const developerId = `${new URL(DEVELOPER_IDENTITY.profilePath, origin).href}#person`;
+    const developerId = `${new URL(canonicalUrl).origin}/#person`;
 
     return {
       "@context": "https://schema.org",
@@ -126,7 +79,15 @@ export function createRouteStructuredData(
           operatingSystem: "Web",
           author: { "@id": developerId },
         },
-        person,
+        {
+          "@type": "Person",
+          "@id": developerId,
+          name: DEVELOPER_IDENTITY.name,
+          jobTitle: DEVELOPER_IDENTITY.role,
+          description: DEVELOPER_IDENTITY.biography,
+          url: `${new URL(canonicalUrl).origin}/`,
+          sameAs: DEVELOPER_IDENTITY.sameAs,
+        },
       ],
     };
   }

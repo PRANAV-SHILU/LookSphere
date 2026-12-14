@@ -46,7 +46,7 @@ export const ABOUT_JOURNEY = [
     title: "SecureAuth",
     period: "The Beginning",
     description:
-      "It all started as a simple React.js authentication practice app with a JSON-server API deployed on Render. Built to learn the fundamentals of React when first starting out.",
+      "SecureAuth began as a standalone React.js authentication practice app with a JSON-server API deployed on Render, built to learn the fundamentals of React.",
     accent: "from-blue-500 to-cyan-400",
   },
   {
@@ -54,7 +54,7 @@ export const ABOUT_JOURNEY = [
     title: "Going Full-Stack",
     period: "The Upgrade",
     description:
-      "As new technologies were learned — Node.js, Express, MongoDB, Mongoose — SecureAuth was upgraded from a simple JSON-server API into a fully-fledged MERN stack web application.",
+      "After learning Node.js, Express, MongoDB, and Mongoose, I upgraded SecureAuth beyond its React and JSON-server beginnings to apply and deepen my full-stack skills.",
     accent: "from-purple-500 to-pink-400",
   },
   {
@@ -62,7 +62,7 @@ export const ABOUT_JOURNEY = [
     title: "LookSphere",
     period: "The Evolution",
     description:
-      "\"Why not build something we use every day?\" That thought led to transforming the project into a full social media platform — LookSphere. Upload media, discover posts, and connect globally.",
+      "\"Why not build something we use every day?\" That thought led me to evolve SecureAuth into LookSphere, a full-stack social platform I built to keep learning. I use it to share media, discover posts, and connect globally.",
     accent: "from-emerald-500 to-teal-400",
   },
   {
@@ -70,7 +70,7 @@ export const ABOUT_JOURNEY = [
     title: "The Future",
     period: "Continuously Evolving",
     description:
-      "LookSphere is not a final version — it's a living project that grows with every new skill learned. Real-time chat, OAuth, leaderboards, and much more are on the horizon.",
+      "I continue evolving LookSphere as I learn new skills. I plan to explore real-time chat, OAuth, leaderboards, and other improvements.",
     accent: "from-amber-500 to-orange-400",
   },
 ];
@@ -166,7 +166,6 @@ export const ABOUT_TECH_ALGORITHMS = [
   { name: "Micro-Batch Ingestion", color: "#38BDF8", icon: Zap },
 ];
 
-// ── Developer ──
 export const ABOUT_DEVELOPER = {
   name: DEVELOPER_IDENTITY.name,
   role: DEVELOPER_IDENTITY.role,

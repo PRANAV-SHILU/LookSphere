@@ -1,5 +1,3 @@
-import { DEVELOPER_IDENTITY } from "./developerIdentity.js";
-
 export const SEO_CLASSIFICATION = Object.freeze({
   PUBLIC_INDEXABLE: "public-indexable",
   PUBLIC_NOINDEX: "public-noindex",
@@ -45,18 +43,7 @@ export const SEO_ROUTES = Object.freeze({
     "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.",
     "About LookSphere",
     "WebPage",
-    { label: "Meet the developer", href: "/pranav-shilu" },
-  ),
-  developer: defineRoute(
-    publicIndexable,
-    `${DEVELOPER_IDENTITY.name} - ${DEVELOPER_IDENTITY.role} · LookSphere`,
-    DEVELOPER_IDENTITY.biography,
-    DEVELOPER_IDENTITY.name,
-    "ProfilePage and Person",
-    {
-      label: "Visit LookSphere",
-      href: DEVELOPER_IDENTITY.projectUrl,
-    },
+    { label: "Read technical articles", href: "/articles" },
   ),
   articles: defineRoute(
     publicIndexable,
@@ -64,7 +51,7 @@ export const SEO_ROUTES = Object.freeze({
     "Read technical articles about building LookSphere, its React and MERN architecture, and route-specific SEO for web applications.",
     "LookSphere Technical Articles",
     "CollectionPage",
-    { label: "Meet the developer", href: DEVELOPER_IDENTITY.profilePath },
+    { label: "About LookSphere", href: "/about-us" },
   ),
   article: defineRoute(
     publicIndexable,
@@ -72,7 +59,7 @@ export const SEO_ROUTES = Object.freeze({
     "{description}",
     "{title}",
     "TechArticle",
-    { label: "Meet the developer", href: DEVELOPER_IDENTITY.profilePath },
+    { label: "All technical articles", href: "/articles" },
   ),
   creators: defineRoute(
     publicIndexable,
@@ -248,7 +235,6 @@ export const SEO_ROUTES = Object.freeze({
 export const SEO_ROUTE_PATHS = Object.freeze({
   "/": SEO_ROUTES.home,
   "/about-us": SEO_ROUTES.about,
-  [DEVELOPER_IDENTITY.profilePath]: SEO_ROUTES.developer,
   "/articles": SEO_ROUTES.articles,
   "/articles/:id": SEO_ROUTES.article,
   "/creators": SEO_ROUTES.creators,

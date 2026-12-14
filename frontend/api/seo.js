@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import {
-  createDeveloperProfileStructuredData,
   createTechArticleStructuredData,
   createPostStructuredData,
   createPostSeoMetadata,
@@ -17,6 +16,7 @@ import {
 } from "../src/utils/seoRoutes.js";
 import {
   getTechnicalArticle,
+  getTechnicalArticleTextParts,
   TECHNICAL_ARTICLES,
 } from "../src/utils/technicalArticles.js";
 
@@ -523,47 +523,15 @@ async function serveSitemap(req, res, route, { fetchImpl, apiBaseUrl, siteUrl })
   }
 }
 
-function makeDeveloperProfilePage(canonicalUrl, siteOrigin) {
-  const identity = DEVELOPER_IDENTITY;
-  const safeName = escapeHtml(identity.name);
-  const safeTitle = escapeHtml(identity.role);
-  const safeBiography = escapeHtml(identity.biography);
-  const safeProjectDescription = escapeHtml(identity.projectDescription);
-  const profileImage = new URL(identity.profileImagePath, siteOrigin).href;
-  const content = [
-    `<main><h1>${safeName}</h1>`,
-    `<img src="${escapeHtml(profileImage)}" alt="${escapeHtml(identity.profileImageAlt)}" width="256" height="256" />`,
-    `<p><strong>${safeTitle}</strong></p>`,
-    `<p>${safeBiography}</p>`,
-    `<section><h2>Building LookSphere</h2><p>${safeProjectDescription}</p>`,
-    `<p>LookSphere is an ongoing project exploring media sharing, creator discovery, and social interactions.</p>`,
-    `<p>Its development has grown from an authentication learning project into a full-stack application.</p></section>`,
-    `<nav aria-label="Profile links">`,
-    `<a href="${escapeHtml(identity.githubUrl)}" rel="noopener noreferrer">GitHub</a>`,
-    `<a href="${escapeHtml(identity.linkedInUrl)}" rel="noopener noreferrer">LinkedIn</a>`,
-    `<a href="${escapeHtml(identity.lookSphereReadmeUrl)}" rel="noopener noreferrer">LookSphere on GitHub</a>`,
-    `<a href="${escapeHtml(identity.email)}">Contact</a>`,
-    `<a href="${escapeHtml(identity.projectUrl)}">Visit LookSphere</a>`,
-    `<a href="/about-us">About the project</a><a href="/roadmap">Project roadmap</a>`,
-    `</nav></main>`,
-  ].join("");
-
-  return {
-    title: SEO_ROUTES.developer.title,
-    description: identity.biography,
-    image: profileImage,
-    imageAlt: identity.profileImageAlt,
-    imageWidth: 256,
-    imageHeight: 256,
-    type: "profile",
-    indexable: true,
-    classification: SEO_ROUTES.developer.classification,
-    canonicalStrategy: SEO_ROUTES.developer.canonicalStrategy,
-    structuredDataStrategy: SEO_ROUTES.developer.structuredDataStrategy,
-    structuredData: createDeveloperProfileStructuredData(identity, siteOrigin),
-    content,
-    canonicalUrl,
-  };
+function renderTechnicalArticleText(text) {
+  return getTechnicalArticleTextParts(text)
+    .map((part) => {
+      const content = escapeHtml(part.text);
+      return part.href
+        ? `<a href="${escapeHtml(part.href)}">${content}</a>`
+        : content;
+    })
+    .join("");
 }
 
 function makeTechnicalArticlesIndexPage(canonicalUrl, siteOrigin) {
@@ -577,7 +545,7 @@ function makeTechnicalArticlesIndexPage(canonicalUrl, siteOrigin) {
       `<p>${escapeHtml(article.description)}</p>`,
       "</li>",
     ].join("")).join("")}</ul>`,
-    `<p>By <a href="${escapeHtml(DEVELOPER_IDENTITY.profilePath)}">${escapeHtml(DEVELOPER_IDENTITY.name)}</a></p>`,
+    `<p>By ${escapeHtml(DEVELOPER_IDENTITY.name)}</p>`,
     `<a href="${escapeHtml(SEO_ROUTES.articles.nextAction.href)}">${escapeHtml(SEO_ROUTES.articles.nextAction.label)}</a>`,
     "</main>",
   ].join("");
@@ -616,7 +584,9 @@ function makeTechnicalArticlePage(article, canonicalUrl, siteOrigin) {
     .map(
       (section) => [
         `<section><h2>${escapeHtml(section.heading)}</h2>`,
-        section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join(""),
+        section.paragraphs
+          .map((paragraph) => `<p>${renderTechnicalArticleText(paragraph)}</p>`)
+          .join(""),
         "</section>",
       ].join(""),
     )
@@ -624,11 +594,14 @@ function makeTechnicalArticlePage(article, canonicalUrl, siteOrigin) {
   const content = [
     "<main><article>",
     `<header><h1>${escapeHtml(article.title)}</h1>`,
-    `<p>${escapeHtml(article.intro)}</p>`,
-    `<p>By <a href="${escapeHtml(DEVELOPER_IDENTITY.profilePath)}">${escapeHtml(DEVELOPER_IDENTITY.name)}</a></p>`,
+    `<p>${renderTechnicalArticleText(article.intro)}</p>`,
+    `<p>By ${escapeHtml(DEVELOPER_IDENTITY.name)}</p>`,
     `<time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(article.publishedAt)}</time></header>`,
     sections,
-    `<footer><p>This article is part of the LookSphere project by <a href="${escapeHtml(DEVELOPER_IDENTITY.profilePath)}">${escapeHtml(DEVELOPER_IDENTITY.name)}</a>.</p>`,
+    `<footer><p>This article is part of the LookSphere project by ${escapeHtml(DEVELOPER_IDENTITY.name)}.</p>`,
+    article.relatedLinks?.length
+      ? `<nav aria-label="Related LookSphere pages">${article.relatedLinks.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`).join("")}</nav>`
+      : "",
     `<a href="/articles">All technical articles</a></footer>`,
     "</article></main>",
   ].join("");
@@ -698,9 +671,7 @@ export function createSeoHandler({
       let page;
 
       if (route.type === "static") {
-        if (route.path === DEVELOPER_IDENTITY.profilePath) {
-          page = makeDeveloperProfilePage(canonicalUrl, siteOrigin);
-        } else if (route.path === "/articles") {
+        if (route.path === "/articles") {
           page = makeTechnicalArticlesIndexPage(canonicalUrl, siteOrigin);
         } else {
           page = {
@@ -726,7 +697,7 @@ export function createSeoHandler({
               `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`,
               `<nav aria-label="Related LookSphere pages">`,
               `<a href="${escapeHtml(route.page.nextAction?.href || "/")}">${escapeHtml(route.page.nextAction?.label || "Explore LookSphere")}</a>`,
-              `<a href="${route.path === "/about-us" ? DEVELOPER_IDENTITY.profilePath : "/about-us"}">${route.path === "/about-us" ? "Meet the developer" : "About LookSphere"}</a>`,
+              `<a href="${route.path === "/about-us" ? "/articles" : "/about-us"}">${route.path === "/about-us" ? "Technical Articles" : "About LookSphere"}</a>`,
               `</nav></main>`,
             ].join(""),
           };

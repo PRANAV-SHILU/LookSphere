@@ -535,6 +535,12 @@ export const COMPLETED_FEATURES = {
         "Real-time optimistic interaction state synchronization across Images, Videos, Reshares, Archived, and Sparks tabs.",
     },
     {
+      icon: Zap,
+      title: "Optimistic UI",
+      description:
+        "Post interaction states and counts update immediately and stay synchronized across feeds, profiles, and detail pages while API mutations run in the background.",
+    },
+    {
       icon: Link,
       title: "Profile & Post Link Sharing",
       description:
@@ -551,6 +557,12 @@ export const COMPLETED_FEATURES = {
       title: "Contact Us & Inquiries",
       description:
         "Interactive categorized contact form and My Inquiry page to track admin responses.",
+    },
+    {
+      icon: Globe,
+      title: "Advanced SEO",
+      description:
+        "Route-specific titles and descriptions, canonical and social metadata, structured data, crawlable content, and XML sitemaps served through the SEO endpoint.",
     },
   ],
 };
@@ -652,26 +664,6 @@ export const ROADMAP_CATEGORIES = [
       },
     ],
   },
-  {
-    id: "performance",
-    title: "Performance & Core",
-    icon: Zap,
-    color: "#F59E0B", // Amber
-    items: [
-      {
-        icon: Zap,
-        title: "Optimistic UI",
-        description:
-          "Background operations for media uploads and post edits, ensuring the UI never blocks your workflow.",
-      },
-      {
-        icon: Globe,
-        title: "Advanced SEO",
-        description:
-          "Dynamic meta tags and server-side optimizations to ensure LookSphere content is easily discoverable.",
-      },
-    ],
-  },
 ];
 
 // ============================================================================
@@ -679,6 +671,30 @@ export const ROADMAP_CATEGORIES = [
 // ============================================================================
 
 export const WHATS_NEW_DATA = [
+  {
+    id: "dec-18-2026-technical-articles-seo",
+    date: "18 December 2026",
+    title: "Technical Articles and Better Search Previews",
+    description:
+      "Explore practical articles about LookSphere and its development, with page-specific details that make search results and shared links clearer.",
+    updates: [
+      {
+        tag: "Feature",
+        page: "Articles",
+        title: "A New Technical Article Collection",
+        description:
+          "Read seven articles about LookSphere's origin, architecture, features and roadmap, security and privacy, releases, React SEO, and Pranav Shilu's developer portfolio.",
+        link: "/articles",
+      },
+      {
+        tag: "Enhancement",
+        page: "Search and sharing",
+        title: "More Accurate Search and Sharing Previews",
+        description:
+          "Public pages now serve page-specific titles, descriptions, canonical URLs, and Open Graph and Twitter metadata in their initial HTML, helping search engines and social apps identify the right page.",
+      },
+    ],
+  },
   {
     id: "dec-1-2026-upload-manager",
     date: "1 December 2026",

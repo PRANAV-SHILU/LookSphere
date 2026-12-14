@@ -45,7 +45,6 @@ export default function useDocumentMetadata(
         title ? `${title} · LookSphere` : "LookSphere",
         description || `Explore ${title || "pages"} on LookSphere.`,
         getCanonicalUrl(window.location),
-        window.location.origin,
       ),
     [description, routeSeo, structuredData, title],
   );

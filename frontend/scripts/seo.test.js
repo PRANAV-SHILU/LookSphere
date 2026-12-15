@@ -10,8 +10,10 @@ import {
   SEO_CLASSIFICATION,
   SEO_STATIC_PAGES,
 } from "../src/utils/seoRoutes.js";
-import { DEVELOPER_IDENTITY } from "../src/utils/developerIdentity.js";
-import { TECHNICAL_ARTICLES } from "../src/utils/technicalArticles.js";
+import {
+  getTechnicalArticleTextParts,
+  TECHNICAL_ARTICLES,
+} from "../src/utils/technicalArticles.js";
 
 const indexHtml = `<!doctype html>
 <html><head><title>LookSphere</title>
@@ -72,30 +74,30 @@ test("homepage JSON-LD and stable social image metadata are valid", async () => 
   assert.ok(jsonLd);
 
   const structuredData = JSON.parse(jsonLd[1]);
+  assert.ok(
+    structuredData["@graph"].some((entity) => entity["@type"] === "WebSite"),
+  );
+  assert.ok(
+    structuredData["@graph"].some(
+      (entity) => entity["@type"] === "WebApplication",
+    ),
+  );
   const person = structuredData["@graph"].find(
     (entity) => entity["@type"] === "Person",
   );
   assert.equal(person.name, "Pranav Shilu");
-  assert.equal(person.jobTitle, DEVELOPER_IDENTITY.role);
-  assert.deepEqual(person.sameAs, DEVELOPER_IDENTITY.sameAs);
-  assert.equal(
-    person.url,
-    "https://looksphere.vercel.app/pranav-shilu",
-  );
+  assert.equal(person.url, "https://looksphere.vercel.app/");
+  assert.doesNotMatch(html, /pranav-shilu/);
   assert.match(html, /property="og:image:alt" content="[^"]+"/);
   assert.match(html, /property="og:image:width" content="1376"/);
   assert.match(html, /property="og:image:height" content="768"/);
   assert.match(html, /name="twitter:image:alt" content="[^"]+"/);
 });
 
-test("static sitemap contains canonical indexable pages, including developer profile", () => {
+test("static sitemap contains canonical indexable pages and excludes private routes", () => {
   const xml = createStaticSitemapXml("https://looksphere.vercel.app");
 
   assert.match(xml, /<loc>https:\/\/looksphere\.vercel\.app\/<\/loc>/);
-  assert.match(
-    xml,
-    /<loc>https:\/\/looksphere\.vercel\.app\/pranav-shilu<\/loc>/,
-  );
   assert.match(xml, /<loc>https:\/\/looksphere\.vercel\.app\/feed<\/loc>/);
   for (const article of TECHNICAL_ARTICLES) {
     assert.match(
@@ -105,7 +107,10 @@ test("static sitemap contains canonical indexable pages, including developer pro
       ),
     );
   }
-  assert.doesNotMatch(xml, /\/profile\/|\/login|\/register|\/posts(?:<|\/)/);
+  assert.doesNotMatch(
+    xml,
+    /\/profile\/|\/login|\/register|\/posts(?:<|\/)|<loc>https:\/\/looksphere\.vercel\.app\/pranav-shilu<\/loc>/,
+  );
 });
 
 test("static sitemap route returns XML without needing the API", async () => {
@@ -123,7 +128,10 @@ test("static sitemap route returns XML without needing the API", async () => {
 
   assert.equal(response.statusCode, 200);
   assert.equal(response.headers["Content-Type"], "application/xml; charset=utf-8");
-  assert.match(response.body, /\/pranav-shilu<\/loc>/);
+  assert.doesNotMatch(
+    response.body,
+    /<loc>https:\/\/looksphere\.vercel\.app\/pranav-shilu<\/loc>/,
+  );
 });
 
 test("sitemap index references static and paginated post sitemaps", async () => {
@@ -381,7 +389,7 @@ test("post handler includes post metadata and does not break dollar-prefixed tex
   );
 });
 
-test("developer profile route serves visible content and Person/ProfilePage data", async () => {
+test("removed developer profile route returns a 404", async () => {
   const handler = createSeoHandler({
     loadHtml: async () => indexHtml,
     siteUrl: "https://looksphere.vercel.app",
@@ -394,31 +402,12 @@ test("developer profile route serves visible content and Person/ProfilePage data
     response,
   );
 
-  assert.equal(response.statusCode, 200);
-  assert.match(response.body, /<h1>Pranav Shilu<\/h1>/);
-  assert.match(
-    response.body,
-    /<img src="https:\/\/looksphere\.vercel\.app\/pranav-shilu\.jpg" alt="Pranav Shilu, full-stack developer and creator of LookSphere" width="256" height="256" \/>/,
-  );
-  assert.match(
-    response.body,
-    /property="og:image" content="https:\/\/looksphere\.vercel\.app\/pranav-shilu\.jpg"/,
-  );
-  assert.match(response.body, /Full-Stack Developer and Creator of LookSphere/);
-  assert.match(response.body, /property="og:image:width" content="256"/);
-  assert.match(response.body, /property="og:image:height" content="256"/);
-  assert.match(response.body, /"@type":"ProfilePage"/);
-  assert.match(response.body, /"@type":"Person"/);
-  assert.match(response.body, /"creatorOf":/);
-  assert.match(response.body, /href="\/about-us"/);
-  assert.match(response.body, /href="\/roadmap"/);
-  assert.match(
-    response.body,
-    /href="https:\/\/github\.com\/PRANAV-SHILU\/LookSphere#readme" rel="noopener noreferrer">LookSphere on GitHub<\/a>/,
-  );
+  assert.equal(response.statusCode, 404);
+  assert.match(response.body, /<h1>Page not found<\/h1>/);
+  assert.match(response.body, /name="robots" content="noindex, nofollow"/);
 });
 
-test("technical article routes render unique metadata, crawlable content, and developer links", async () => {
+test("technical article routes render unique metadata without developer profile links", async () => {
   const handler = createSeoHandler({
     loadHtml: async () => indexHtml,
     siteUrl: "https://looksphere.vercel.app",
@@ -426,10 +415,34 @@ test("technical article routes render unique metadata, crawlable content, and de
   });
   const titles = new Set();
   const descriptions = new Set();
+  const articleIds = new Set(TECHNICAL_ARTICLES.map((article) => article.id));
+  assert.equal(articleIds.size, TECHNICAL_ARTICLES.length);
 
   for (const article of TECHNICAL_ARTICLES) {
     const response = createResponse();
     const canonicalUrl = `https://looksphere.vercel.app/articles/${article.id}`;
+    const articleText = [
+      article.intro,
+      ...article.sections.flatMap((section) => section.paragraphs),
+    ];
+    const contentLinks = articleText.flatMap(getTechnicalArticleTextParts);
+
+    for (const link of [
+      ...(article.relatedLinks || []),
+      ...contentLinks.filter((part) => part.href),
+    ]) {
+      assert.ok(
+        SEO_STATIC_PAGES[link.href],
+        `${article.id} links to a known public page: ${link.href}`,
+      );
+    }
+
+    assert.ok(
+      (article.relatedLinks || []).every(
+        (relatedLink) => relatedLink.href !== "/pranav-shilu",
+      ),
+      `${article.id} has no developer profile link`,
+    );
 
     await handler(
       {
@@ -481,9 +494,30 @@ test("technical article routes render unique metadata, crawlable content, and de
     );
     assert.ok(
       response.body.includes(
-        `<a href="${DEVELOPER_IDENTITY.profilePath}">${DEVELOPER_IDENTITY.name}</a>`,
+        "<p>By Pranav Shilu</p>",
       ),
     );
+    if (article.id === "looksphere-security-and-privacy") {
+      assert.match(
+        response.body,
+        /<a href="\/privacy-policy">Privacy Policy<\/a>/,
+      );
+      assert.match(
+        response.body,
+        /<a href="\/terms-and-conditions">Terms and Conditions<\/a>/,
+      );
+    }
+    assert.doesNotMatch(response.body, /about-us#developer/);
+    assert.doesNotMatch(response.body, /href="\/pranav-shilu(?:["?#])/);
+    assert.doesNotMatch(response.body, /ProfilePage/);
+    for (const relatedLink of article.relatedLinks || []) {
+      assert.ok(
+        response.body.includes(
+          `<a href="${escapeForHtml(relatedLink.href)}">${escapeForHtml(relatedLink.label)}</a>`,
+        ),
+        `${article.id} renders its related link to ${relatedLink.href}`,
+      );
+    }
     assert.match(response.body, /<main><article>/);
 
     const structuredDataMatch = response.body.match(
@@ -493,10 +527,8 @@ test("technical article routes render unique metadata, crawlable content, and de
     const structuredData = JSON.parse(structuredDataMatch[1]);
     assert.equal(structuredData["@type"], "TechArticle");
     assert.equal(structuredData.url, canonicalUrl);
-    assert.equal(
-      structuredData.author.url,
-      `https://looksphere.vercel.app${DEVELOPER_IDENTITY.profilePath}`,
-    );
+    assert.equal(structuredData.author["@type"], "Person");
+    assert.equal(structuredData.author.name, "Pranav Shilu");
 
     const title = response.body.match(/<title>(.*?)<\/title>/)?.[1];
     const description = response.body.match(
@@ -506,6 +538,22 @@ test("technical article routes render unique metadata, crawlable content, and de
     assert.ok(!descriptions.has(description), `${article.id} description is unique`);
     titles.add(title);
     descriptions.add(description);
+  }
+
+  const indexResponse = createResponse();
+  await handler(
+    { method: "GET", url: "/api/seo?path=%2Farticles" },
+    indexResponse,
+  );
+  assert.equal(indexResponse.statusCode, 200);
+  assert.match(indexResponse.body, /"@type":"CollectionPage"/);
+  for (const article of TECHNICAL_ARTICLES) {
+    assert.ok(
+      indexResponse.body.includes(
+        `href="/articles/${article.id}"`,
+      ),
+      `/articles links to ${article.id}`,
+    );
   }
 
   const missingResponse = createResponse();
@@ -595,10 +643,7 @@ test("static routes get route-specific metadata and private routes stay noindex"
         ),
         `${pathname} has a matching Open Graph URL`,
       );
-      const expectedImage =
-        pathname === DEVELOPER_IDENTITY.profilePath
-          ? `https://looksphere.vercel.app${DEVELOPER_IDENTITY.profileImagePath}`
-          : "https://looksphere.vercel.app/og-image.jpg";
+      const expectedImage = "https://looksphere.vercel.app/og-image.jpg";
       assert.ok(
         response.body.includes(
           `<meta property="og:image" content="${expectedImage}">`,

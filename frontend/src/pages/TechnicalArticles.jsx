@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { DEVELOPER_IDENTITY } from "../utils/developerIdentity.js";
@@ -6,6 +7,14 @@ import { TECHNICAL_ARTICLES } from "../utils/technicalArticles.js";
 import { getCanonicalUrl } from "../utils/seoMetadata.js";
 
 export default function TechnicalArticles() {
+  const [sortOrder, setSortOrder] = useState("newest");
+
+  const sortedArticles = useMemo(() => {
+    if (sortOrder === "oldest") {
+      return [...TECHNICAL_ARTICLES].reverse();
+    }
+    return TECHNICAL_ARTICLES;
+  }, [sortOrder]);
   const structuredData = useMemo(() => {
     const origin = window.location.origin;
     return {
@@ -33,20 +42,20 @@ export default function TechnicalArticles() {
   );
 
   return (
-    <main className="mx-auto my-8 w-full">
-      <header className="rounded-2xl border border-(--border-normal) bg-(--surface-card) p-4 sm:p-6 md:p-8 lg:p-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+    <main className="my-8 mx-auto w-full">
+      <header className="p-4 rounded-2xl border border-(--border-normal) bg-(--surface-card) sm:p-6 md:p-8 lg:p-10">
+        <div className="flex-wrap gap-3 justify-between flex items-center">
+          <span className="px-3 py-1 rounded-full border border-blue-500/20 bg-blue-500/10 text-xs font-semibold text-blue-600 uppercase tracking-wider dark:text-blue-400">
             Engineering Journal
           </span>
           <span className="text-sm text-(--text-muted)">
             {TECHNICAL_ARTICLES.length} articles
           </span>
         </div>
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-(--text-primary) sm:text-5xl">
+        <h1 className="mt-6 text-3xl font-extrabold text-(--text-primary) tracking-tight sm:text-5xl">
           LookSphere <span className="hero-text">Technical Articles</span>
         </h1>
-        <p className="mt-4  text-base leading-relaxed text-(--text-secondary) sm:text-lg">
+        <p className="mt-4 text-base text-(--text-secondary) leading-relaxed sm:text-lg">
           Engineering notes on LookSphere's architecture, product decisions, and
           the work behind its public pages.
         </p>
@@ -60,8 +69,32 @@ export default function TechnicalArticles() {
         </p>
       </header>
 
-      <div className="technical-articles-grid mt-6 grid gap-5">
-        {TECHNICAL_ARTICLES.map((article) => (
+      <div className="mt-6 flex items-center justify-end gap-2">
+        <label
+          htmlFor="articles-sort"
+          className="text-sm font-medium text-(--text-secondary)"
+        >
+          Sort by:
+        </label>
+        <div className="relative">
+          <select
+            id="articles-sort"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+            className="appearance-none rounded-lg border border-(--border-normal) bg-(--surface-card) py-1.5 pl-3 pr-8 text-sm text-(--text-primary) outline-none focus:ring-2 focus:ring-(--primary-500)"
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-muted)"
+          />
+        </div>
+      </div>
+
+      <div className="technical-articles-grid mt-4 grid gap-5">
+        {sortedArticles.map((article) => (
           <Link
             key={article.id}
             to={`/articles/${article.id}`}

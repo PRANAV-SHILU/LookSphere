@@ -36,6 +36,12 @@ test("static public-indexable routes have unique titles and descriptions", () =>
 });
 
 test("dynamic profile is public-noindex while the account profile is protected", () => {
+  assert.equal("/pranav-shilu" in SEO_ROUTE_PATHS, false);
+  assert.equal(getSeoRouteDefinition("/pranav-shilu").indexable, false);
+  assert.equal(
+    getSeoRouteDefinition("/pranav-shilu").heading,
+    SEO_ROUTES.notFound.heading,
+  );
   assert.equal(
     getSeoRouteDefinition("/profile").classification,
     SEO_CLASSIFICATION.AUTHENTICATED_NOINDEX,

@@ -25,7 +25,7 @@
 
 **🌐 Live Demo:** [LookSphere (looksphere.vercel.app)](https://looksphere.vercel.app/)
 
-**👨‍💻 Developer:** [Pranav Shilu](https://looksphere.vercel.app/pranav-shilu) — Full-Stack Developer and Creator of LookSphere
+**👨‍💻 Creator:** Pranav Shilu — Full-Stack Developer
 
 **🐱 GitHub Profile:** [@PRANAV-SHILU](https://github.com/PRANAV-SHILU)
 

@@ -3,14 +3,12 @@ import test from "node:test";
 import {
   createPostSeoMetadata,
   createRouteStructuredData,
-  createDeveloperProfileStructuredData,
   createPostStructuredData,
   createTechArticleStructuredData,
   getPostImageAlt,
   getCanonicalUrl,
   resolveMetadataImage,
 } from "../src/utils/seoMetadata.js";
-import { DEVELOPER_IDENTITY } from "../src/utils/developerIdentity.js";
 import { SEO_ROUTES } from "../src/utils/seoRoutes.js";
 
 test("canonical URLs omit query strings, hashes, and trailing slashes", () => {
@@ -36,53 +34,7 @@ test("metadata images resolve to absolute HTTP URLs", () => {
   );
 });
 
-test("developer profile data describes the person and LookSphere relationship", () => {
-  const structuredData = createDeveloperProfileStructuredData(
-    DEVELOPER_IDENTITY,
-    "https://looksphere.vercel.app",
-  );
-  const [profilePage, person] = structuredData["@graph"];
-
-  assert.equal(
-    profilePage["@type"],
-    "ProfilePage",
-  );
-  assert.equal(
-    profilePage.url,
-    "https://looksphere.vercel.app/pranav-shilu",
-  );
-  assert.equal(person["@type"], "Person");
-  assert.equal(person.name, "Pranav Shilu");
-  assert.equal(person.jobTitle, DEVELOPER_IDENTITY.role);
-  assert.equal(DEVELOPER_IDENTITY.name, "Pranav Shilu");
-  assert.equal(DEVELOPER_IDENTITY.role, "Full-Stack Developer and Creator of LookSphere");
-  assert.equal(DEVELOPER_IDENTITY.projectName, "LookSphere");
-  assert.equal(DEVELOPER_IDENTITY.projectUrl, "https://looksphere.vercel.app/");
-  assert.equal(
-    DEVELOPER_IDENTITY.profilePath,
-    new URL(DEVELOPER_IDENTITY.profilePath, DEVELOPER_IDENTITY.projectUrl).pathname,
-  );
-  assert.deepEqual(DEVELOPER_IDENTITY.sameAs, [
-    DEVELOPER_IDENTITY.githubUrl,
-    DEVELOPER_IDENTITY.linkedInUrl,
-  ]);
-  assert.equal(
-    DEVELOPER_IDENTITY.lookSphereReadmeUrl,
-    "https://github.com/PRANAV-SHILU/LookSphere#readme",
-  );
-  assert.equal(
-    person.image,
-    `https://looksphere.vercel.app${DEVELOPER_IDENTITY.profileImagePath}`,
-  );
-  assert.deepEqual(person.sameAs, DEVELOPER_IDENTITY.sameAs);
-  assert.equal(person.creatorOf.name, "LookSphere");
-  assert.equal(
-    person.creatorOf.url,
-    "https://looksphere.vercel.app/",
-  );
-});
-
-test("technical article structured data identifies the canonical developer author", () => {
+test("technical article structured data credits Pranav Shilu without a profile URL", () => {
   const structuredData = createTechArticleStructuredData(
     {
       title: "LookSphere Architecture",
@@ -98,10 +50,9 @@ test("technical article structured data identifies the canonical developer autho
     structuredData.url,
     "https://looksphere.vercel.app/articles/looksphere-architecture",
   );
-  assert.equal(
-    structuredData.author.url,
-    "https://looksphere.vercel.app/pranav-shilu",
-  );
+  assert.equal(structuredData.author["@type"], "Person");
+  assert.equal(structuredData.author.name, "Pranav Shilu");
+  assert.equal("url" in structuredData.author, false);
   assert.equal(structuredData.datePublished, "2026-12-12");
 });
 
@@ -111,18 +62,21 @@ test("route structured data is route-specific for homepage and content pages", (
     SEO_ROUTES.home.title,
     SEO_ROUTES.home.description,
     "https://looksphere.vercel.app/",
-    "https://looksphere.vercel.app",
   );
   const pageData = createRouteStructuredData(
     SEO_ROUTES.about,
     SEO_ROUTES.about.title,
     SEO_ROUTES.about.description,
     "https://looksphere.vercel.app/about-us",
-    "https://looksphere.vercel.app",
   );
 
   assert.ok(homepageData["@graph"].some((entity) => entity["@type"] === "WebSite"));
   assert.ok(homepageData["@graph"].some((entity) => entity["@type"] === "WebApplication"));
+  const person = homepageData["@graph"].find(
+    (entity) => entity["@type"] === "Person",
+  );
+  assert.equal(person.name, "Pranav Shilu");
+  assert.equal(person.url, "https://looksphere.vercel.app/");
   assert.equal(pageData["@type"], "WebPage");
   assert.equal(pageData.url, "https://looksphere.vercel.app/about-us");
   assert.equal(createRouteStructuredData(
@@ -130,7 +84,6 @@ test("route structured data is route-specific for homepage and content pages", (
     SEO_ROUTES.login.title,
     SEO_ROUTES.login.description,
     "https://looksphere.vercel.app/login",
-    "https://looksphere.vercel.app",
   ), null);
 });
 

@@ -41,7 +41,7 @@
 
 **🌐 Live Demo:** [LookSphere (looksphere.vercel.app)](https://looksphere.vercel.app/)
 
-**👨‍💻 Developer:** [Pranav Shilu](https://looksphere.vercel.app/pranav-shilu) — Full-Stack Developer and Creator of LookSphere
+**👨‍💻 Creator:** Pranav Shilu — Full-Stack Developer
 
 **🐱 GitHub Profile:** [@PRANAV-SHILU](https://github.com/PRANAV-SHILU)
 
@@ -51,7 +51,7 @@
 
 ## 📖 Overview
 
-**LookSphere** is a modern, privacy-first social media platform built using the MERN stack (MongoDB, Express, React, Node.js). Originally starting as a pure React/JSON-server authentication practice app ("SecureAuth"), it has evolved into a robust, secure, and full-featured social networking platform.
+**LookSphere** is a modern, privacy-first social media platform built using the MERN stack (MongoDB, Express, React, Node.js). It grew from SecureAuth, a standalone React/JSON-server authentication practice app, after Pranav Shilu learned full-stack technologies.
 
 It features a dark-theme-first aesthetic, stateless JWT authentication via Authorization headers, rich media sharing through Cloudinary, atomic post interactions (Sparks, Reshares, Archives), and a responsive, dynamic UI built with React 19 and Tailwind CSS.
 
@@ -59,11 +59,11 @@ It features a dark-theme-first aesthetic, stateless JWT authentication via Autho
 
 ## 🗺️ The Journey
 
-LookSphere originally started as **SecureAuth**, a modern authentication app built with pure React.js and a JSON-server API deployed on Render. I built SecureAuth to practice when I first learned React. As I learned new technologies like Node.js, Express, MongoDB, Mongoose, and various other libraries, I wanted a real-world project to apply everything I was learning.
+I first built **SecureAuth** as a standalone authentication app using React.js and a JSON-server API deployed on Render. I built it to practice when I first learned React. Later, as I learned technologies like Node.js, Express, MongoDB, and Mongoose, I wanted a real-world project where I could apply and deepen my full-stack skills.
 
-I decided to upgrade SecureAuth, converting it from a simple JSON-server API into a fully-fledged MERN stack web application. I was really enjoying the process, and I thought, "Why not build something we use every day?" So, I decided to build a social media platform. That led to the creation of LookSphere, and here it is today!
+I upgraded SecureAuth into a full-stack application, and while enjoying the process I thought, "Why not build something we use every day?" That led me to grow it into LookSphere, a social media platform where I could put my full-stack learning into practice.
 
-While it is continuously evolving as a hands-on project to practice high-performance full-stack engineering, this has been the incredible journey from SecureAuth to LookSphere.
+SecureAuth was the starting point for learning React; its evolution into LookSphere became an ongoing project for learning and practicing full-stack development.
 
 ---
 
@@ -107,7 +107,7 @@ Explore the detailed documentation across the project:
 - **Synchronized Profile Media Tabs:** Profile ([`/profile`](https://looksphere.vercel.app/profile)) showcases dynamic media tabs (Images, Videos, Reshares, Archived, Sparks) with automatic cross-tab interaction state synchronization without full-page reloads.
 - **Account & Security Settings:** Dedicated Settings hub ([`/settings`](https://looksphere.vercel.app/settings)) with secure self-service **Change Email** ([`/settings/change-email`](https://looksphere.vercel.app/settings/change-email)) and **Change Password** ([`/settings/change-password`](https://looksphere.vercel.app/settings/change-password)) backed by Yup validation schemas.
 - **Dedicated Post Page & Link Sharing:** Standalone post pages at `/posts/:id` (each route uses a real post ID), one-click link copying for profiles and posts, alt-text accessibility, and live impression telemetry.
-- **Technical Articles:** Articles cover the project's origin, MERN architecture, and route-specific SEO. Each article links to the canonical [Pranav Shilu developer page](https://looksphere.vercel.app/pranav-shilu).
+- **Technical Articles:** Articles cover the project's origin, MERN architecture, features and roadmap, security and privacy, release history, route-specific SEO.
 - **Post Upload Manager:** Run multiple post uploads at once with separate draggable status cards, retry failed uploads without selecting the file again, and receive a browser confirmation before refreshing or closing while uploads remain active or retryable.
 - **Support & Inquiries Desk:** Comprehensive Contact Us portal ([`/contact-us`](https://looksphere.vercel.app/contact-us)) supporting multiple inquiry categories with image and video attachments. Users track admin responses under My Inquiries ([`/my-inquiries`](https://looksphere.vercel.app/my-inquiries)) and track administrative resolutions.
 - **Offline Resilience & Error Boundaries:** Zero-delay fast-failing offline requests (`navigator.onLine`), real-time connectivity toasts, sanitized database driver error feedback, `localStorage` profile caching during network drops, and full-page/inline error boundaries with skeleton re-renders on retry.

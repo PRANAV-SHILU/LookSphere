@@ -180,6 +180,8 @@
 │   │   │   ├── 📄 Register.jsx
 │   │   │   ├── 📄 Roadmap.jsx
 │   │   │   ├── 📄 Settings.jsx
+│   │   │   ├── 📄 TechnicalArticle.jsx
+│   │   │   ├── 📄 TechnicalArticles.jsx
 │   │   │   ├── 📄 TermsAndConditions.jsx
 │   │   │   └── 📄 WhatsNew.jsx
 │   │   ├── 📁 routes

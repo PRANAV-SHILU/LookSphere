@@ -61,7 +61,7 @@ export default function WhatsNew() {
   }, []);
 
   return (
-    <div className="py-16 px-2 w-full min-h-screen max-w-300 mx-auto xsm:px-4 md:py-24 animate-in fade-in duration-500 sm:px-6 lg:px-8">
+    <div className="mt-8 pb-12 w-full min-h-screen mx-auto md:pb-16 4xl:mt-16 animate-in fade-in duration-500">
       {/* Back Button */}
       <div className="mb-6 w-full justify-start md:mb-10 flex">
         <BackButton />
@@ -69,7 +69,7 @@ export default function WhatsNew() {
 
       {/* Header Section */}
       <div className="mb-16 text-center md:mb-24">
-        <h1 className="mb-6 text-4xl font-black md:text-5xl lg:text-6xl tracking-tight">
+        <h1 className="mb-6 text-5xl font-black md:text-6xl lg:text-7xl tracking-tight">
           <span className="text-transparent bg-clip-text bg-linear-to-r from-(--primary-400) to-(--primary-600) drop-shadow-sm">
             What's New
           </span>
@@ -112,7 +112,7 @@ export default function WhatsNew() {
               {release.updates.map((update, uIdx) => (
                 <div
                   key={uIdx}
-                  className="liquid-glass rounded-3xl py-5 px-4 md:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group flex flex-col h-full"
+                  className="liquid-glass rounded-3xl py-5 px-3 xsm:px-4 md:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group flex flex-col h-full"
                   style={GLASS_SHADOW}
                 >
                   <CardGlow />

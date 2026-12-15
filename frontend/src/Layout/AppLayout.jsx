@@ -51,21 +51,15 @@ export default function AppLayout() {
     };
   }, []);
 
-  const isNoPaddingPage =
-    location.pathname === "/feed" ||
-    location.pathname === "/explore" ||
-    location.pathname.startsWith("/profile") ||
-    location.pathname === "/admin/dashboard" ||
-    location.pathname === "/admin/contact";
 
   return (
     <UploadProvider>
       <ContactFormProvider>
-        <div className="app-container min-h-screen flex flex-col">
+        <div className="flex-col min-h-screen app-container flex">
           {isLoading && <div className="top-loading-bar" />}
           <Header />
           <main
-            className={`main-content grow ${isNoPaddingPage ? "px-0" : "px-2 sm:px-4 md:px-8"}`}
+            className="px-0 main-content grow"
           >
             <Outlet key={location.pathname} />
           </main>

@@ -35,14 +35,9 @@ export default function AboutDeveloper() {
         >
           <CardGlow />
           <div className="flex-col gap-5 text-center relative flex items-center xsm:gap-6">
-            <img
-              src={DEVELOPER_IDENTITY.profileImagePath}
-              alt={DEVELOPER_IDENTITY.profileImageAlt}
-              width="256"
-              height="256"
-              loading="lazy"
-              className="h-20 w-20 rounded-full object-cover shadow-xl shadow-(--primary-500)/25 ring-2 ring-(--primary-500) sm:h-24 sm:w-24"
-            />
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-(--primary-500)/10 text-(--primary-500) shadow-xl shadow-(--primary-500)/25 ring-2 ring-(--primary-500) sm:h-24 sm:w-24">
+              <User className="h-10 w-10 sm:h-12 sm:w-12" aria-hidden="true" />
+            </div>
 
             <div>
               <h3 className="mb-1 text-xl font-extrabold text-(--text-primary) sm:text-2xl">

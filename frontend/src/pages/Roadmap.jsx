@@ -13,8 +13,7 @@ export default function Roadmap() {
 
   return (
     <div className="pt-8 pb-16 min-h-screen overflow-hidden relative xsm:pt-10 xsm:pb-20 md:pt-12 md:pb-24">
-      <HeroBackground />
-      <div className="px-2 z-10 w-full max-w-7xl mx-auto relative xsm:px-4 lg:px-8">
+      <div className=" z-10 w-full mx-auto relative ">
 
         {/* Header Row */}
         <div className="mb-6 w-full max-w-5xl mx-auto justify-between flex items-center md:mb-10">

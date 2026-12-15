@@ -83,13 +83,13 @@ function CreatorsContent({ creatorsList }) {
         >
           No creators match &ldquo;{query}&rdquo;.
         </div>
-      ) : (
+      ) : ( 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 2xl:gap-8">
           {creatorsList.map((creator) => (
             <div key={creator.username} className="h-full">
               <Link
                 to={`/profile/${creator.username}`}
-                className="flex-col p-6 h-full rounded-2xl overflow-hidden group relative flex 4xl:p-8 transition-all duration-300 hover:-translate-y-1"
+                className="flex-col p-3 rounded-2xl overflow-hidden sm:px-6h-full group relative flex 4xl:p-8 transition-all duration-300 hover:-translate-y-1"
                 style={{
                   backgroundColor: "var(--surface-card)",
                   border: "1px solid var(--border-normal)",

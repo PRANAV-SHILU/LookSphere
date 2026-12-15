@@ -673,7 +673,7 @@ export const ROADMAP_CATEGORIES = [
 export const WHATS_NEW_DATA = [
   {
     id: "dec-18-2026-technical-articles-seo",
-    date: "18 December 2026",
+    date: "1 January 2027",
     title: "Technical Articles and Better Search Previews",
     description:
       "Explore practical articles about LookSphere and its development, with page-specific details that make search results and shared links clearer.",

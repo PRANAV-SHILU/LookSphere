@@ -64,7 +64,7 @@ export default function AppShowcase() {
   };
 
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24">
       <SectionHeading
         icon={Eye}
         title="Interactive Feed Showcase"

@@ -5,7 +5,7 @@ import { SectionHeading } from "../../shared-components/SharedHomeComponents";
 
 export default function ActivityFeed() {
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24">
       <SectionHeading
         icon={Zap}
         title="Live Activity"
@@ -13,7 +13,7 @@ export default function ActivityFeed() {
       />
 
       <div
-        className="max-w-lg mx-auto h-88 overflow-hidden rounded-2xl border border-(--border-normal) 3xl:max-w-lg relative liquid-glass"
+        className="w-full mx-auto h-88 overflow-hidden rounded-2xl border border-(--border-normal) relative liquid-glass"
         style={GLASS_SHADOW}
       >
         {/* Live Stream Badge */}

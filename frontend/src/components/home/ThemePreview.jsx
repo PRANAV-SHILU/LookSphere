@@ -3,13 +3,13 @@ import { SectionHeading } from "../../shared-components/SharedHomeComponents";
 
 export default function ThemePreview() {
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24">
       <SectionHeading
         title="Beautiful in Any Light"
         subtitle="Seamlessly switch between dark and light themes. Your eyes, your choice."
       />
 
-      <div className="grid grid-cols-1 gap-4 max-w-4xl mx-auto sm:grid-cols-2 xsm:gap-6">
+      <div className="grid grid-cols-1 gap-4 w-full mx-auto sm:grid-cols-2 xsm:gap-6">
         {/* Dark Mode Card */}
         <div
           onClick={() =>

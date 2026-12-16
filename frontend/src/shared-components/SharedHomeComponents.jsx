@@ -12,7 +12,7 @@ export function CardGlow() {
 export function WaveDivider({ flip = false, className = "" }) {
   return (
     <div
-      className={`block max-w-5xl mx-auto overflow-hidden pointer-events-none select-none ${flip ? "rotate-180" : ""} ${className}`}
+      className={`block w-full mx-auto overflow-hidden pointer-events-none select-none ${flip ? "rotate-180" : ""} ${className}`}
       aria-hidden="true"
     >
       <svg
@@ -66,11 +66,11 @@ export function SectionHeading({ icon: Icon, title, subtitle, badge }) {
           {badge}
         </div>
       )}
-      <div className="mb-4 text-2xl font-bold hero-text xsm:text-3xl sm:text-4xl md:text-5xl 3xl:text-6xl 4xl:text-7xl">
+      <div className="mb-4 text-3xl font-bold hero-text xsm:text-4xl sm:text-5xl md:text-5xl lg:text-6xl 3xl:text-7xl 4xl:text-8xl">
         {title}
       </div>
       {subtitle && (
-        <div className="text-sm text-(--text-muted) max-w-3xl mx-auto xsm:text-base sm:text-lg md:text-xl 3xl:text-2xl 3xl:max-w-4xl">
+        <div className="text-sm text-(--text-muted) mx-auto xsm:text-base sm:text-lg md:text-xl 3xl:text-2xl">
           {subtitle}
         </div>
       )}

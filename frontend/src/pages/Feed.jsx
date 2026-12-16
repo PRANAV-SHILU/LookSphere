@@ -16,11 +16,17 @@ import {
   Zap,
   Repeat2,
 } from "lucide-react";
-import { BackButton, ScrollToTopButton } from "../shared-components/shared-components";
+import {
+  BackButton,
+  ScrollToTopButton,
+} from "../shared-components/shared-components";
 import PostInteractions from "../components/post/PostInteractions";
 import { trackPostImpression } from "../services/postService";
 import PostDetailModal from "../modals/PostDetailModal";
-import { getVideoPosterUrl, getOptimizedVideoUrl } from "../utils/cloudinaryOptimizer";
+import {
+  getVideoPosterUrl,
+  getOptimizedVideoUrl,
+} from "../utils/cloudinaryOptimizer";
 import DataErrorState from "../shared-components/DataErrorState";
 import { applyPostInteraction } from "../utils/interactionUtils";
 // Sub-component for each feed post to fetch user details asynchronously
@@ -176,7 +182,6 @@ const FeedCard = React.memo(function FeedCard({
             <div className="h-3 w-24 bg-zinc-800 rounded" />
           </div>
         )}
-
       </div>
 
       {/* Body: Media */}

@@ -9,7 +9,7 @@ import { Compass, User, Sparkles, ArrowRight, MessageSquare } from "lucide-react
 
 export default function HeroSection({ user }) {
   return (
-    <div className="mt-6 w-full relative xsm:mt-10 3xl:mt-14 4xl:mt-18 xsm:px-4">
+    <div className="mt-6 w-full relative xsm:mt-10 3xl:mt-14 4xl:mt-18">
       <HeroBackground />
       <div
         className={`liquid-glass w-full text-center py-4 px-2 xsm:p-6 sm:p-10 md:p-12 3xl:p-16 4xl:p-20 rounded-2xl relative z-10 ${CARD_HOVER_SUBTLE}`}
@@ -34,14 +34,14 @@ export default function HeroSection({ user }) {
           </Link>
 
           <h1
-            className="flex-wrap mb-4 gap-1 text-4xl font-extrabold justify-center text-(--text-primary) xsm:text-5xl md:text-6xl lg:text-7xl 3xl:text-8xl 4xl:text-9xl tracking-tight flex"
+            className="flex-wrap mb-4 gap-1 text-5xl font-extrabold justify-center text-(--text-primary) xsm:text-6xl md:text-7xl lg:text-8xl 3xl:text-9xl 4xl:text-10xl tracking-tight flex"
           >
             <span className="hero-text drop-shadow-[0_2px_10px_rgba(59,130,246,0.3)]">
               LookSphere
             </span>
           </h1>
 
-          <div className="mb-4 text-sm text-(--text-muted) max-w-2xl mx-auto font-medium xsm:text-lg sm:text-xl md:text-2xl 3xl:text-2xl 4xl:text-3xl 4xl:mt-2 3xl:max-w-3xl xsm:mb-8 leading-relaxed">
+          <div className="mb-4 text-sm text-(--text-muted) mx-auto font-medium xsm:text-lg sm:text-xl md:text-2xl 3xl:text-2xl 4xl:text-3xl 4xl:mt-2 xsm:mb-8 leading-relaxed">
             A modern, secure, and resilient social media platform. Spark posts, reshare creations, track support inquiries live, and experience a lightning-fast feed with zero layout shift.
           </div>
 

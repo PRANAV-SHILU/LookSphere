@@ -8,7 +8,7 @@ export default function Footer() {
 
   return (
     <footer className="w-full bg-(--header-bg) border-t border-(--border-normal) pt-12 pb-6 mt-auto">
-      <div className="max-w-[1980px] w-[94%] mx-auto px-4 md:px-8">
+      <div className="max-w-[1980px] w-[94%] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-[30%_70%] gap-8 lg:gap-12 mb-12">
           {/* Brand Column */}
           <div className="flex flex-col gap-4">
@@ -204,7 +204,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-(--border-normal) flex flex-col items-center justify-center text-center gap-2">
-          <div className="text-sm text-(--text-muted) italic max-w-xl mx-auto mb-2">
+          <div className="text-sm text-(--text-muted) italic mx-auto mb-2">
             Thank you for visiting! We hope you enjoy exploring LookSphere.
           </div>
           <p className="text-(--text-secondary) text-sm">

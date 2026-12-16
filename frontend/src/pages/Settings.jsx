@@ -139,7 +139,7 @@ export default function Settings() {
 
   return (
     <div className="w-full flex justify-center">
-      <div className="w-full max-w-3xl lg:max-w-4xl 2xl:max-w-5xl px-3 xsm:px-4 md:px-8 pt-8 pb-20">
+      <div className="w-full pt-8 pb-20">
         {/* Header Row */}
         <div className="flex items-center justify-between mb-8">
           <BackButton />
@@ -166,14 +166,14 @@ export default function Settings() {
             Settings
           </h1>
           <p
-            className="text-sm sm:text-base md:text-lg max-w-xl mx-auto leading-relaxed"
+            className="text-xs sm:text-sm md:text-lg mx-auto leading-relaxed mb-3 sm:mb-4"
             style={{ color: "var(--text-secondary)" }}
           >
             Manage your account preferences, privacy, and personalization.
           </p>
 
           {/* Search Bar */}
-          <div className="w-full max-w-md mx-auto mt-8 relative">
+          <div className="w-full mx-auto mt-8 relative">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <Search size={18} style={{ color: "var(--text-disabled)" }} />
             </div>

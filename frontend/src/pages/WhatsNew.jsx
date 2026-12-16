@@ -1,10 +1,20 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { WHATS_NEW_DATA } from "../utils/staticPageData";
+import { WHATS_NEW_DATA, LAST_UPDATED } from "../utils/staticPageData";
 import { CardGlow } from "../shared-components/SharedHomeComponents";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { BackButton } from "../shared-components/shared-components";
-import { Star, Wrench, Sparkles, CheckCircle, ArrowRight, Zap, ShieldAlert, BookOpen, Scale } from "lucide-react";
+import {
+  Star,
+  Wrench,
+  Sparkles,
+  CheckCircle,
+  ArrowRight,
+  Zap,
+  ShieldAlert,
+  BookOpen,
+  Scale,
+} from "lucide-react";
 
 const GLASS_SHADOW = {
   boxShadow:
@@ -54,7 +64,10 @@ const getTagColor = (tag) => {
 };
 
 export default function WhatsNew() {
-  useDocumentMetadata("What's New", "Check out the latest features, updates, and release notes for LookSphere. See what developer Pranav Shilu has recently added to improve your experience.");
+  useDocumentMetadata(
+    "What's New",
+    "Check out the latest features, updates, and release notes for LookSphere. See what developer Pranav Shilu has recently added to improve your experience.",
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -63,8 +76,11 @@ export default function WhatsNew() {
   return (
     <div className="mt-8 pb-12 w-full min-h-screen mx-auto md:pb-16 4xl:mt-16 animate-in fade-in duration-500">
       {/* Back Button */}
-      <div className="mb-6 w-full justify-start md:mb-10 flex">
+      <div className="mb-6 w-full justify-between md:mb-10 flex items-center">
         <BackButton />
+        <span className="px-3 py-1 text-[10px] font-semibold rounded-full border border-blue-500/20 bg-blue-500/10 text-blue-600 sm:text-xs uppercase tracking-wider dark:text-blue-400">
+          Last Updated: {LAST_UPDATED}
+        </span>
       </div>
 
       {/* Header Section */}
@@ -74,8 +90,9 @@ export default function WhatsNew() {
             What's New
           </span>
         </h1>
-        <p className="text-lg md:text-xl text-(--text-secondary) max-w-2xl mx-auto font-medium">
-          Stay up to date with the latest features, improvements, and bug fixes on LookSphere.
+        <p className="text-sm sm:text-lg md:text-xl text-(--text-secondary) mx-auto font-medium">
+          Stay up to date with the latest features, improvements, and bug fixes
+          on LookSphere.
         </p>
       </div>
 
@@ -84,7 +101,9 @@ export default function WhatsNew() {
         {WHATS_NEW_DATA.map((release) => (
           <div key={release.id} className="relative pl-5 md:pl-12">
             {/* Timeline Dot */}
-            <div className={`absolute -left-2.75 top-0 w-5 h-5 rounded-full ${release.isCritical ? "bg-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.7)]" : "bg-(--primary-500) shadow-[0_0_10px_rgba(59,130,246,0.5)]"} border-4 border-(--background) z-10`} />
+            <div
+              className={`absolute -left-2.75 top-0 w-5 h-5 rounded-full ${release.isCritical ? "bg-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.7)]" : "bg-(--primary-500) shadow-[0_0_10px_rgba(59,130,246,0.5)]"} border-4 border-(--background) z-10`}
+            />
 
             {/* Release Header */}
             <div className="mb-8">
@@ -92,7 +111,9 @@ export default function WhatsNew() {
                 {release.title}
               </h2>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
-                <span className={`inline-flex justify-center items-center shrink-0 min-w-28.75 text-sm font-semibold ${release.isCritical ? "text-rose-400 bg-rose-500/10 border-rose-500/25" : "text-(--primary-400) bg-(--primary-500)/10 border-(--primary-500)/20"} px-3 py-1 rounded-full border`}>
+                <span
+                  className={`inline-flex justify-center items-center shrink-0 min-w-28.75 text-sm font-semibold ${release.isCritical ? "text-rose-400 bg-rose-500/10 border-rose-500/25" : "text-(--primary-400) bg-(--primary-500)/10 border-(--primary-500)/20"} px-3 py-1 rounded-full border`}
+                >
                   {release.date}
                 </span>
                 {release.isCritical && (
@@ -116,15 +137,21 @@ export default function WhatsNew() {
                   style={GLASS_SHADOW}
                 >
                   <CardGlow />
-                  
+
                   <div className="flex items-start gap-2 mb-4 relative z-10 flex-wrap">
-                    <div className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${getTagColor(update.tag)}`}>
+                    <div
+                      className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${getTagColor(update.tag)}`}
+                    >
                       {getTagIcon(update.tag)}
-                      <span className="text-xs font-bold uppercase tracking-wider">{update.tag}</span>
+                      <span className="text-xs font-bold uppercase tracking-wider">
+                        {update.tag}
+                      </span>
                     </div>
                     {update.page && (
                       <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg border bg-violet-500/10 text-violet-400 border-violet-500/20">
-                        <span className="text-xs font-bold uppercase tracking-wider">{update.page}</span>
+                        <span className="text-xs font-bold uppercase tracking-wider">
+                          {update.page}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -145,7 +172,10 @@ export default function WhatsNew() {
                         className="inline-flex items-center gap-2 text-sm font-semibold text-(--primary-400) hover:text-(--primary-300) transition-colors group/link"
                       >
                         Explore Feature
-                        <ArrowRight size={16} className="transition-transform duration-300 group-hover/link:translate-x-1" />
+                        <ArrowRight
+                          size={16}
+                          className="transition-transform duration-300 group-hover/link:translate-x-1"
+                        />
                       </Link>
                     </div>
                   )}
@@ -162,7 +192,10 @@ export default function WhatsNew() {
                         className="inline-flex items-center gap-2 text-sm font-semibold text-(--primary-400) hover:text-(--primary-300) transition-colors group/link cursor-pointer"
                       >
                         View Footer
-                        <ArrowRight size={16} className="transition-transform duration-300 group-hover/link:translate-x-1 rotate-90" />
+                        <ArrowRight
+                          size={16}
+                          className="transition-transform duration-300 group-hover/link:translate-x-1 rotate-90"
+                        />
                       </button>
                     </div>
                   )}

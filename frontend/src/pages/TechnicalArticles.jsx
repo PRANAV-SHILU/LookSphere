@@ -55,7 +55,7 @@ export default function TechnicalArticles() {
         <h1 className="mt-6 text-3xl font-extrabold text-(--text-primary) tracking-tight sm:text-5xl">
           LookSphere <span className="hero-text">Technical Articles</span>
         </h1>
-        <p className="mt-4 text-base text-(--text-secondary) leading-relaxed sm:text-lg">
+        <p className="mt-4 text-sm text-(--text-secondary) leading-relaxed sm:text-lg md:text-xl">
           Engineering notes on LookSphere's architecture, product decisions, and
           the work behind its public pages.
         </p>

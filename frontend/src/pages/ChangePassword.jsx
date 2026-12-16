@@ -157,7 +157,7 @@ export default function ChangePassword() {
 
   return (
     <div className="w-full flex justify-center">
-      <div className="w-full max-w-xl px-3 xsm:px-4 sm:px-6 md:px-8 pt-5 sm:pt-8 pb-12 sm:pb-20">
+      <div className="w-full max-w-5xl pt-5 sm:pt-8 pb-12 sm:pb-20">
         {/* Header Row */}
         <div className="flex items-center justify-between mb-5 sm:mb-8">
           <BackButton />
@@ -178,13 +178,13 @@ export default function ChangePassword() {
             <ShieldCheck size={28} className="text-white hidden sm:block" />
           </div>
           <h1
-            className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5 sm:mb-2"
+            className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-1.5 sm:mb-2"
             style={{ color: "var(--text-primary)" }}
           >
             Change Password
           </h1>
           <p
-            className="text-xs sm:text-sm md:text-base max-w-xs sm:max-w-md mx-auto leading-relaxed px-2"
+            className="text-xs max-w-5xl sm:text-sm md:text-base mx-auto leading-relaxed px-2"
             style={{ color: "var(--text-secondary)" }}
           >
             Keep your account secure by updating your password regularly.

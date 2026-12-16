@@ -16,7 +16,7 @@ export default function Roadmap() {
       <div className=" z-10 w-full mx-auto relative ">
 
         {/* Header Row */}
-        <div className="mb-6 w-full max-w-5xl mx-auto justify-between flex items-center md:mb-10">
+        <div className="mb-6 w-full justify-between flex items-center md:mb-10">
           <BackButton />
           <span className="px-3 py-1 text-xs font-semibold rounded-full border border-blue-500/20 bg-blue-500/10 text-blue-600 uppercase tracking-wider dark:text-blue-400">
             Roadmap
@@ -28,7 +28,7 @@ export default function Roadmap() {
           <h1 className="mb-4 text-3xl font-extrabold text-(--text-primary) xsm:text-4xl sm:text-5xl md:text-6xl tracking-tight">
             What's Coming <span className="hero-text drop-shadow-md">Next</span>
           </h1>
-          <p className="text-base sm:text-lg md:text-xl text-(--text-secondary) max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-lg md:text-xl text-(--text-secondary) mx-auto leading-relaxed">
             LookSphere is continuously evolving. Explore our future plans, upcoming features, and core infrastructure improvements.
           </p>
           <p className="text-[10px] sm:text-xs font-semibold mt-6 uppercase tracking-wider px-3 py-1 rounded-full border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400">

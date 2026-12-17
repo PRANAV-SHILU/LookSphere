@@ -18,7 +18,7 @@ export default function About() {
   return (
     <section className="flex-col gap-0 pb-8 mt-8 z-0 w-full relative flex items-center 3xl:mt-12">
       {/* Back Button */}
-      <div className="px-3 mb-4 w-full max-w-4xl mx-auto 3xl:max-w-5xl 4xl:max-w-6xl xsm:px-4">
+      <div className="mb-4 w-full">
         <BackButton />
       </div>
 

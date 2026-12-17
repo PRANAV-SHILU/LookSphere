@@ -62,7 +62,7 @@ export const ABOUT_JOURNEY = [
     title: "LookSphere",
     period: "The Evolution",
     description:
-      "\"Why not build something we use every day?\" That thought led me to evolve SecureAuth into LookSphere, a full-stack social platform I built to keep learning. I use it to share media, discover posts, and connect globally.",
+      "\"Why not build something we use every day?\" That thought led me to evolve SecureAuth into LookSphere, a full-stack social platform I built to keep learning.",
     accent: "from-emerald-500 to-teal-400",
   },
   {

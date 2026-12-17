@@ -20,7 +20,7 @@ export default function AboutDeveloper() {
   return (
     <div
       id="developer"
-      className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12"
+      className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24"
     >
       <SectionHeading
         icon={User}
@@ -28,7 +28,7 @@ export default function AboutDeveloper() {
         subtitle="The person behind every line of code in LookSphere."
       />
 
-      <div className="max-w-3xl mx-auto 3xl:max-w-4xl">
+      <div className="w-full mx-auto">
         <div
           className={`liquid-glass rounded-2xl py-6 px-4 xsm:p-8 sm:p-10 ${CARD_HOVER_SUBTLE}`}
           style={GLASS_SHADOW}
@@ -51,12 +51,12 @@ export default function AboutDeveloper() {
               </span>
             </div>
 
-            <p className="text-sm text-(--text-muted) max-w-xl sm:text-base leading-relaxed">
+            <p className="text-sm text-(--text-muted) sm:text-base leading-relaxed">
               {ABOUT_DEVELOPER.bio}
             </p>
 
             <div
-              className="px-5 py-4 gap-3 rounded-xl max-w-lg glass flex items-start"
+              className="px-5 py-4 gap-3 rounded-xl  glass flex items-start"
               style={GLASS_SHADOW}
             >
               <Quote

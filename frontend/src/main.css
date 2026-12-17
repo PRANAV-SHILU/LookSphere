@@ -3,6 +3,7 @@
 @theme {
   --breakpoint-xsm: 30rem; /* 480px */
   --breakpoint-mdlg: 56.25rem; /* 900px */
+  --breakpoint-lgxl: 71.25rem; /* 1140px */
   --breakpoint-3xl: 100rem; /* 1600px */
   --breakpoint-4xl: 120rem; /* 1920px */
 }

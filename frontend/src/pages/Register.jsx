@@ -54,7 +54,7 @@ export default function Register() {
 
   return (
     <section className="flex my-10 flex-col justify-center items-center px-4 w-full">
-      <div className="card w-full max-w-md py-4 px-0 xsm:p-8 4xl:max-w-xl 4xl:p-14 4xl:rounded-2xl">
+      <div className="card w-full max-w-lg py-4 px-0 xsm:p-8 4xl:max-w-xl 4xl:p-14 4xl:rounded-2xl">
         <Form method="post" onKeyDown={handleKeyDown}>
           <div className="text-center">
             <h2 className="hero-text mx-auto text-2xl xsm:text-4xl 4xl:text-5xl font-extrabold mb-3 bg-linear-to-r from-(--primary-500) to-purple-500 bg-clip-text text-transparent">

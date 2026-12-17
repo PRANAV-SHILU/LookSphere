@@ -19,6 +19,7 @@ import { ArrowLeft, User, Link as LinkIcon, Check } from "lucide-react";
 import DataErrorState from "../shared-components/DataErrorState";
 import UploadMediaModal from "../modals/UploadMediaModal";
 import PostDetailModal from "../modals/PostDetailModal";
+import ImageModal from "../modals/ImageModal";
 import { trackPostImpression } from "../services/postService";
 import {
   syncPostInteraction,
@@ -246,6 +247,7 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
   const [activeTab, setActiveTab] = useState("images"); // "images" or "videos"
   const [mediaType, setMediaType] = useState("");
   const [selectedPost, setSelectedPost] = useState(null);
+  const [showProfileImage, setShowProfileImage] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const { startUpload } = useUploads();
@@ -498,9 +500,9 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
 
   return (
     <>
-      <main className="w-full mx-auto pt-8 pb-16 px-0 md:px-8">
+      <main className="w-full mx-auto pt-8 pb-16">
         {/* --- Profile Header --- */}
-        <section className="max-w-150 4xl:max-w-250 mx-auto flex flex-col items-start gap-3 sm:gap-6 justify-center">
+        <section className="max-w-170 4xl:max-w-250 mx-auto flex flex-col items-start gap-3 sm:gap-6 justify-center">
           <div className="flex w-full justify-between items-center sm:my-2">
             <div className="hidden sm:flex items-center gap-2">
               <h1 className="text-2xl md:text-3xl 4xl:text-5xl font-bold tracking-wide">
@@ -561,12 +563,7 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
                 cursor: user.profileImage && !imgErr ? "pointer" : "default",
               }}
               onClick={() =>
-                user.profileImage &&
-                !imgErr &&
-                setSelectedPost({
-                  mediaUrl: user.profileImage,
-                  mediaType: "Image",
-                })
+                user.profileImage && !imgErr && setShowProfileImage(true)
               }
             >
               {user.profileImage && !imgErr ? (
@@ -737,6 +734,13 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
           post={selectedPost}
           profileUser={user}
           onInteraction={handleInteraction}
+        />
+
+        <ImageModal
+          isOpen={showProfileImage}
+          imageUrl={user?.profileImage}
+          alt={user?.username ? `Profile image: ${user.username}` : "Profile"}
+          onClose={() => setShowProfileImage(false)}
         />
       </main>
     </>

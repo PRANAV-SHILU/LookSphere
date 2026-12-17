@@ -24,7 +24,9 @@ export default function EditProfile() {
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
   const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
   const [previewImage, setPreviewImage] = useState(user?.profileImage || "");
+  const [removeImage, setRemoveImage] = useState(false);
   const taglineTextareaRef = useRef(null);
   const bioTextareaRef = useRef(null);
 
@@ -62,19 +64,94 @@ export default function EditProfile() {
     }
   }, [bioValue]);
 
-  const handleImageChange = async (e) => {
-    let file = e.target.files[0];
-    if (!file) return;
+  const processImageFile = async (file, inputEl) => {
     file = await compressImage(file, { maxWidth: 1080, maxHeight: 1080, quality: 0.90 });
-    const dt = new DataTransfer();
-    dt.items.add(file);
-    e.target.files = dt.files;
     if (file.size > 10 * 1024 * 1024) {
       toast.error("Image must be under 10 MB.");
-      e.target.value = "";
+      inputEl.value = "";
       return;
     }
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    inputEl.files = dt.files;
     setPreviewImage(URL.createObjectURL(file));
+    setRemoveImage(false);
+  };
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    await processImageFile(file, e.target);
+  };
+
+  // ── Camera capture ──
+  const [showCamera, setShowCamera] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+
+  const stopCamera = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setCameraReady(false);
+    setShowCamera(false);
+  };
+
+  useEffect(() => {
+    if (showCamera && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [showCamera]);
+
+  useEffect(
+    () => () => {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+    },
+    [],
+  );
+
+  const openCamera = async () => {
+    const constraints = { audio: false };
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        ...constraints,
+      });
+      streamRef.current = stream;
+      setCameraReady(false);
+      setShowCamera(true);
+    } catch {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          ...constraints,
+        });
+        streamRef.current = stream;
+        setCameraReady(false);
+        setShowCamera(true);
+      } catch {
+        toast.error("Camera is not available or permission was denied.");
+      }
+    }
+  };
+
+  const capturePhoto = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth) {
+      toast.error("Camera is still starting, please wait a moment.");
+      return;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], "camera-photo.jpg", { type: "image/jpeg" });
+      fileInputRef.current.value = "";
+      await processImageFile(file, cameraInputRef.current);
+      stopCamera();
+    }, "image/jpeg", 0.92);
   };
 
   return (
@@ -118,7 +195,7 @@ export default function EditProfile() {
         )}
 
       <main
-        className="w-full max-w-150 mx-auto pt-8 pb-16 px-4 md:px-8"
+        className="w-full max-w-5xl mx-auto pt-8 pb-16"
       >
         <div className="flex w-full justify-between items-center mb-8">
           <h1
@@ -143,7 +220,13 @@ export default function EditProfile() {
               className="relative w-28 h-28 rounded-full overflow-hidden border-2 flex items-center justify-center cursor-pointer group"
               style={{
                 backgroundColor: "var(--surface-input)",
-                borderColor: "var(--border-strong)",
+                borderColor: removeImage
+                  ? "var(--primary-500)"
+                  : "var(--border-strong)",
+                boxShadow: removeImage
+                  ? "0 0 0 4px rgba(59, 130, 246, 0.25)"
+                  : "none",
+                transition: "border-color 0.2s ease, box-shadow 0.2s ease",
               }}
               onClick={() => fileInputRef.current?.click()}
             >
@@ -167,6 +250,58 @@ export default function EditProfile() {
             <p className="text-xs" style={{ color: "var(--text-muted)" }}>
               Click to change photo · Max 10 MB
             </p>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                className="text-xs font-semibold cursor-pointer transition-colors hover:underline"
+                style={{ color: "var(--primary-500)" }}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Choose from Gallery
+              </button>
+              <button
+                type="button"
+                className="text-xs font-semibold cursor-pointer transition-colors hover:underline"
+                style={{ color: "var(--primary-500)" }}
+                onClick={openCamera}
+              >
+                Use Camera
+              </button>
+              {removeImage ? (
+                <button
+                  type="button"
+                  className="text-xs font-semibold cursor-pointer transition-colors hover:underline"
+                  style={{ color: "var(--primary-500)" }}
+                  onClick={() => {
+                    setPreviewImage(user?.profileImage || "");
+                    setRemoveImage(false);
+                  }}
+                >
+                  Restore Image
+                </button>
+              ) : (
+                previewImage && (
+                  <button
+                    type="button"
+                    className="text-xs font-semibold cursor-pointer transition-colors hover:underline"
+                    style={{ color: "var(--text-muted)" }}
+                    onClick={() => {
+                      fileInputRef.current.value = "";
+                      cameraInputRef.current.value = "";
+                      setPreviewImage("");
+                      setRemoveImage(true);
+                    }}
+                  >
+                    Remove Image
+                  </button>
+                )
+              )}
+            </div>
+            <input
+              type="hidden"
+              name="removeProfileImage"
+              value={removeImage ? "true" : ""}
+            />
             <input
               ref={fileInputRef}
               type="file"
@@ -174,7 +309,22 @@ export default function EditProfile() {
               accept="image/*"
               multiple={false}
               hidden
-              onChange={handleImageChange}
+              onChange={(e) => {
+                cameraInputRef.current.value = "";
+                handleImageChange(e);
+              }}
+            />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              name="profileImage"
+              accept="image/*"
+              multiple={false}
+              hidden
+              onChange={(e) => {
+                fileInputRef.current.value = "";
+                handleImageChange(e);
+              }}
             />
           </div>
 
@@ -347,6 +497,51 @@ export default function EditProfile() {
               <ArrowRight size={16} className="ml-auto shrink-0 transition-transform duration-200 group-hover:translate-x-1" style={{ color: "var(--text-muted)" }} />
             </Link>
           </div>
+
+          {/* ── Camera Capture Modal ── */}
+          {showCamera && (
+            <div
+              className="flex-col z-50 gap-4 p-4 justify-center fixed inset-0 flex items-center bg-black/70 backdrop-blur-sm"
+              onClick={stopCamera}
+            >
+              <div
+                className="flex-col gap-4 p-4 border w-full max-w-lg flex items-center"
+                style={{
+                  backgroundColor: "var(--surface-card)",
+                  borderColor: "var(--border-normal)",
+                  borderRadius: "var(--radius-lg)",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  onLoadedData={() => setCameraReady(true)}
+                  className="w-full rounded-xl"
+                  style={{ maxHeight: "60vh", backgroundColor: "#000" }}
+                />
+                <div className="flex w-full gap-3">
+                  <button
+                    type="button"
+                    className="btn btn-secondary flex-1"
+                    onClick={stopCamera}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={capturePhoto}
+                    disabled={!cameraReady}
+                  >
+                    {cameraReady ? "Capture" : "Starting camera…"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
       </main>
     </>
   );

@@ -39,11 +39,11 @@ export default function Roadmap() {
         {/* Completed Section (Full Width) */}
         <div className="mb-12 md:mb-16">
           <div
-            className={`liquid-glass rounded-3xl py-6 px-4 sm:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group border-2`}
+            className={`liquid-glass rounded-3xl py-4 px-2 sm:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group border-2`}
             style={{ ...GLASS_SHADOW, borderColor: `${COMPLETED_FEATURES.color}30` }}
           >
             <CardGlow />
-            <div className="flex flex-wrap items-center gap-4 mb-8 relative z-10">
+            <div className="flex flex-wrap items-center gap-2 mb-8 relative z-10">
               <div
                 className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center transition-transform duration-300 md:group-hover:scale-110 md:group-hover:rotate-3 shadow-lg"
                 style={{ backgroundColor: `${COMPLETED_FEATURES.color}20`, border: `1px solid ${COMPLETED_FEATURES.color}40` }}
@@ -82,12 +82,12 @@ export default function Roadmap() {
           {ROADMAP_CATEGORIES.map((category) => (
             <div
               key={category.id}
-              className={`liquid-glass rounded-3xl py-6 px-4 sm:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group`}
+              className={`liquid-glass rounded-3xl py-4 px-2 sm:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group`}
               style={GLASS_SHADOW}
             >
               <CardGlow />
 
-              <div className="flex flex-wrap items-center gap-4 mb-8 relative z-10">
+              <div className="flex flex-wrap items-center gap-2 mb-8 relative z-10">
                 <div
                   className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center transition-transform duration-300 md:group-hover:scale-110 md:group-hover:rotate-3 shadow-lg"
                   style={{ backgroundColor: `${category.color}20`, border: `1px solid ${category.color}40` }}

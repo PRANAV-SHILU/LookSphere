@@ -5,7 +5,10 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { postSchema } from "../schema/postSchema";
 import PostInteractions from "../components/post/PostInteractions";
-import { getOptimizedVideoUrl, getOptimizedMediaUrl } from "../utils/cloudinaryOptimizer";
+import {
+  getOptimizedVideoUrl,
+  getOptimizedMediaUrl,
+} from "../utils/cloudinaryOptimizer";
 
 export default function PostDetailModal({
   isOpen,
@@ -377,7 +380,9 @@ export default function PostDetailModal({
 
               {isVideo ? (
                 <video
-                  src={getOptimizedVideoUrl(post.mediaUrl, { maxResolution: 1080 })}
+                  src={getOptimizedVideoUrl(post.mediaUrl, {
+                    maxResolution: 1080,
+                  })}
                   aria-label={
                     post.altText || post.caption || "Video post - LookSphere"
                   }

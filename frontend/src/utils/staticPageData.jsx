@@ -674,9 +674,10 @@ export const WHATS_NEW_DATA = [
   {
     id: "dec-18-2026-technical-articles-seo",
     date: "1 January 2027",
-    title: "Technical Articles and Better Search Previews",
+    title:
+      "Technical Articles, Better Search Previews & Smarter Profile Photos",
     description:
-      "Explore practical articles about LookSphere and its development, with page-specific details that make search results and shared links clearer.",
+      "Explore practical articles about LookSphere and its development, with page-specific details that make search results and shared links clearer. Update your profile picture using your camera, or remove and restore it with one tap.",
     updates: [
       {
         tag: "Feature",
@@ -685,6 +686,14 @@ export const WHATS_NEW_DATA = [
         description:
           "Read seven articles about LookSphere's origin, architecture, features and roadmap, security and privacy, releases, React SEO, and Pranav Shilu's developer portfolio.",
         link: "/articles",
+      },
+      {
+        tag: "Feature",
+        page: "Edit Profile",
+        title: "Camera Capture, Remove & Restore Profile Photo",
+        description:
+          "Update your profile picture using your device camera right inside Edit Profile — it works on desktop webcams and mobile browsers. You can also remove your photo with 'Remove Image' and undo it with 'Restore Image' before saving. Profile pictures on your profile and posts now open in a clean, distraction-free image viewer.",
+        link: "/edit-profile",
       },
       {
         tag: "Enhancement",
@@ -737,7 +746,8 @@ export const WHATS_NEW_DATA = [
   {
     id: "nov-1-2026-error-and-network-resilience",
     date: "1 November 2026",
-    title: "Smarter Error Handling, Faster Uploads, Offline Support & System Resilience",
+    title:
+      "Smarter Error Handling, Faster Uploads, Offline Support & System Resilience",
     description:
       "We've upgraded how LookSphere handles media and unexpected interruptions. Images are now compressed in your browser before upload across posts, profiles, and contact forms — and whether your device goes offline, our servers are unreachable, or the database experiences temporary downtime, you'll always receive clear, honest status messages instead of endless loading or cryptic error codes.",
     updates: [

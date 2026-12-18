@@ -9,7 +9,7 @@ export default function Footer() {
   return (
     <footer className="w-full bg-(--header-bg) border-t border-(--border-normal) pt-12 pb-6 mt-auto">
       <div className="max-w-[1980px] w-[94%] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-[30%_70%] gap-8 lg:gap-12 mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[3fr_7fr] gap-8 lg:gap-12 mb-12">
           {/* Brand Column */}
           <div className="flex flex-col gap-4">
             <NavLink

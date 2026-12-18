@@ -63,7 +63,7 @@ export default function FAQ() {
 
   return (
     <div className="w-full justify-center flex">
-      <div className="pt-8 pb-20 w-full">
+      <div className="pb-20 w-full">
         {/* ── Header Row ── */}
         <div className="mb-8 justify-between flex items-center">
           <BackButton />

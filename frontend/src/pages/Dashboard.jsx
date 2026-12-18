@@ -43,7 +43,7 @@ function DashboardContent({ data }) {
   return (
     <div className="w-full">
       {/* Header */}
-      <div className="my-6">
+      <div className="mb-6">
         <h1
           className="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight flex items-center gap-3"
           style={{ color: "var(--text-primary)" }}
@@ -99,7 +99,7 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="pb-12 md:pb-16 flex flex-col md:flex-row gap-6 mt-6 w-full">
+    <div className="pb-12 md:pb-16 flex flex-col md:flex-row gap-6 w-full">
       <AdminSidebar />
 
       <main className="flex-1 min-w-0 bg-(--surface-card) border border-(--border-normal) rounded-2xl p-4 sm:p-6 md:p-8">

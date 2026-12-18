@@ -57,7 +57,7 @@ export default function ChangeEmail() {
 
   return (
     <div className="w-full flex justify-center">
-      <div className="w-full max-w-5xl pt-5 sm:pt-8 pb-12 sm:pb-20">
+      <div className="w-full max-w-5xl pb-12 sm:pb-20">
         {/* Header Row */}
         <div className="flex items-center justify-between mb-5 sm:mb-8">
           <BackButton />

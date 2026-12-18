@@ -21,7 +21,7 @@ export default function Home() {
 
   return (
     <>
-      <section className="flex-col gap-0 mt-2 pb-8 z-0 w-full mx-auto relative flex items-center xsm:mt-4 sm:mt-8 3xl:mt-12">
+      <section className="flex-col gap-0 pb-8 z-0 w-full mx-auto relative flex items-center">
         <HeroSection user={user} />
 
         <WhyLookSphere />

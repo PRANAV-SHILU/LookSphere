@@ -281,7 +281,7 @@ export default function LegalDocument({ title, icon: Icon, lastUpdated, intro, s
   }, [searchQuery, activeIdx]);
 
   return (
-    <div ref={docRef} className="pt-8 pb-20 w-full mx-auto">
+    <div ref={docRef} className="pb-20 w-full mx-auto">
       {/* ── Header ── */}
       <div className="mb-8">
         {/* Back + Last Updated row */}

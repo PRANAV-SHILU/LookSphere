@@ -99,7 +99,7 @@ export default function TechnicalArticle() {
     );
 
   return (
-    <main className="mx-auto my-8 w-full">
+    <main className="mx-auto mb-8 w-full">
       <article className="rounded-2xl border border-(--border-normal) bg-(--surface-card) px-3 xsm:px-4 py-8 md:p-8 lg:p-10">
         <header className="border-b border-(--border-normal) pb-6">
           <div className="mb-3 flex items-center justify-between gap-3">

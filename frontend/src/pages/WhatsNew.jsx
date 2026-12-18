@@ -74,7 +74,7 @@ export default function WhatsNew() {
   }, []);
 
   return (
-    <div className="mt-8 pb-12 w-full min-h-screen mx-auto md:pb-16 4xl:mt-16 animate-in fade-in duration-500">
+    <div className="pb-12 w-full min-h-screen mx-auto md:pb-16 animate-in fade-in duration-500">
       {/* Back Button */}
       <div className="mb-6 w-full justify-between md:mb-10 flex items-center">
         <BackButton />

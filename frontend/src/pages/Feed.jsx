@@ -518,7 +518,7 @@ export default function Feed() {
   }, []);
 
   return (
-    <div className="mt-6 px-0 py-4 w-full xsm:max-w-2xl 4xl:max-w-3xl 5xl:max-w-4xl  mx-auto md:py-8">
+    <div className="px-0 pb-4 w-full xsm:max-w-2xl 4xl:max-w-3xl 5xl:max-w-4xl  mx-auto md:pb-8">
       <div className="mb-8 justify-between gap-2 flex items-start">
         <div>
           <h1

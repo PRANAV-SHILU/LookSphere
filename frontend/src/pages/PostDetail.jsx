@@ -28,7 +28,7 @@ export default function PostDetail() {
   const revalidator = useRevalidator();
 
   return (
-    <div className="flex-col mt-6 px-0 py-4 pb-24 gap-6 xsm:max-w-2xl 4xl:max-w-3xl 5xl:max-w-4xl w-full mx-auto min-h-screen md:py-8 md:pb-8 relative flex">
+    <div className="flex-col px-0 pb-24 gap-6 xsm:max-w-2xl 4xl:max-w-3xl 5xl:max-w-4xl w-full mx-auto min-h-screen md:pb-8 relative flex">
       <div className="justify-between flex items-center">
         <BackButton to="/feed" label="Back to Feed" />
       </div>

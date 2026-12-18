@@ -36,7 +36,7 @@ export default function Login() {
   };
 
   return (
-    <section className="flex flex-col mt-4 justify-center items-center px-4 w-full min-h-[calc(100vh-120px)]">
+    <section className="flex flex-col justify-center items-center px-4 w-full min-h-[calc(100vh-120px)]">
       <div className="card w-full max-w-lg px-4! py-8! xsm:p-8! 4xl:max-w-xl 4xl:p-14! 4xl:rounded-2xl">
         <Form method="post" onKeyDown={handleKeyDown}>
           <div className="text-center">

@@ -234,7 +234,7 @@ export default function ContactUs() {
 
   return (
     <div className="w-full justify-center flex">
-      <div className="px-2 pt-8 pb-20 w-full max-w-5xl xsm:px-4 md:px-8">
+      <div className="pb-20 w-full max-w-5xl">
         {/* Header Row */}
         <div className="mb-8 justify-between flex items-center">
           <BackButton />

@@ -435,7 +435,7 @@ export default function Explore() {
 
   return (
     <div className="mx-auto"> 
-    <div className="mb-6 mt-8 gap-2 justify-between 4xl:mt-16 flex items-start">
+    <div className="mb-6 gap-2 justify-between flex items-start">
         <div>
           <h1
             className="mb-3 text-3xl font-extrabold sm:text-4xl md:text-5xl tracking-tight"

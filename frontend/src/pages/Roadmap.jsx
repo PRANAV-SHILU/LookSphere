@@ -12,7 +12,7 @@ export default function Roadmap() {
   }, []);
 
   return (
-    <div className="pt-8 pb-16 min-h-screen overflow-hidden relative xsm:pt-10 xsm:pb-20 md:pt-12 md:pb-24">
+    <div className="pb-16 min-h-screen overflow-hidden relative xsm:pb-20 md:pb-24">
       <div className=" z-10 w-full mx-auto relative ">
 
         {/* Header Row */}

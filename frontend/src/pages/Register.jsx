@@ -53,7 +53,7 @@ export default function Register() {
   };
 
   return (
-    <section className="flex my-10 flex-col justify-center items-center px-4 w-full">
+    <section className="flex mb-10 flex-col justify-center items-center px-4 w-full">
       <div className="card w-full max-w-lg py-4 px-0 xsm:p-8 4xl:max-w-xl 4xl:p-14 4xl:rounded-2xl">
         <Form method="post" onKeyDown={handleKeyDown}>
           <div className="text-center">

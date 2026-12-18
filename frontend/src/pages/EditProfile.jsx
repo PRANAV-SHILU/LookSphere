@@ -195,7 +195,7 @@ export default function EditProfile() {
         )}
 
       <main
-        className="w-full max-w-5xl mx-auto pt-8 pb-16"
+        className="w-full max-w-5xl mx-auto pb-16"
       >
         <div className="flex w-full justify-between items-center mb-8">
           <h1

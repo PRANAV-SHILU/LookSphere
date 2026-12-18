@@ -16,7 +16,7 @@ export default function About() {
   }, []);
 
   return (
-    <section className="flex-col gap-0 pb-8 mt-8 z-0 w-full relative flex items-center 3xl:mt-12">
+    <section className="flex-col gap-0 pb-8 z-0 w-full relative flex items-center">
       {/* Back Button */}
       <div className="mb-4 w-full">
         <BackButton />

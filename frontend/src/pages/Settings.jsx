@@ -139,7 +139,7 @@ export default function Settings() {
 
   return (
     <div className="w-full flex justify-center">
-      <div className="w-full pt-8 pb-20">
+      <div className="w-full pb-20">
         {/* Header Row */}
         <div className="flex items-center justify-between mb-8">
           <BackButton />

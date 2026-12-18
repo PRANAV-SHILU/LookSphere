@@ -452,7 +452,7 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
 
   if (!user) {
     return (
-      <div className="flex-col pt-16 pb-24 px-4 w-full mx-auto justify-center text-center flex items-center">
+      <div className="flex-col pb-24 px-4 w-full mx-auto justify-center text-center flex items-center">
         <div
           className="mb-4 w-20 h-20 rounded-full justify-center shadow-sm flex items-center"
           style={{
@@ -500,10 +500,10 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
 
   return (
     <>
-      <main className="w-full mx-auto pt-8 pb-16">
+      <main className="w-full mx-auto pb-16">
         {/* --- Profile Header --- */}
         <section className="max-w-170 4xl:max-w-250 mx-auto flex flex-col items-start gap-3 sm:gap-6 justify-center">
-          <div className="flex w-full justify-between items-center sm:my-2">
+          <div className="flex w-full justify-between items-center sm:mb-2">
             <div className="hidden sm:flex items-center gap-2">
               <h1 className="text-2xl md:text-3xl 4xl:text-5xl font-bold tracking-wide">
                 {user.username}

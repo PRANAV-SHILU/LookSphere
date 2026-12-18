@@ -9,7 +9,7 @@ import { Compass, User, Sparkles, ArrowRight, MessageSquare } from "lucide-react
 
 export default function HeroSection({ user }) {
   return (
-    <div className="mt-6 w-full relative xsm:mt-10 3xl:mt-14 4xl:mt-18">
+    <div className="w-full relative">
       <HeroBackground />
       <div
         className={`liquid-glass w-full text-center py-4 px-2 xsm:p-6 sm:p-10 md:p-12 3xl:p-16 4xl:p-20 rounded-2xl relative z-10 ${CARD_HOVER_SUBTLE}`}

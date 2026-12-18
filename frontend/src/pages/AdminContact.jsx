@@ -63,12 +63,12 @@ export default function AdminContact() {
   const header = HEADER[isResponded] ?? HEADER["false"];
 
   return (
-    <div className="flex-col pb-12 gap-6 mt-6 w-full max-w-[1600px] mx-auto md:pb-16 flex md:flex-row">
+    <div className="flex-col pb-12 gap-6 w-full max-w-[1600px] mx-auto md:pb-16 flex md:flex-row">
       <AdminSidebar />
 
       <main className="flex-1 p-4 min-w-0 bg-(--surface-card) border border-(--border-normal) rounded-2xl sm:p-6 md:p-8">
         {/* Header */}
-        <div className="my-6">
+        <div className="mb-6">
           <h1
             className="mb-2 gap-3 text-3xl font-extrabold md:text-4xl tracking-tight flex items-center"
             style={{ color: "var(--text-primary)" }}

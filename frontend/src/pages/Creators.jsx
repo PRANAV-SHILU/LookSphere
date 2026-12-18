@@ -214,7 +214,7 @@ export default function Creators() {
 
   return (
     <div className="pb-12 md:pb-16">
-      <div className="mb-10 mt-8 gap-4 justify-between 4xl:mt-16 flex items-start">
+      <div className="mb-10 mt-8 gap-2 justify-between 4xl:mt-16 flex items-start">
         <div className="text-center md:text-left">
           <h1
             className="mb-3 text-4xl text-left font-extrabold xsm:text-5xl tracking-tight"
@@ -223,7 +223,7 @@ export default function Creators() {
             Creators
           </h1>
           <p
-            className="text-base text-left xsm:text-lg"
+            className="text-sm text-left sm:text-base md:text-lg"
             style={{ color: "var(--text-muted)" }}
           >
             Discover and connect with other creators on LookSphere.

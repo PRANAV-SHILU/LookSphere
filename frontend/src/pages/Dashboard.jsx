@@ -48,7 +48,8 @@ function DashboardContent({ data }) {
           className="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight flex items-center gap-3"
           style={{ color: "var(--text-primary)" }}
         >
-          <ShieldAlert style={{ color: "var(--primary-500)" }} size={32} /> Admin Dashboard
+          <ShieldAlert style={{ color: "var(--primary-500)" }} size={32} />{" "}
+          Admin Dashboard
         </h1>
         <p className="text-base" style={{ color: "var(--text-muted)" }}>
           Overview of application metrics and community users.
@@ -65,7 +66,8 @@ function DashboardContent({ data }) {
               onClick={() => setActiveTab(tab.key)}
               style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}
             >
-              <span className="hidden xsm:inline-flex">{tab.icon}</span> {tab.label}
+              <span className="hidden xsm:inline-flex">{tab.icon}</span>{" "}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -73,9 +75,15 @@ function DashboardContent({ data }) {
 
       {/* Tab Content */}
       <div className="w-full">
-        {activeTab === "metrics" && <MetricsTab stats={stats} userList={userList} />}
-        {activeTab === "recentActivity" && <RecentActivityTab recentUsers={recentUsers} now={now} />}
-        {activeTab === "latestPosts" && <LatestPostsTab latestPosts={latestPosts} now={now} />}
+        {activeTab === "metrics" && (
+          <MetricsTab stats={stats} userList={userList} />
+        )}
+        {activeTab === "recentActivity" && (
+          <RecentActivityTab recentUsers={recentUsers} now={now} />
+        )}
+        {activeTab === "latestPosts" && (
+          <LatestPostsTab latestPosts={latestPosts} now={now} />
+        )}
       </div>
     </div>
   );
@@ -84,7 +92,11 @@ function DashboardContent({ data }) {
 export default function Dashboard() {
   const { dashboardData } = useLoaderData();
   const revalidator = useRevalidator();
-  useDocumentMetadata("Dashboard", "Access your LookSphere admin dashboard to manage posts, track analytics, and oversee platform activity on the social network built by Pranav Shilu.", true);
+  useDocumentMetadata(
+    "Dashboard",
+    "Access your LookSphere admin dashboard to manage posts, track analytics, and oversee platform activity on the social network built by Pranav Shilu.",
+    true,
+  );
 
   return (
     <div className="pb-12 md:pb-16 flex flex-col md:flex-row gap-6 mt-6 w-full">

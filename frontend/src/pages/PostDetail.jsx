@@ -28,7 +28,7 @@ export default function PostDetail() {
   const revalidator = useRevalidator();
 
   return (
-    <div className="flex-col mt-6 px-0 py-4 pb-24 gap-6 max-w-xl mx-auto min-h-screen md:py-8 md:pb-8 relative flex">
+    <div className="flex-col mt-6 px-0 py-4 pb-24 gap-6 xsm:max-w-2xl 4xl:max-w-3xl 5xl:max-w-4xl w-full mx-auto min-h-screen md:py-8 md:pb-8 relative flex">
       <div className="justify-between flex items-center">
         <BackButton to="/feed" label="Back to Feed" />
       </div>
@@ -186,9 +186,7 @@ function PostCard({ post }) {
         borderColor: "var(--border-light)",
       }}
     >
-      <h1 className="px-4 pt-4 text-xl font-bold text-(--text-primary)">
-        {postMetadata.heading}
-      </h1>
+      <h1 className="sr-only">{postMetadata.heading}</h1>
 
       {/* Header */}
       <div

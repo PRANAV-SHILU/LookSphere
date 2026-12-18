@@ -187,7 +187,7 @@ const FeedCard = React.memo(function FeedCard({
       {/* Body: Media */}
       <div
         className="overflow-hidden justify-center w-full relative flex items-center"
-        style={{ height: "520px", backgroundColor: "var(--bg-tertiary)" }}
+        style={{ height:"520px" ,backgroundColor: "var(--bg-tertiary)" }}
       >
         {isVideo ? (
           isPlaying ? (
@@ -518,16 +518,16 @@ export default function Feed() {
   }, []);
 
   return (
-    <div className="mt-6 px-0 py-4 max-w-xl mx-auto md:py-8">
-      <div className="mb-8 justify-between flex items-start">
+    <div className="mt-6 px-0 py-4 w-full xsm:max-w-2xl 4xl:max-w-3xl 5xl:max-w-4xl  mx-auto md:py-8">
+      <div className="mb-8 justify-between gap-2 flex items-start">
         <div>
           <h1
-            className="mb-1 text-3xl font-extrabold tracking-tight"
+            className="mb-1 text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl"
             style={{ color: "var(--text-primary)" }}
           >
             Community Feed
           </h1>
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+          <p className="text-sm sm:text-base md:text-lg" style={{ color: "var(--text-muted)" }}>
             Scroll through latest updates.
           </p>
         </div>

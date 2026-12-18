@@ -435,7 +435,7 @@ export default function Explore() {
 
   return (
     <div className="mx-auto"> 
-    <div className="mb-6 mt-8 gap-8 justify-between 4xl:mt-16 flex items-start">
+    <div className="mb-6 mt-8 gap-2 justify-between 4xl:mt-16 flex items-start">
         <div>
           <h1
             className="mb-3 text-3xl font-extrabold sm:text-4xl md:text-5xl tracking-tight"
@@ -444,7 +444,7 @@ export default function Explore() {
             Explore Community
           </h1>
           <p
-            className="text-base sm:text-lg"
+            className="text-sm sm:text-base md:text-lg"
             style={{ color: "var(--text-muted)" }}
           >
             Explore latest photos and videos shared by the community.

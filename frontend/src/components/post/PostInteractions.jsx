@@ -366,7 +366,7 @@ const PostInteractions = ({ post, onMaximize, onInteraction }) => {
 
       {/* Impressions & Created Date */}
       <div
-        className="justify-between text-xs flex items-center"
+        className="justify-between flex-wrap gap-3 text-xs flex items-center"
         style={{ color: "var(--text-muted)" }}
       >
         <div className="gap-1 font-medium flex items-center">
@@ -378,7 +378,7 @@ const PostInteractions = ({ post, onMaximize, onInteraction }) => {
         </div>
         {postDate && (
           <div
-            className="gap-1.5 text-xs items-center flex"
+            className="gap-1 text-xs items-center flex"
             style={{ color: "var(--text-muted)" }}
           >
             <Clock size={12} />

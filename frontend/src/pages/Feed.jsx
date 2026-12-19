@@ -499,7 +499,7 @@ export default function Feed() {
   const revalidator = useRevalidator();
   const isRefreshing = revalidator.state === "loading";
   useDocumentMetadata(
-    "Feed",
+    "Community Feed — Photos & Videos",
     "Browse your LookSphere feed for the latest updates, photos, and videos from people you follow. Enjoy a seamless social experience crafted by Pranav Shilu.",
   );
 

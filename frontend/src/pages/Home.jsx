@@ -1,5 +1,6 @@
 import { useRouteLoaderData } from "react-router-dom";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
+import { HOME_DESCRIPTION } from "../utils/seoPageContent.js";
 import { WaveDivider } from "../shared-components/SharedHomeComponents";
 import { ScrollToTopButton } from "../shared-components/shared-components";
 import HeroSection from "../components/home/HeroSection";
@@ -17,7 +18,12 @@ import CTASection from "../components/home/CTASection";
 
 export default function Home() {
   const user = useRouteLoaderData("root");
-  useDocumentMetadata("Home", "Welcome to LookSphere, a next-generation social media platform by Pranav Shilu. Spark posts, reshare creations, track support inquiries, and discover and connect with global creators.");
+  useDocumentMetadata(
+    "LookSphere by Pranav Shilu — Social Media Platform",
+    HOME_DESCRIPTION,
+    false,
+    { fullTitle: true },
+  );
 
   return (
     <>

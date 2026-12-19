@@ -1,5 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
+import {
+  createAboutPageStructuredData,
+  getCanonicalUrl,
+} from "../utils/seoMetadata.js";
 import { WaveDivider } from "../shared-components/SharedHomeComponents";
 import { BackButton } from "../shared-components/shared-components";
 import AboutHero from "../components/about/AboutHero";
@@ -9,7 +13,22 @@ import AboutTechStack from "../components/about/AboutTechStack";
 import AboutDeveloper from "../components/about/AboutDeveloper";
 
 export default function About() {
-  useDocumentMetadata("About Us", "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.");
+  const structuredData = useMemo(
+    () =>
+      createAboutPageStructuredData(
+        getCanonicalUrl(window.location),
+        "About Pranav Shilu & Our MERN Stack · LookSphere",
+        "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.",
+      ),
+    [],
+  );
+
+  useDocumentMetadata(
+    "About Pranav Shilu & Our MERN Stack",
+    "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.",
+    false,
+    { structuredData },
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);

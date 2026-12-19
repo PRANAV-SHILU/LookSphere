@@ -179,12 +179,12 @@ export default function EditProfile() {
                 }}
               />
               <div>
-                <h3
+                <div
                   className="mb-1 text-lg font-bold"
                   style={{ color: "var(--text-primary)" }}
                 >
                   Saving Profile
-                </h3>
+                </div>
                 <p className="text-sm" style={{ color: "var(--text-muted)" }}>
                   Please wait, this might take a moment if you're uploading a
                   new profile picture.

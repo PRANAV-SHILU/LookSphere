@@ -141,7 +141,7 @@ export default function AdminContact() {
                           </div>
                         </div>
                       </div>
-                      <h3 className="text-xl font-extrabold sm:text-3xl md:text-4xl">{card.value}</h3>
+                      <div className="text-xl font-extrabold sm:text-3xl md:text-4xl">{card.value}</div>
                     </div>
                   ))}
                 </div>

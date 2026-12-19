@@ -425,7 +425,7 @@ export default function Explore() {
   const { feedData } = useLoaderData();
   const revalidator = useRevalidator();
   useDocumentMetadata(
-    "Explore",
+    "Explore Photos, Videos & Posts",
     "Explore trending content, viral videos, and discover new creators on LookSphere. Dive into the best of social media, brought to you by Pranav Shilu.",
   );
 

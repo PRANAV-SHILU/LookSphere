@@ -208,7 +208,7 @@ export default function Creators() {
   const { creatorsData } = useLoaderData();
   const revalidator = useRevalidator();
   useDocumentMetadata(
-    "Creators",
+    "Discover Creators & Profiles",
     "Discover top creators, influencers, and trending profiles on LookSphere. Explore amazing content curated on the platform built by Pranav Shilu.",
   );
 

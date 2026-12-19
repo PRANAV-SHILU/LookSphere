@@ -1,4 +1,4 @@
-  import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Search,
   ChevronDown,
@@ -9,11 +9,32 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
+import {
+  createFaqStructuredData,
+  getCanonicalUrl,
+} from "../utils/seoMetadata.js";
+import { SEO_FAQ_ITEMS } from "../utils/seoPageContent.js";
 import { BackButton, GithubIcon, LinkedinIcon } from "../shared-components/shared-components";
 import { FAQ_CATEGORIES, LAST_UPDATED } from "../utils/faqData";
 
 export default function FAQ() {
-  useDocumentMetadata("FAQ", "Got questions? Find answers about LookSphere features, account management, and security in our FAQ section, maintained by developer Pranav Shilu.");
+  const structuredData = useMemo(
+    () =>
+      createFaqStructuredData(
+        SEO_FAQ_ITEMS,
+        getCanonicalUrl(window.location),
+        "FAQ — Accounts, Features & Security · LookSphere",
+        "Got questions? Find answers about LookSphere features, account management, and security in our FAQ section, maintained by developer Pranav Shilu.",
+      ),
+    [],
+  );
+
+  useDocumentMetadata(
+    "FAQ — Accounts, Features & Security",
+    "Got questions? Find answers about LookSphere features, account management, and security in our FAQ section, maintained by developer Pranav Shilu.",
+    false,
+    { structuredData },
+  );
 
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");

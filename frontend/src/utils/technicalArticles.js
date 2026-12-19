@@ -5,7 +5,7 @@ export const TECHNICAL_ARTICLES = Object.freeze([
     description:
       "A dated summary of documented LookSphere releases covering post interactions, security maintenance, network resilience, and a more reliable upload workflow.",
     publishedAt: "2027-01-01",
-    readingTimeMinutes: 2,
+    readingTimeMinutes: 4,
     intro:
       "These release notes summarize selected entries from LookSphere's published What's New timeline. They preserve the original dates and describe completed updates rather than presenting future roadmap proposals as shipped changes.",
     sections: [
@@ -28,6 +28,41 @@ export const TECHNICAL_ARTICLES = Object.freeze([
         paragraphs: [
           "The December 1 release added an upload manager with separate status cards for concurrent posts, retry and remove actions for failed uploads, and a browser warning before leaving while uploads remain active or retryable.",
           "For the full feature history and future proposals, use the release notes page and roadmap. Pranav Shilu continues to document the project's origin and development.",
+        ],
+      },
+      {
+        heading: "Profile image management and camera capture",
+        paragraphs: [
+          "Profile image management was enhanced with camera capture functionality, allowing users to take photos directly from their device. The system includes image compression before upload (max 1080x1080, quality 0.90), remove/restore image options with visual feedback, and multiple input methods (gallery, camera).",
+          "Account security links for changing email and password were also integrated into the profile editing experience.",
+        ],
+      },
+      {
+        heading: "Technical articles and SEO infrastructure",
+        paragraphs: [
+          "A comprehensive technical articles feature was introduced with dedicated listing and individual article pages. Each article includes SEO-optimized structured data (TechArticle schema) and is integrated with the site's route-specific SEO infrastructure.",
+          "The SEO system includes route-specific metadata, WebSite/WebApplication/Person structured data, a Vercel SEO handler for dynamic metadata injection, sitemap generation, and robots.txt configuration. This infrastructure supports technical articles, profile pages, and other content with proper search engine optimization.",
+        ],
+      },
+      {
+        heading: "Backend enhancements and media optimization",
+        paragraphs: [
+          "Backend enhancements included Node.js version enforcement (>=22.23.4), interaction model and controllers, post controller improvements, Cloudinary upload utilities, and enhanced error handling. Dependency updates removed nodemailer and added esbuild for improved build performance.",
+          "Media optimization features include optimized video URLs, image transformation functions, media loading strategies, and improved Cloudinary integration. These optimizations improve loading performance and reduce bandwidth usage across the platform.",
+        ],
+      },
+      {
+        heading: "Shared components and layout improvements",
+        paragraphs: [
+          "Shared components were refactored into consolidated files, including a new DataErrorState component for consistent error handling and an ImageModal component. This refactoring improved code organization and reduced duplication.",
+          "Layout and styling improvements ensured consistency across About components, simplified padding styles, enhanced the header component, and refined responsive design. Profile page layout was also improved for better user experience.",
+        ],
+      },
+      {
+        heading: "Content management and user experience",
+        paragraphs: [
+          "Content management improvements included technical articles content, enhanced FAQ data, improved home page static content, and better legal document handling. Static page data was consolidated into a single file for better maintainability.",
+          "User experience improvements included scroll to top on route change, improved network error handling, better loading states, enhanced mobile responsiveness, and improved accessibility across the platform.",
         ],
       },
     ],

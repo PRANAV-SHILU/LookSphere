@@ -42,7 +42,7 @@ export default function TechnicalArticles() {
   );
 
   return (
-    <main className="mb-8 mx-auto w-full">
+    <main className="mb-8 mx-auto w-full max-w-full overflow-hidden">
       <header className="p-4 rounded-2xl border border-(--border-normal) bg-(--surface-card) sm:p-6 md:p-8 lg:p-10">
         <div className="flex-wrap gap-3 justify-between flex items-center">
           <span className="px-3 py-1 rounded-full border border-blue-500/20 bg-blue-500/10 text-xs font-semibold text-blue-600 uppercase tracking-wider dark:text-blue-400">

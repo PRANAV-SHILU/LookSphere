@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Info, ShieldCheck } from "lucide-react";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
+import { BackButton } from "../shared-components/shared-components";
 import { DEVELOPER_IDENTITY } from "../utils/developerIdentity.js";
 import {
   createTechArticleStructuredData,
@@ -12,6 +13,31 @@ import {
   getTechnicalArticleTextParts,
   TECHNICAL_ARTICLES,
 } from "../utils/technicalArticles.js";
+
+const HIGHLIGHT_VARIANTS = Object.freeze({
+  privacy: {
+    box: "article-callout-privacy",
+    badge: "article-callout-badge-privacy",
+    Icon: ShieldCheck,
+    defaultLabel: "Privacy Note",
+  },
+  seo: {
+    box: "article-callout-seo",
+    badge: "article-callout-badge-seo",
+    Icon: Info,
+    defaultLabel: "SEO Note",
+  },
+  note: {
+    box: "article-callout-note",
+    badge: "article-callout-badge-note",
+    Icon: Info,
+    defaultLabel: "Important Note",
+  },
+});
+
+function getHighlightVariant(type) {
+  return HIGHLIGHT_VARIANTS[type] || HIGHLIGHT_VARIANTS.note;
+}
 
 export default function TechnicalArticle() {
   const { id } = useParams();
@@ -38,6 +64,7 @@ export default function TechnicalArticle() {
       openGraphType: "article",
       keywords: article?.tags,
       articleTags: article?.tags,
+      articleAuthor: article ? DEVELOPER_IDENTITY.name : null,
       publishedTime: article?.publishedAt,
       structuredData,
     },
@@ -47,29 +74,7 @@ export default function TechnicalArticle() {
     return (
       <main className="mx-auto my-12 w-full max-w-full overflow-hidden">
         <div className="mb-6">
-          <Link
-            to="/articles"
-            className="group inline-flex items-center gap-2 text-sm font-semibold no-underline transition-colors"
-            style={{ color: "white" }}
-            onMouseEnter={(event) =>
-              (event.currentTarget.style.color = "var(--primary-500)")
-            }
-            onMouseLeave={(event) =>
-              (event.currentTarget.style.color = "white")
-            }
-            onFocus={(event) =>
-              (event.currentTarget.style.color = "var(--primary-500)")
-            }
-            onBlur={(event) =>
-              (event.currentTarget.style.color = "white")
-            }
-          >
-            <ArrowLeft
-              size={16}
-              className="transition-transform duration-200 group-hover:-translate-x-1"
-            />
-            Back to Articles
-          </Link>
+          <BackButton to="/articles" label="Back to Articles" />
         </div>
         <h1 className="text-3xl font-bold text-(--text-primary)">
           Article not found
@@ -125,29 +130,7 @@ export default function TechnicalArticle() {
                 )}
               </time>
             </p>
-            <Link
-              to="/articles"
-              className="group inline-flex items-center gap-2 text-sm font-semibold no-underline transition-colors"
-              style={{ color: "white" }}
-              onMouseEnter={(event) =>
-                (event.currentTarget.style.color = "var(--primary-500)")
-              }
-              onMouseLeave={(event) =>
-                (event.currentTarget.style.color = "white")
-              }
-              onFocus={(event) =>
-                (event.currentTarget.style.color = "var(--primary-500)")
-              }
-              onBlur={(event) =>
-                (event.currentTarget.style.color = "white")
-              }
-            >
-              <ArrowLeft
-                size={16}
-                className="transition-transform duration-200 group-hover:-translate-x-1"
-              />
-              Back to Articles
-            </Link>
+            <BackButton to="/articles" label="Back to Articles" />
           </div>
           <h1
             className="mt-5 text-3xl font-extrabold leading-tight sm:text-4xl"
@@ -174,19 +157,28 @@ export default function TechnicalArticle() {
         </header>
 
         <div className="space-y-8 py-7">
-          {article.sections.map((section) => (
+          {article.sections.map((section) => {
+            const sectionVariant = section.highlight
+              ? getHighlightVariant(section.highlightType)
+              : null;
+            const SectionIcon = sectionVariant?.Icon;
+            return (
             <section
               key={section.heading}
               className={
-                section.highlight
-                  ? "rounded-2xl border border-emerald-500/35 border-l-4 border-l-emerald-500 bg-emerald-500/10 p-5 sm:p-6 dark:border-emerald-400/35 dark:border-l-emerald-400"
+                sectionVariant
+                  ? `${sectionVariant.box} rounded-2xl p-5 sm:p-6`
                   : undefined
               }
             >
-              {section.highlight ? (
-                <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                  <ShieldCheck size={14} aria-hidden="true" />
-                  <span>{section.highlightLabel || "Important Note"}</span>
+              {sectionVariant ? (
+                <div
+                  className={`${sectionVariant.badge} mb-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider`}
+                >
+                  <SectionIcon size={14} aria-hidden="true" />
+                  <span>
+                    {section.highlightLabel || sectionVariant.defaultLabel}
+                  </span>
                 </div>
               ) : null}
               <h2 className="text-xl font-bold text-(--text-primary)">
@@ -201,17 +193,23 @@ export default function TechnicalArticle() {
                       );
                     }
                     if (paragraph.highlight) {
+                      const variant = getHighlightVariant(
+                        paragraph.highlightType,
+                      );
+                      const BadgeIcon = variant.Icon;
                       return (
                         <div
                           key={paragraph.text}
-                          className="rounded-xl bg-amber-500/10 p-4 outline-2 -outline-offset-2 outline-amber-500/70 sm:p-5 dark:bg-amber-400/10 dark:outline-amber-400/70"
+                          className={`${variant.box} rounded-xl p-4 sm:p-5`}
                         >
-                          {paragraph.label ? (
-                            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                              <Info size={13} aria-hidden="true" />
-                              <span>{paragraph.label}</span>
-                            </div>
-                          ) : null}
+                          <div
+                            className={`${variant.badge} mb-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider`}
+                          >
+                            <BadgeIcon size={13} aria-hidden="true" />
+                            <span>
+                              {paragraph.label || variant.defaultLabel}
+                            </span>
+                          </div>
                           <p>{renderArticleText(paragraph.text)}</p>
                         </div>
                       );
@@ -321,7 +319,8 @@ export default function TechnicalArticle() {
                 </figure>
               ))}
             </section>
-          ))}
+            );
+          })}
         </div>
 
         {previousArticle || nextArticle ? (

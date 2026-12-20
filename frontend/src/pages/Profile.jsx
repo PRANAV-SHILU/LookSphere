@@ -15,7 +15,8 @@ import {
   resolveMetadataImage,
 } from "../utils/seoMetadata.js";
 import ProfileSkeleton from "../skeletons/ProfileSkeleton";
-import { ArrowLeft, User, Link as LinkIcon, Check } from "lucide-react";
+import { User, Link as LinkIcon, Check } from "lucide-react";
+import { BackButton } from "../shared-components/shared-components";
 import DataErrorState from "../shared-components/DataErrorState";
 import UploadMediaModal from "../modals/UploadMediaModal";
 import PostDetailModal from "../modals/PostDetailModal";
@@ -474,26 +475,7 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
         >
           The profile you are looking for doesn't exist or has been removed.
         </p>
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="group inline-flex cursor-pointer items-center gap-2 border-none bg-transparent text-sm font-semibold transition-colors"
-          style={{ color: "white" }}
-          onMouseEnter={(event) =>
-            (event.currentTarget.style.color = "var(--primary-500)")
-          }
-          onMouseLeave={(event) => (event.currentTarget.style.color = "white")}
-          onFocus={(event) =>
-            (event.currentTarget.style.color = "var(--primary-500)")
-          }
-          onBlur={(event) => (event.currentTarget.style.color = "white")}
-        >
-          <ArrowLeft
-            size={16}
-            className="transition-transform duration-200 group-hover:-translate-x-1"
-          />
-          Back
-        </button>
+        <BackButton />
       </div>
     );
   }
@@ -530,30 +512,7 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
             {/* --- Back Button --- */}
 
             <div className="shrink-0 ml-auto">
-              <button
-                type="button"
-                onClick={() => navigate(-1)}
-                className="group inline-flex cursor-pointer items-center gap-2 border-none bg-transparent text-sm font-semibold transition-colors"
-                style={{ color: "white" }}
-                onMouseEnter={(event) =>
-                  (event.currentTarget.style.color = "var(--primary-500)")
-                }
-                onMouseLeave={(event) =>
-                  (event.currentTarget.style.color = "white")
-                }
-                onFocus={(event) =>
-                  (event.currentTarget.style.color = "var(--primary-500)")
-                }
-                onBlur={(event) =>
-                  (event.currentTarget.style.color = "white")
-                }
-              >
-                <ArrowLeft
-                  size={16}
-                  className="transition-transform duration-200 group-hover:-translate-x-1"
-                />
-                Back
-              </button>
+              <BackButton />
             </div>
           </div>
 

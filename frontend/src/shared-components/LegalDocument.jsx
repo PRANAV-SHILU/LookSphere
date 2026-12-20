@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { Mail, MessageSquare, Search, X, ArrowUp, ArrowDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { BackButton, GithubIcon, LinkedinIcon } from "./shared-components";
 
 // Icon map for contact links
@@ -250,7 +249,6 @@ function TableOfContents({ sections, query }) {
 
 // Main Shared Document Layout
 export default function LegalDocument({ title, icon: Icon, lastUpdated, intro, sections }) {
-  useDocumentMetadata(title, `Read the ${title} for LookSphere. A secure social platform created by Pranav Shilu.`);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const docRef = useRef(null);

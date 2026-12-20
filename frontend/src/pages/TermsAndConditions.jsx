@@ -8,7 +8,7 @@ import {
 } from "../utils/staticPageData";
 
 export default function TermsAndConditions() {
-  useDocumentMetadata("Terms and Conditions", "Review the Terms and Conditions for LookSphere. Understand the rules and guidelines for using the social platform created by full-stack developer Pranav Shilu.");
+  useDocumentMetadata("Terms and Conditions — Platform Rules", "Review the Terms and Conditions for LookSphere. Understand the rules and guidelines for using the social platform created by full-stack developer Pranav Shilu.");
   return (
     <LegalDocument
       title="Terms and Conditions"

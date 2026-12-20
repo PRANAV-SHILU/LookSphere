@@ -1,6 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { WHATS_NEW_DATA, LAST_UPDATED } from "../utils/staticPageData";
+import { LAST_UPDATED } from "../utils/staticPageData";
+import {
+  getWhatsNewIsoDate,
+  WHATS_NEW_DATA,
+  WHATS_NEW_SEO_TAGS,
+} from "../utils/whatsNewData.js";
+import {
+  createWhatsNewStructuredData,
+  getCanonicalUrl,
+} from "../utils/seoMetadata.js";
 import { CardGlow } from "../shared-components/SharedHomeComponents";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { BackButton } from "../shared-components/shared-components";
@@ -64,9 +73,25 @@ const getTagColor = (tag) => {
 };
 
 export default function WhatsNew() {
+  const structuredData = useMemo(
+    () =>
+      createWhatsNewStructuredData(
+        WHATS_NEW_DATA,
+        getCanonicalUrl(window.location),
+        "What's New — Platform Updates & Changelog · LookSphere",
+        "Check out the latest features, updates, and release notes for LookSphere. See what developer Pranav Shilu has recently added to improve your experience.",
+      ),
+    [],
+  );
+
   useDocumentMetadata(
-    "What's New",
+    "What's New — Platform Updates & Changelog",
     "Check out the latest features, updates, and release notes for LookSphere. See what developer Pranav Shilu has recently added to improve your experience.",
+    false,
+    {
+      keywords: WHATS_NEW_SEO_TAGS,
+      structuredData,
+    },
   );
 
   useEffect(() => {
@@ -74,7 +99,7 @@ export default function WhatsNew() {
   }, []);
 
   return (
-    <div className="pb-12 w-full min-h-screen mx-auto md:pb-16 animate-in fade-in duration-500">
+    <main className="pb-12 w-full min-h-screen mx-auto md:pb-16 animate-in fade-in duration-500">
       {/* Back Button */}
       <div className="mb-6 w-full justify-between md:mb-10 flex items-center">
         <BackButton />
@@ -84,7 +109,7 @@ export default function WhatsNew() {
       </div>
 
       {/* Header Section */}
-      <div className="mb-16 text-center md:mb-24">
+      <header className="mb-16 text-center md:mb-24">
         <h1 className="mb-6 text-5xl font-black md:text-6xl lg:text-7xl tracking-tight">
           <span className="text-transparent bg-clip-text bg-linear-to-r from-(--primary-400) to-(--primary-600) drop-shadow-sm">
             What's New
@@ -94,28 +119,39 @@ export default function WhatsNew() {
           Stay up to date with the latest features, improvements, and bug fixes
           on LookSphere.
         </p>
-      </div>
+      </header>
 
       {/* Timeline Section */}
       <div className="relative border-l-2 border-(--border-light)  md:ml-8 pb-12 space-y-16">
-        {WHATS_NEW_DATA.map((release) => (
-          <div key={release.id} className="relative pl-5 md:pl-12">
+        {WHATS_NEW_DATA.map((release) => {
+          const isoDate = getWhatsNewIsoDate(release.date);
+          return (
+          <article
+            key={release.id}
+            id={release.id}
+            aria-labelledby={`${release.id}-title`}
+            className="relative scroll-mt-24 pl-5 md:pl-12"
+          >
             {/* Timeline Dot */}
             <div
               className={`absolute -left-2.75 top-0 w-5 h-5 rounded-full ${release.isCritical ? "bg-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.7)]" : "bg-(--primary-500) shadow-[0_0_10px_rgba(59,130,246,0.5)]"} border-4 border-(--background) z-10`}
             />
 
             {/* Release Header */}
-            <div className="mb-8">
-              <h2 className="text-2xl md:text-3xl font-bold text-(--text-primary) mb-2">
+            <header className="mb-8">
+              <h2
+                id={`${release.id}-title`}
+                className="text-2xl md:text-3xl font-bold text-(--text-primary) mb-2"
+              >
                 {release.title}
               </h2>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
-                <span
+                <time
+                  dateTime={isoDate || undefined}
                   className={`inline-flex justify-center items-center shrink-0 min-w-28.75 text-sm font-semibold ${release.isCritical ? "text-rose-400 bg-rose-500/10 border-rose-500/25" : "text-(--primary-400) bg-(--primary-500)/10 border-(--primary-500)/20"} px-3 py-1 rounded-full border`}
                 >
                   {release.date}
-                </span>
+                </time>
                 {release.isCritical && (
                   <span className="inline-flex items-center gap-1.5 shrink-0 text-xs font-bold uppercase tracking-wider text-rose-400 bg-rose-500/15 px-3 py-1 rounded-full border border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.2)]">
                     <ShieldAlert size={13} />
@@ -126,14 +162,15 @@ export default function WhatsNew() {
                   {release.description}
                 </span>
               </div>
-            </div>
+            </header>
 
             {/* Release Updates */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {release.updates.map((update, uIdx) => (
-                <div
+                <section
                   key={uIdx}
-                  className="liquid-glass rounded-3xl py-5 px-3 xsm:px-4 md:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group flex flex-col h-full"
+                  id={`${release.id}-${uIdx + 1}`}
+                  className="liquid-glass scroll-mt-24 rounded-3xl py-5 px-3 xsm:px-4 md:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group flex flex-col h-full"
                   style={GLASS_SHADOW}
                 >
                   <CardGlow />
@@ -169,6 +206,7 @@ export default function WhatsNew() {
                     <div className="relative z-10 mt-auto pt-4 border-t border-(--border-light)">
                       <Link
                         to={update.link}
+                        aria-label={`Explore ${update.title}`}
                         className="inline-flex items-center gap-2 text-sm font-semibold text-(--primary-400) hover:text-(--primary-300) transition-colors group/link"
                       >
                         Explore Feature
@@ -199,12 +237,13 @@ export default function WhatsNew() {
                       </button>
                     </div>
                   )}
-                </div>
+                </section>
               ))}
             </div>
-          </div>
-        ))}
+          </article>
+          );
+        })}
       </div>
-    </div>
+    </main>
   );
 }

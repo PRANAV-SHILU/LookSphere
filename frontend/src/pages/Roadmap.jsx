@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { ROADMAP_CATEGORIES, COMPLETED_FEATURES, LAST_UPDATED } from "../utils/staticPageData";
 import { GLASS_SHADOW } from "../utils/styles";
@@ -56,23 +58,53 @@ export default function Roadmap() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 relative z-10">
-              {COMPLETED_FEATURES.items.map((item, index) => (
-                <div key={index} className="group/item flex flex-col items-start gap-3 py-4 px-3 xsm:px-4 rounded-2xl bg-(--surface-card) border border-(--border-light) transition-colors duration-300 md:hover:border-(--primary-500) md:hover:bg-(--surface-hover)">
-                  <div className="w-10 h-10 rounded-xl bg-(--surface-input) flex shrink-0 items-center justify-center border border-(--border-normal) transition-all duration-300 md:group-hover/item:scale-110 md:group-hover/item:border-(--primary-500) md:group-hover/item:shadow-[0_4px_12px_rgba(59,130,246,0.15)]">
-                    <item.icon
-                      size={18}
-                      className="transition-colors duration-300"
-                      style={{ color: COMPLETED_FEATURES.color }}
-                    />
+              {COMPLETED_FEATURES.items.map((item, index) => {
+                const cardClassName =
+                  "group/item flex flex-col items-start gap-3 py-4 px-3 xsm:px-4 rounded-2xl bg-(--surface-card) border border-(--border-light) no-underline transition-colors duration-300 md:hover:border-(--primary-500) md:hover:bg-(--surface-hover)";
+                const cardContent = (
+                  <>
+                    <div className="w-10 h-10 rounded-xl bg-(--surface-input) flex shrink-0 items-center justify-center border border-(--border-normal) transition-all duration-300 md:group-hover/item:scale-110 md:group-hover/item:border-(--primary-500) md:group-hover/item:shadow-[0_4px_12px_rgba(59,130,246,0.15)]">
+                      <item.icon
+                        size={18}
+                        className="transition-colors duration-300"
+                        style={{ color: COMPLETED_FEATURES.color }}
+                      />
+                    </div>
+                    <h3 className="text-sm sm:text-base font-semibold text-(--text-primary)">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-(--text-secondary) leading-relaxed grow">
+                      {item.description}
+                    </p>
+                    {item.link && (
+                      <div className="mt-auto w-full pt-3 border-t border-(--border-light)">
+                        <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-(--primary-400) group-hover/item:text-(--primary-300) transition-colors">
+                          Explore Feature
+                          <ArrowRight
+                            size={15}
+                            className="transition-transform duration-300 group-hover/item:translate-x-1"
+                          />
+                        </span>
+                      </div>
+                    )}
+                  </>
+                );
+
+                return item.link ? (
+                  <Link
+                    key={index}
+                    to={item.link}
+                    aria-label={`Explore ${item.title}`}
+                    className={cardClassName}
+                  >
+                    {cardContent}
+                  </Link>
+                ) : (
+                  <div key={index} className={cardClassName}>
+                    {cardContent}
                   </div>
-                  <h3 className="text-sm sm:text-base font-semibold text-(--text-primary)">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-(--text-secondary) leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

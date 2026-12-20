@@ -503,11 +503,16 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
       <main className="w-full mx-auto pb-16">
         {/* --- Profile Header --- */}
         <section className="max-w-170 4xl:max-w-250 mx-auto flex flex-col items-start gap-3 sm:gap-6 justify-center">
+          <h1 className="sr-only">{user.username}</h1>
           <div className="flex w-full justify-between items-center sm:mb-2">
             <div className="hidden sm:flex items-center gap-2">
-              <h1 className="text-2xl md:text-3xl 4xl:text-5xl font-bold tracking-wide">
+              <div
+                aria-hidden="true"
+                className="text-2xl md:text-3xl 4xl:text-5xl font-bold tracking-wide"
+                style={{ color: "var(--text-primary)" }}
+              >
                 {user.username}
-              </h1>
+              </div>
               <button
                 onClick={handleCopyProfileLink}
                 className="shrink-0 flex items-center justify-center rounded-lg transition-all hover:opacity-80 cursor-pointer"
@@ -589,9 +594,13 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
             {/* Profile Info */}
             <div className="flex flex-col items-start text-left gap-2 sm:gap-0 mt-1.5 sm:mt-2 4xl:mt-4 4xl:gap-2">
               <div className="sm:hidden flex items-center gap-1.5">
-                <h1 className="text-xl font-bold tracking-wide">
+                <div
+                  aria-hidden="true"
+                  className="text-xl font-bold tracking-wide"
+                  style={{ color: "var(--text-primary)" }}
+                >
                   {user.username}
-                </h1>
+                </div>
                 <button
                   onClick={handleCopyProfileLink}
                   className="shrink-0 flex items-center justify-center rounded-lg transition-all hover:opacity-80 cursor-pointer"
@@ -605,12 +614,12 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
                   {linkCopied ? <Check size={16} /> : <LinkIcon size={16} />}
                 </button>
               </div>
-              <h3
+              <div
                 className="text-sm sm:text-base md:text-lg 4xl:text-2xl font-medium sm:font-bold"
                 style={{ color: "var(--text-primary)" }}
               >
                 {user.tagline}
-              </h3>
+              </div>
 
               <ProfileStats
                 postCount={user.postCount}

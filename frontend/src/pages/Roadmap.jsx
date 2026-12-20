@@ -6,7 +6,7 @@ import { HeroBackground, CardGlow } from "../shared-components/SharedHomeCompone
 import { BackButton } from "../shared-components/shared-components";
 
 export default function Roadmap() {
-  useDocumentMetadata("Roadmap", "Explore the development roadmap for LookSphere. See upcoming features and the future vision for the platform being built by developer Pranav Shilu.");
+  useDocumentMetadata("Product Roadmap & Planned Features", "Explore the development roadmap for LookSphere. See upcoming features and the future vision for the platform being built by developer Pranav Shilu.");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);

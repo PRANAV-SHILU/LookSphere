@@ -121,7 +121,7 @@ export default function MetricsTab({ stats, userList }) {
                 {card.icon}
               </div>
             </div>
-            <h3 className="text-4xl font-extrabold">{stats[card.key] || 0}</h3>
+            <div className="text-4xl font-extrabold">{stats[card.key] || 0}</div>
           </div>
         ))}
       </div>

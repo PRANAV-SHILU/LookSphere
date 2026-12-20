@@ -35,7 +35,7 @@ export default function TechnicalArticles() {
   }, []);
 
   useDocumentMetadata(
-    "Technical Articles",
+    "Technical Articles by Pranav Shilu",
     "Read technical articles about building LookSphere, its React and MERN architecture, and route-specific SEO for web applications.",
     false,
     { structuredData },
@@ -101,7 +101,7 @@ export default function TechnicalArticles() {
             aria-label={`Read article: ${article.title}`}
             className="group block rounded-2xl no-underline"
           >
-            <article className="flex h-full flex-col rounded-2xl border border-(--border-normal) bg-(--surface-card) px-4 py-6 transition-colors duration-200 hover:bg-(--surface-hover)/30 hover:ring-2 hover:ring-(--primary-500)">
+            <article className="flex h-full flex-col rounded-2xl border border-(--border-normal) bg-(--surface-card) px-4 py-6 outline-2 -outline-offset-2 outline-transparent transition-colors duration-200 hover:bg-(--surface-hover)/30 hover:outline-(--primary-500)">
               <p className="flex w-full items-center justify-between gap-3 text-sm text-(--text-muted)">
                 <time dateTime={article.publishedAt}>
                   {new Date(`${article.publishedAt}T00:00:00`).toLocaleDateString(

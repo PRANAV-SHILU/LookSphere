@@ -1,3 +1,5 @@
+import { HOME_DESCRIPTION } from "./seoPageContent.js";
+
 export const SEO_CLASSIFICATION = Object.freeze({
   PUBLIC_INDEXABLE: "public-indexable",
   PUBLIC_NOINDEX: "public-noindex",
@@ -31,23 +33,23 @@ const authenticatedNoindex = SEO_CLASSIFICATION.AUTHENTICATED_NOINDEX;
 export const SEO_ROUTES = Object.freeze({
   home: defineRoute(
     publicIndexable,
-    "Home · LookSphere",
-    "Welcome to LookSphere, a next-generation social media platform by Pranav Shilu. Spark posts, reshare creations, track support inquiries, and discover and connect with global creators.",
+    "LookSphere by Pranav Shilu — Social Media Platform",
+    HOME_DESCRIPTION,
     "LookSphere",
     "WebSite, WebApplication, and Person graph",
     { label: "Discover creators", href: "/creators" },
   ),
   about: defineRoute(
     publicIndexable,
-    "About Us · LookSphere",
+    "About Pranav Shilu & Our MERN Stack · LookSphere",
     "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.",
     "About LookSphere",
-    "WebPage",
+    "AboutPage",
     { label: "Read technical articles", href: "/articles" },
   ),
   articles: defineRoute(
     publicIndexable,
-    "Technical Articles · LookSphere",
+    "Technical Articles by Pranav Shilu · LookSphere",
     "Read technical articles about building LookSphere, its React and MERN architecture, and route-specific SEO for web applications.",
     "LookSphere Technical Articles",
     "CollectionPage",
@@ -63,7 +65,7 @@ export const SEO_ROUTES = Object.freeze({
   ),
   creators: defineRoute(
     publicIndexable,
-    "Creators · LookSphere",
+    "Discover Creators & Profiles · LookSphere",
     "Discover top creators, influencers, and trending profiles on LookSphere. Explore amazing content curated on the platform built by Pranav Shilu.",
     "Discover Creators",
     "WebPage",
@@ -71,7 +73,7 @@ export const SEO_ROUTES = Object.freeze({
   ),
   explore: defineRoute(
     publicIndexable,
-    "Explore · LookSphere",
+    "Explore Photos, Videos & Posts · LookSphere",
     "Explore trending content, viral videos, and discover new creators on LookSphere. Dive into the best of social media, brought to you by Pranav Shilu.",
     "Explore LookSphere",
     "WebPage",
@@ -79,15 +81,15 @@ export const SEO_ROUTES = Object.freeze({
   ),
   faq: defineRoute(
     publicIndexable,
-    "FAQ · LookSphere",
+    "FAQ — Accounts, Features & Security · LookSphere",
     "Got questions? Find answers about LookSphere features, account management, and security in our FAQ section, maintained by developer Pranav Shilu.",
     "Frequently Asked Questions",
-    "WebPage",
+    "FAQPage",
     { label: "Discover creators", href: "/creators" },
   ),
   feed: defineRoute(
     publicIndexable,
-    "Feed · LookSphere",
+    "Community Feed — Photos & Videos · LookSphere",
     "Browse your LookSphere feed for the latest updates, photos, and videos from people you follow. Enjoy a seamless social experience crafted by Pranav Shilu.",
     "LookSphere Feed",
     "WebPage",
@@ -95,7 +97,7 @@ export const SEO_ROUTES = Object.freeze({
   ),
   privacyPolicy: defineRoute(
     publicIndexable,
-    "Privacy Policy · LookSphere",
+    "Privacy Policy — Data & Security · LookSphere",
     "Read the LookSphere Privacy Policy. Learn how we protect your data and ensure a secure, transparent social media experience developed by Pranav Shilu.",
     "Privacy Policy",
     "WebPage",
@@ -103,7 +105,7 @@ export const SEO_ROUTES = Object.freeze({
   ),
   roadmap: defineRoute(
     publicIndexable,
-    "Roadmap · LookSphere",
+    "Product Roadmap & Planned Features · LookSphere",
     "Explore the development roadmap for LookSphere. See upcoming features and the future vision for the platform being built by developer Pranav Shilu.",
     "LookSphere Roadmap",
     "WebPage",
@@ -111,7 +113,7 @@ export const SEO_ROUTES = Object.freeze({
   ),
   terms: defineRoute(
     publicIndexable,
-    "Terms and Conditions · LookSphere",
+    "Terms and Conditions — Platform Rules · LookSphere",
     "Review the Terms and Conditions for LookSphere. Understand the rules and guidelines for using the social platform created by full-stack developer Pranav Shilu.",
     "Terms and Conditions",
     "WebPage",
@@ -119,10 +121,10 @@ export const SEO_ROUTES = Object.freeze({
   ),
   whatsNew: defineRoute(
     publicIndexable,
-    "What's New · LookSphere",
+    "What's New — Platform Updates & Changelog · LookSphere",
     "Check out the latest features, updates, and release notes for LookSphere. See what developer Pranav Shilu has recently added to improve your experience.",
     "What's New on LookSphere",
-    "WebPage",
+    "CollectionPage",
     { label: "Explore the roadmap", href: "/roadmap" },
   ),
   login: defineRoute(

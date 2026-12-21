@@ -1,4 +1,5 @@
 import { DEVELOPER_IDENTITY } from "./developerIdentity.js";
+import { getWhatsNewIsoDate, WHATS_NEW_SEO_TAGS } from "./whatsNewData.js";
 
 const DEFAULT_IMAGE_PATH = "/og-image.jpg";
 export const DEFAULT_SOCIAL_IMAGE_DIMENSIONS = {
@@ -33,6 +34,12 @@ export function createTechArticleStructuredData(
   canonicalUrl,
   origin,
 ) {
+  const tags = Array.isArray(article.tags)
+    ? article.tags
+        .filter((tag) => typeof tag === "string" && tag.trim())
+        .map((tag) => tag.trim())
+    : [];
+
   return {
     "@context": "https://schema.org",
     "@type": "TechArticle",
@@ -40,12 +47,130 @@ export function createTechArticleStructuredData(
     description: article.description,
     image: new URL(DEFAULT_IMAGE_PATH, origin).href,
     datePublished: article.publishedAt,
+    ...(tags.length ? { keywords: tags.join(", ") } : {}),
     author: {
       "@type": "Person",
       name: DEVELOPER_IDENTITY.name,
+      sameAs: DEVELOPER_IDENTITY.sameAs,
     },
     mainEntityOfPage: canonicalUrl,
     url: canonicalUrl,
+  };
+}
+
+export function createWhatsNewStructuredData(
+  releases,
+  canonicalUrl,
+  title,
+  description,
+) {
+  const isoDates = releases
+    .map((release) => getWhatsNewIsoDate(release.date))
+    .filter(Boolean)
+    .sort();
+  const dateModified = isoDates.at(-1) || undefined;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: title,
+    description,
+    url: canonicalUrl,
+    ...(dateModified ? { dateModified } : {}),
+    keywords: WHATS_NEW_SEO_TAGS.join(", "),
+    author: {
+      "@type": "Person",
+      name: DEVELOPER_IDENTITY.name,
+      sameAs: DEVELOPER_IDENTITY.sameAs,
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: releases.map((release, index) => {
+        const releaseUrl = `${canonicalUrl}#${encodeURIComponent(release.id)}`;
+        const datePublished = getWhatsNewIsoDate(release.date);
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          name: release.title,
+          url: releaseUrl,
+          item: {
+            "@type": "Article",
+            headline: release.title,
+            description: release.description,
+            url: releaseUrl,
+            ...(datePublished ? { datePublished } : {}),
+            author: {
+              "@type": "Person",
+              name: DEVELOPER_IDENTITY.name,
+              sameAs: DEVELOPER_IDENTITY.sameAs,
+            },
+            hasPart: (release.updates || []).map((update, updateIndex) => {
+              const cardUrl = `${canonicalUrl}#${encodeURIComponent(`${release.id}-${updateIndex + 1}`)}`;
+              return {
+                "@type": "CreativeWork",
+                name: update.title,
+                description: update.description,
+                url: cardUrl,
+                keywords: [update.tag, update.page]
+                  .filter(Boolean)
+                  .join(", "),
+              };
+            }),
+          },
+        };
+      }),
+    },
+  };
+}
+
+export function createFaqStructuredData(
+  items,
+  canonicalUrl,
+  title,
+  description,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    name: title,
+    description,
+    url: canonicalUrl,
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
+}
+
+export function createAboutPageStructuredData(
+  canonicalUrl,
+  title,
+  description,
+) {
+  const origin = new URL(canonicalUrl).origin;
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: title,
+    description,
+    url: canonicalUrl,
+    about: {
+      "@type": "WebApplication",
+      name: DEVELOPER_IDENTITY.projectName,
+      url: `${origin}/`,
+      applicationCategory: "SocialNetworkingApplication",
+      operatingSystem: "Web",
+    },
+    author: {
+      "@type": "Person",
+      name: DEVELOPER_IDENTITY.name,
+      jobTitle: DEVELOPER_IDENTITY.role,
+      sameAs: DEVELOPER_IDENTITY.sameAs,
+    },
   };
 }
 

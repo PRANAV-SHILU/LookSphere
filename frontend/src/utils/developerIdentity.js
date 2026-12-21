@@ -4,9 +4,6 @@ export const DEVELOPER_IDENTITY = {
   biography:
     "I am Pranav Shilu, a full-stack developer. I created LookSphere as a real-world project to apply and grow my web development skills. I began with SecureAuth as a standalone React authentication exercise, then upgraded it into a social platform after learning full-stack technologies.",
   quote: "Why not build something we use every day? That's the best way to learn.",
-  profileImagePath: "/pranav-shilu.jpg",
-  profileImageAlt:
-    "Pranav Shilu, full-stack developer and creator of LookSphere",
   githubUrl: "https://github.com/PRANAV-SHILU",
   linkedInUrl: "https://www.linkedin.com/in/pranavshilu/",
   lookSphereReadmeUrl: "https://github.com/PRANAV-SHILU/LookSphere",

@@ -3,6 +3,9 @@ import path from "node:path";
 import process from "node:process";
 import {
   createTechArticleStructuredData,
+  createWhatsNewStructuredData,
+  createFaqStructuredData,
+  createAboutPageStructuredData,
   createPostStructuredData,
   createPostSeoMetadata,
   getPostImageAlt,
@@ -11,14 +14,25 @@ import {
 } from "../src/utils/seoMetadata.js";
 import { DEVELOPER_IDENTITY } from "../src/utils/developerIdentity.js";
 import {
+  SEO_CLASSIFICATION,
   SEO_STATIC_PAGES,
   SEO_ROUTES,
 } from "../src/utils/seoRoutes.js";
+import {
+  SEO_FAQ_ITEMS,
+  SEO_STATIC_CONTENT,
+  STATIC_SITEMAP_LASTMOD,
+} from "../src/utils/seoPageContent.js";
 import {
   getTechnicalArticle,
   getTechnicalArticleTextParts,
   TECHNICAL_ARTICLES,
 } from "../src/utils/technicalArticles.js";
+import {
+  getWhatsNewIsoDate,
+  WHATS_NEW_DATA,
+  WHATS_NEW_SEO_TAGS,
+} from "../src/utils/whatsNewData.js";
 
 const DEFAULT_SITE_URL = "https://looksphere.vercel.app";
 const DEFAULT_IMAGE_ALT = "LookSphere social media platform by Pranav Shilu";
@@ -96,6 +110,23 @@ function removeMeta(html, selectorAttribute, selectorValue) {
   return html.replace(/<meta\b[^>]*>/gi, (tag) =>
     getAttribute(tag, selectorAttribute) === selectorValue ? "" : tag,
   );
+}
+
+function setMultiMeta(html, selectorAttribute, selectorValue, values) {
+  const cleaned = removeMeta(html, selectorAttribute, selectorValue);
+  const validValues = Array.isArray(values)
+    ? values
+        .filter((value) => typeof value === "string" && value.trim())
+        .map((value) => value.trim())
+    : [];
+
+  if (!validValues.length) return cleaned;
+
+  const selector = `${selectorAttribute}="${escapeHtml(selectorValue)}"`;
+  const tags = validValues
+    .map((value) => `  <meta ${selector} content="${escapeHtml(value)}" />`)
+    .join("\n");
+  return cleaned.replace("</head>", `${tags}\n  </head>`);
 }
 
 function setCanonical(html, canonicalUrl) {
@@ -243,11 +274,19 @@ function makePostPage(post, canonicalUrl, siteUrl) {
     "</main>",
   ].join("");
 
+  const parsedCreatedAt = post.createdAt ? new Date(post.createdAt) : null;
+  const publishedAt =
+    parsedCreatedAt && !Number.isNaN(parsedCreatedAt.getTime())
+      ? parsedCreatedAt.toISOString()
+      : null;
+
   return {
     title,
     description,
     image,
     type: "article",
+    articleAuthor: author,
+    publishedAt,
     classification: SEO_ROUTES.post.classification,
     canonicalStrategy: SEO_ROUTES.post.canonicalStrategy,
     structuredDataStrategy: SEO_ROUTES.post.structuredDataStrategy,
@@ -259,14 +298,32 @@ function makePostPage(post, canonicalUrl, siteUrl) {
   };
 }
 
+function inferImageMimeType(imageUrl) {
+  if (typeof imageUrl !== "string") return null;
+  const cleanUrl = imageUrl.split("?")[0].toLowerCase();
+  if (cleanUrl.endsWith(".jpg") || cleanUrl.endsWith(".jpeg")) {
+    return "image/jpeg";
+  }
+  if (cleanUrl.endsWith(".png")) return "image/png";
+  if (cleanUrl.endsWith(".webp")) return "image/webp";
+  if (cleanUrl.endsWith(".gif")) return "image/gif";
+  return null;
+}
+
 export function injectSeoPage(html, page, canonicalUrl) {
+  const robotsContent =
+    page.robots ||
+    (page.indexable === false
+      ? page.classification === SEO_CLASSIFICATION.PUBLIC_NOINDEX
+        ? "noindex, follow"
+        : "noindex, nofollow"
+      : "index, follow");
+  const isHttpsImage =
+    typeof page.image === "string" && page.image.startsWith("https://");
   const metadata = [
     ["name", "description", page.description],
-    [
-      "name",
-      "robots",
-      page.indexable === false ? "noindex, nofollow" : "index, follow",
-    ],
+    ["name", "keywords", page.keywords ?? null],
+    ["name", "robots", robotsContent],
     [
       "property",
       "og:type",
@@ -274,10 +331,26 @@ export function injectSeoPage(html, page, canonicalUrl) {
         ? page.type
         : "website",
     ],
+    ["property", "og:site_name", "LookSphere by Pranav Shilu"],
+    ["property", "og:locale", "en_US"],
+    [
+      "property",
+      "article:published_time",
+      page.type === "article" && page.publishedAt ? page.publishedAt : null,
+    ],
+    [
+      "property",
+      "article:author",
+      page.type === "article" && page.articleAuthor
+        ? page.articleAuthor
+        : null,
+    ],
     ["property", "og:title", page.title],
     ["property", "og:description", page.description],
     ["property", "og:url", canonicalUrl],
     ["property", "og:image", page.image],
+    ["property", "og:image:secure_url", isHttpsImage ? page.image : null],
+    ["property", "og:image:type", inferImageMimeType(page.image)],
     ["property", "og:image:alt", page.imageAlt || page.title],
     [
       "property",
@@ -308,6 +381,7 @@ export function injectSeoPage(html, page, canonicalUrl) {
         : setMeta(result, attribute, name, content);
   }
 
+  result = setMultiMeta(result, "property", "article:tag", page.articleTags);
   result = setCanonical(result, canonicalUrl);
   if (page.structuredData) {
     result = setStructuredData(result, page.structuredData);
@@ -365,10 +439,19 @@ function createSitemapUrlEntry(url, lastmod) {
 }
 
 export function createStaticSitemapXml(siteOrigin) {
+  const whatsNewDates = WHATS_NEW_DATA.map((release) =>
+    getWhatsNewIsoDate(release.date),
+  )
+    .filter(Boolean)
+    .sort();
+  const whatsNewLastmod = whatsNewDates.at(-1) || null;
   const entries = Object.entries(STATIC_PAGES)
     .filter(([, page]) => page.indexable === true)
     .map(([pathname]) =>
-      createSitemapUrlEntry(new URL(pathname, siteOrigin).href),
+      createSitemapUrlEntry(
+        new URL(pathname, siteOrigin).href,
+        pathname === "/whats-new" ? whatsNewLastmod : STATIC_SITEMAP_LASTMOD,
+      ),
     );
   const articleEntries = TECHNICAL_ARTICLES.map((article) =>
     createSitemapUrlEntry(
@@ -534,6 +617,70 @@ function renderTechnicalArticleText(text) {
     .join("");
 }
 
+function makeWhatsNewPage(canonicalUrl, siteOrigin) {
+  const releaseMarkup = WHATS_NEW_DATA.map((release) => {
+    const isoDate = getWhatsNewIsoDate(release.date);
+    const timeMarkup = isoDate
+      ? `<time datetime="${escapeHtml(isoDate)}">${escapeHtml(release.date)}</time>`
+      : `<time>${escapeHtml(release.date)}</time>`;
+    const cardsMarkup = (release.updates || [])
+      .map((update, index) => {
+        const cardId = `${release.id}-${index + 1}`;
+        const label = [update.tag, update.page].filter(Boolean).join(" · ");
+        const linkMarkup = update.link
+          ? `<a href="${escapeHtml(update.link)}" aria-label="${escapeHtml(`Explore ${update.title}`)}">Explore Feature</a>`
+          : "";
+        return [
+          `<section id="${escapeHtml(cardId)}">`,
+          label ? `<p>${escapeHtml(label)}</p>` : "",
+          `<h3>${escapeHtml(update.title)}</h3>`,
+          `<p>${escapeHtml(update.description)}</p>`,
+          linkMarkup,
+          "</section>",
+        ].join("");
+      })
+      .join("");
+
+    return [
+      `<article id="${escapeHtml(release.id)}">`,
+      `<header><h2>${escapeHtml(release.title)}</h2>`,
+      timeMarkup,
+      release.isCritical ? "<p>Critical Security Advisory</p>" : "",
+      `<p>${escapeHtml(release.description)}</p></header>`,
+      cardsMarkup,
+      "</article>",
+    ].join("");
+  }).join("");
+
+  const content = [
+    `<main><header><h1>${escapeHtml(SEO_ROUTES.whatsNew.heading)}</h1>`,
+    `<p>${escapeHtml(SEO_ROUTES.whatsNew.description)}</p>`,
+    `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" /></header>`,
+    releaseMarkup,
+    `<nav aria-label="Related LookSphere pages">`,
+    `<a href="${escapeHtml(SEO_ROUTES.whatsNew.nextAction.href)}">${escapeHtml(SEO_ROUTES.whatsNew.nextAction.label)}</a>`,
+    `<a href="/articles">Technical Articles</a>`,
+    `</nav></main>`,
+  ].join("");
+
+  return {
+    ...SEO_ROUTES.whatsNew,
+    keywords: WHATS_NEW_SEO_TAGS.join(", "),
+    image: new URL("/og-image.jpg", siteOrigin).href,
+    imageAlt: DEFAULT_IMAGE_ALT,
+    imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
+    imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
+    type: "website",
+    structuredData: createWhatsNewStructuredData(
+      WHATS_NEW_DATA,
+      canonicalUrl,
+      SEO_ROUTES.whatsNew.title,
+      SEO_ROUTES.whatsNew.description,
+    ),
+    content,
+  };
+}
+
 function makeTechnicalArticlesIndexPage(canonicalUrl, siteOrigin) {
   const content = [
     `<main><h1>${escapeHtml(SEO_ROUTES.articles.heading)}</h1>`,
@@ -580,17 +727,104 @@ function makeTechnicalArticlesIndexPage(canonicalUrl, siteOrigin) {
 function makeTechnicalArticlePage(article, canonicalUrl, siteOrigin) {
   const title = `${article.title} · LookSphere`;
   const image = new URL("/og-image.jpg", siteOrigin).href;
+  const articleIndex = TECHNICAL_ARTICLES.findIndex(
+    (entry) => entry.id === article.id,
+  );
+  const previousArticle =
+    articleIndex > 0 ? TECHNICAL_ARTICLES[articleIndex - 1] : null;
+  const nextArticle =
+    articleIndex >= 0 && articleIndex < TECHNICAL_ARTICLES.length - 1
+      ? TECHNICAL_ARTICLES[articleIndex + 1]
+      : null;
   const sections = article.sections
-    .map(
-      (section) => [
-        `<section><h2>${escapeHtml(section.heading)}</h2>`,
-        section.paragraphs
-          .map((paragraph) => `<p>${renderTechnicalArticleText(paragraph)}</p>`)
-          .join(""),
+    .map((section) => {
+      const paragraphs = (section.paragraphs || [])
+        .map((paragraph) => {
+          if (typeof paragraph === "string") {
+            return `<p>${renderTechnicalArticleText(paragraph)}</p>`;
+          }
+          if (paragraph.highlight) {
+            const type = paragraph.highlightType || "note";
+            const label = paragraph.label
+              ? `<strong>${escapeHtml(paragraph.label)}:</strong> `
+              : "";
+            return `<p data-highlight="${escapeHtml(type)}">${label}${renderTechnicalArticleText(paragraph.text)}</p>`;
+          }
+          return `<p>${renderTechnicalArticleText(paragraph.text)}</p>`;
+        })
+        .join("");
+      const lists = (section.lists || [])
+        .map((list) => {
+          const tag = list.ordered ? "ol" : "ul";
+          const listTitle = list.title
+            ? `<h3>${escapeHtml(list.title)}</h3>`
+            : "";
+          const items = list.items
+            .map((item) => `<li>${renderTechnicalArticleText(item)}</li>`)
+            .join("");
+          return `${listTitle}<${tag}>${items}</${tag}>`;
+        })
+        .join("");
+      const tables = (section.tables || [])
+        .map((table) => {
+          const caption = table.caption
+            ? `<caption>${escapeHtml(table.caption)}</caption>`
+            : "";
+          const headers = table.headers
+            .map((header) => `<th scope="col">${escapeHtml(header)}</th>`)
+            .join("");
+          const rows = table.rows
+            .map(
+              (row) =>
+                `<tr>${row
+                  .map((cell) => `<td>${renderTechnicalArticleText(cell)}</td>`)
+                  .join("")}</tr>`,
+            )
+            .join("");
+          return `<table>${caption}<thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+        })
+        .join("");
+      const codeBlocks = (section.codeBlocks || [])
+        .map((block) => {
+          const caption = block.label
+            ? `<figcaption>${escapeHtml(block.label)}</figcaption>`
+            : "";
+          const languageClass = block.language
+            ? ` class="language-${escapeHtml(block.language)}"`
+            : "";
+          return `<figure>${caption}<pre><code${languageClass}>${escapeHtml(block.code)}</code></pre></figure>`;
+        })
+        .join("");
+      const sectionOpen = section.highlight
+        ? `<section data-highlight="${escapeHtml(section.highlightType || "note")}">${
+            section.highlightLabel
+              ? `<p><strong>${escapeHtml(section.highlightLabel)}</strong></p>`
+              : ""
+          }`
+        : "<section>";
+      return [
+        `${sectionOpen}<h2>${escapeHtml(section.heading)}</h2>`,
+        paragraphs,
+        lists,
+        tables,
+        codeBlocks,
         "</section>",
-      ].join(""),
-    )
+      ].join("");
+    })
     .join("");
+  const seriesNavigation =
+    previousArticle || nextArticle
+      ? [
+          `<nav aria-label="Article series navigation">`,
+          previousArticle
+            ? `<a href="/articles/${encodeURIComponent(previousArticle.id)}">Previous: ${escapeHtml(previousArticle.title)}</a>`
+            : "",
+          nextArticle
+            ? `<a href="/articles/${encodeURIComponent(nextArticle.id)}">Next: ${escapeHtml(nextArticle.title)}</a>`
+            : "",
+          `</nav>`,
+        ].join("")
+      : "";
   const content = [
     "<main><article>",
     `<header><h1>${escapeHtml(article.title)}</h1>`,
@@ -598,17 +832,32 @@ function makeTechnicalArticlePage(article, canonicalUrl, siteOrigin) {
     `<p>By ${escapeHtml(DEVELOPER_IDENTITY.name)}</p>`,
     `<time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(article.publishedAt)}</time></header>`,
     sections,
+    seriesNavigation,
     `<footer><p>This article is part of the LookSphere project by ${escapeHtml(DEVELOPER_IDENTITY.name)}.</p>`,
     article.relatedLinks?.length
       ? `<nav aria-label="Related LookSphere pages">${article.relatedLinks.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`).join("")}</nav>`
       : "",
-    `<a href="/articles">All technical articles</a></footer>`,
+    `<a href="/articles">All technical articles</a>`,
+    `<nav aria-label="Connect with ${escapeHtml(DEVELOPER_IDENTITY.name)}">`,
+    `<a href="${escapeHtml(DEVELOPER_IDENTITY.linkedInUrl)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`,
+    `<a href="${escapeHtml(DEVELOPER_IDENTITY.githubUrl)}" target="_blank" rel="noopener noreferrer">GitHub</a>`,
+    `</nav></footer>`,
     "</article></main>",
   ].join("");
+
+  const tags = Array.isArray(article.tags)
+    ? article.tags
+        .filter((tag) => typeof tag === "string" && tag.trim())
+        .map((tag) => tag.trim())
+    : [];
 
   return {
     title,
     description: article.description,
+    keywords: tags.length ? tags.join(", ") : null,
+    articleTags: tags,
+    articleAuthor: DEVELOPER_IDENTITY.name,
+    publishedAt: article.publishedAt || null,
     image,
     imageAlt: title,
     imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
@@ -673,7 +922,51 @@ export function createSeoHandler({
       if (route.type === "static") {
         if (route.path === "/articles") {
           page = makeTechnicalArticlesIndexPage(canonicalUrl, siteOrigin);
+        } else if (route.path === "/whats-new") {
+          page = makeWhatsNewPage(canonicalUrl, siteOrigin);
         } else {
+          const sectionList =
+            route.path === "/faq"
+              ? SEO_FAQ_ITEMS.map(
+                  (item) =>
+                    `<section><h2>${escapeHtml(item.q)}</h2><p>${escapeHtml(item.a)}</p></section>`,
+                ).join("")
+              : (SEO_STATIC_CONTENT[route.path] || [])
+                  .map((section) => {
+                    const paragraphs = (section.paragraphs || [])
+                      .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
+                      .join("");
+                    const list = section.items?.length
+                      ? `<ul>${section.items
+                          .map((item) => `<li>${escapeHtml(item)}</li>`)
+                          .join("")}</ul>`
+                      : "";
+                    return `<section><h2>${escapeHtml(section.heading)}</h2>${paragraphs}${list}</section>`;
+                  })
+                  .join("");
+          const structuredData =
+            route.path === "/"
+              ? undefined
+              : route.path === "/faq"
+                ? createFaqStructuredData(
+                    SEO_FAQ_ITEMS,
+                    canonicalUrl,
+                    route.page.title,
+                    route.page.description,
+                  )
+                : route.path === "/about-us"
+                  ? createAboutPageStructuredData(
+                      canonicalUrl,
+                      route.page.title,
+                      route.page.description,
+                    )
+                  : {
+                      "@context": "https://schema.org",
+                      "@type": "WebPage",
+                      name: route.page.title,
+                      description: route.page.description,
+                      url: canonicalUrl,
+                    };
           page = {
             ...route.page,
             image: new URL("/og-image.jpg", siteOrigin).href,
@@ -681,20 +974,12 @@ export function createSeoHandler({
             imageWidth: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width,
             imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
             type: "website",
-            structuredData:
-              route.path === "/"
-                ? undefined
-                : {
-                    "@context": "https://schema.org",
-                    "@type": "WebPage",
-                    name: route.page.title,
-                    description: route.page.description,
-                    url: canonicalUrl,
-                  },
+            structuredData,
             content: [
               `<main><h1>${escapeHtml(route.page.heading)}</h1>`,
               `<p>${escapeHtml(route.page.description)}</p>`,
               `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`,
+              sectionList,
               `<nav aria-label="Related LookSphere pages">`,
               `<a href="${escapeHtml(route.page.nextAction?.href || "/")}">${escapeHtml(route.page.nextAction?.label || "Explore LookSphere")}</a>`,
               `<a href="${route.path === "/about-us" ? "/articles" : "/about-us"}">${route.path === "/about-us" ? "Technical Articles" : "About LookSphere"}</a>`,
@@ -726,6 +1011,7 @@ export function createSeoHandler({
                   imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
                   type: "website",
                   indexable: false,
+                  robots: "noindex, follow",
                   structuredData: {
                     "@context": "https://schema.org",
                     "@type": "WebPage",
@@ -768,6 +1054,7 @@ export function createSeoHandler({
                     imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
                     type: "profile",
                     indexable: false,
+                    robots: "noindex, follow",
                     structuredData: {
                       "@context": "https://schema.org",
                       "@type": "WebPage",
@@ -808,6 +1095,7 @@ export function createSeoHandler({
                     imageHeight: DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height,
                     type: "article",
                     indexable: false,
+                    robots: "noindex, follow",
                     structuredData: {
                       "@context": "https://schema.org",
                       "@type": "WebPage",

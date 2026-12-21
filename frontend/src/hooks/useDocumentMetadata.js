@@ -6,10 +6,13 @@ import {
   createRouteStructuredData,
   resolveMetadataImage,
 } from "../utils/seoMetadata.js";
-import { shouldNoindexRoute } from "../utils/seoRoutes.js";
+import {
+  SEO_CLASSIFICATION,
+  shouldNoindexRoute,
+} from "../utils/seoRoutes.js";
+import { HOME_DESCRIPTION } from "../utils/seoPageContent.js";
 
-const DEFAULT_DESCRIPTION =
-  "LookSphere is a next-gen social media platform by Pranav Shilu. Share photos, videos, connect with creators, and explore trending content. LookSphere by Pranav Shilu.";
+const DEFAULT_DESCRIPTION = HOME_DESCRIPTION;
 const DEFAULT_IMAGE_ALT = "LookSphere social media platform by Pranav Shilu";
 
 export default function useDocumentMetadata(
@@ -29,8 +32,35 @@ export default function useDocumentMetadata(
     imageAlt = DEFAULT_IMAGE_ALT,
     openGraphType = "website",
     twitterCard = "summary_large_image",
+    fullTitle = false,
+    keywords,
+    articleTags,
+    articleAuthor,
+    publishedTime,
     structuredData,
   } = options;
+  const keywordsContent = Array.isArray(keywords)
+    ? keywords
+        .filter((item) => typeof item === "string" && item.trim())
+        .map((item) => item.trim())
+        .join(", ") || null
+    : typeof keywords === "string" && keywords.trim()
+      ? keywords.trim()
+      : null;
+  const articleTagsKey = Array.isArray(articleTags)
+    ? articleTags
+        .filter((item) => typeof item === "string" && item.trim())
+        .map((item) => item.trim())
+        .join("\0")
+    : "";
+  const normalizedPublishedTime =
+    typeof publishedTime === "string" && publishedTime.trim()
+      ? publishedTime.trim()
+      : null;
+  const normalizedArticleAuthor =
+    typeof articleAuthor === "string" && articleAuthor.trim()
+      ? articleAuthor.trim()
+      : null;
   const imageWidth =
     options.imageWidth ??
     (image ? null : DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width);
@@ -42,16 +72,20 @@ export default function useDocumentMetadata(
       structuredData ??
       createRouteStructuredData(
         routeSeo,
-        title ? `${title} · LookSphere` : "LookSphere",
+        title ? (fullTitle ? title : `${title} · LookSphere`) : "LookSphere",
         description || `Explore ${title || "pages"} on LookSphere.`,
         getCanonicalUrl(window.location),
       ),
-    [description, routeSeo, structuredData, title],
+    [description, fullTitle, routeSeo, structuredData, title],
   );
 
   useEffect(() => {
     const originalTitle = document.title;
-    const finalTitle = title ? `${title} · LookSphere` : "LookSphere";
+    const finalTitle = title
+      ? fullTitle
+        ? title
+        : `${title} · LookSphere`
+      : "LookSphere";
     const finalDescription =
       description || `Explore ${title || "pages"} on LookSphere.`;
     const canonicalUrl = getCanonicalUrl(window.location);
@@ -92,6 +126,17 @@ export default function useDocumentMetadata(
       return { element, created, originalValue };
     };
 
+    const isHttpsImage = imageUrl.startsWith("https://");
+    const cleanImageUrl = imageUrl.split("?")[0].toLowerCase();
+    const imageMimeType = cleanImageUrl.endsWith(".jpg") || cleanImageUrl.endsWith(".jpeg")
+      ? "image/jpeg"
+      : cleanImageUrl.endsWith(".png")
+        ? "image/png"
+        : cleanImageUrl.endsWith(".webp")
+          ? "image/webp"
+          : cleanImageUrl.endsWith(".gif")
+            ? "image/gif"
+            : null;
     const metadataTags = [
       updateTag(
         'meta[name="description"]',
@@ -99,18 +144,35 @@ export default function useDocumentMetadata(
         "description",
         finalDescription,
       ),
+      updateTag('meta[name="keywords"]', "name", "keywords", keywordsContent),
       updateTag('meta[name="author"]', "name", "author", "Pranav Shilu"),
       updateTag(
         'meta[name="robots"]',
         "name",
         "robots",
-        shouldNoindex ? "noindex, nofollow" : "index, follow",
+        shouldNoindex
+          ? routeSeo?.classification === SEO_CLASSIFICATION.PUBLIC_NOINDEX
+            ? "noindex, follow"
+            : "noindex, nofollow"
+          : "index, follow",
       ),
       updateTag(
         'meta[property="og:type"]',
         "property",
         "og:type",
         openGraphType,
+      ),
+      updateTag(
+        'meta[property="article:published_time"]',
+        "property",
+        "article:published_time",
+        normalizedPublishedTime,
+      ),
+      updateTag(
+        'meta[property="article:author"]',
+        "property",
+        "article:author",
+        openGraphType === "article" ? normalizedArticleAuthor : null,
       ),
       updateTag(
         'meta[property="og:title"]',
@@ -130,6 +192,7 @@ export default function useDocumentMetadata(
         "og:site_name",
         "LookSphere by Pranav Shilu",
       ),
+      updateTag('meta[property="og:locale"]', "property", "og:locale", "en_US"),
       updateTag(
         'meta[property="og:url"]',
         "property",
@@ -141,6 +204,18 @@ export default function useDocumentMetadata(
         "property",
         "og:image",
         imageUrl,
+      ),
+      updateTag(
+        'meta[property="og:image:secure_url"]',
+        "property",
+        "og:image:secure_url",
+        isHttpsImage ? imageUrl : null,
+      ),
+      updateTag(
+        'meta[property="og:image:type"]',
+        "property",
+        "og:image:type",
+        imageMimeType,
       ),
       updateTag(
         'meta[property="og:image:alt"]',
@@ -197,6 +272,24 @@ export default function useDocumentMetadata(
         imageAlt,
       ),
     ];
+
+    const existingArticleTagElements = Array.from(
+      document.querySelectorAll('meta[property="article:tag"]'),
+    ).map((element) => ({
+      element,
+      parent: element.parentNode,
+      nextSibling: element.nextSibling,
+    }));
+    existingArticleTagElements.forEach(({ element }) => element.remove());
+    const createdArticleTagElements = (
+      articleTagsKey ? articleTagsKey.split("\0") : []
+    ).map((tag) => {
+      const element = document.createElement("meta");
+      element.setAttribute("property", "article:tag");
+      element.setAttribute("content", tag);
+      document.head.appendChild(element);
+      return element;
+    });
 
     const canonicalLinks = document.querySelectorAll('link[rel="canonical"]');
     let canonicalLink = canonicalLinks[0];
@@ -269,6 +362,14 @@ export default function useDocumentMetadata(
         },
       );
 
+      createdArticleTagElements.forEach((element) => element.remove());
+      existingArticleTagElements.forEach(({ element, parent, nextSibling }) => {
+        parent.insertBefore(
+          element,
+          nextSibling?.parentNode === parent ? nextSibling : null,
+        );
+      });
+
       if (canonicalCreated) {
         canonicalLink.remove();
       } else if (originalCanonical === null) {
@@ -304,6 +405,11 @@ export default function useDocumentMetadata(
     imageAlt,
     openGraphType,
     twitterCard,
+    fullTitle,
+    keywordsContent,
+    articleTagsKey,
+    normalizedArticleAuthor,
+    normalizedPublishedTime,
     imageWidth,
     imageHeight,
     routeStructuredData,

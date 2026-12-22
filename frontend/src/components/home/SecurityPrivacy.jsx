@@ -1,4 +1,5 @@
-import { Shield, Layers } from "lucide-react";
+import { Shield, Layers, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { securityFeatures } from "../../utils/HomeStaticData";
 import { CARD_HOVER, GLASS_SHADOW } from "../../utils/styles";
 import {
@@ -54,6 +55,16 @@ export default function SecurityPrivacy() {
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-10 justify-center text-sm flex">
+        <Link
+          to="/articles/looksphere-security-and-privacy"
+          className="gap-1.5 font-semibold text-(--primary-500) inline-flex items-center no-underline hover:underline"
+        >
+          <span>Read Security and Privacy Trade-Offs Inside LookSphere</span>
+          <ArrowRight size={14} />
+        </Link>
       </div>
     </div>
   );

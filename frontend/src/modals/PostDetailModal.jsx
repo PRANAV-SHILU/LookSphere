@@ -628,6 +628,10 @@ export default function PostDetailModal({
                       key={post?._id}
                       post={{
                         ...post,
+                        userId:
+                          postAuthor && typeof post?.userId !== "object"
+                            ? postAuthor
+                            : post?.userId,
                         counts: {
                           ...post?.counts,
                           impression: impressionCount,

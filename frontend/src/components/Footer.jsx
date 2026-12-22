@@ -60,9 +60,9 @@ export default function Footer() {
           <nav aria-label="Footer navigation" className="grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-4">
             {/* Group 1: Navigation/Account */}
             <div className="flex flex-col gap-3">
-              <h3 className="font-bold text-(--text-primary) text-lg mb-2">
+              <h2 className="font-bold text-(--text-primary) text-lg mb-2">
                 Account
-              </h3>
+              </h2>
               <NavLink
                 to="/"
                 className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
@@ -112,9 +112,9 @@ export default function Footer() {
 
             {/* Group 2: Explore */}
             <div className="flex flex-col gap-3">
-              <h3 className="font-bold text-(--text-primary) text-lg mb-2">
+              <h2 className="font-bold text-(--text-primary) text-lg mb-2">
                 Explore
-              </h3>
+              </h2>
               <NavLink
                 to="/feed"
                 className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
@@ -144,9 +144,9 @@ export default function Footer() {
 
             {/* Group 3: Legal */}
             <div className="flex flex-col gap-3">
-              <h3 className="font-bold text-(--text-primary) text-lg mb-2">
+              <h2 className="font-bold text-(--text-primary) text-lg mb-2">
                 Support & Legal
-              </h3>
+              </h2>
               <NavLink
                 to="/faq"
                 className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm"
@@ -176,9 +176,9 @@ export default function Footer() {
 
             {/* Group 4: Updates */}
             <div className="flex flex-col gap-3">
-              <h3 className="font-bold text-(--text-primary) text-lg mb-2">
+              <h2 className="font-bold text-(--text-primary) text-lg mb-2">
                 Updates
-              </h3>
+              </h2>
               <NavLink
                 to="/whats-new"
                 className="text-(--text-secondary) hover:text-(--primary-500) transition-colors text-sm flex items-center gap-2 w-fit"

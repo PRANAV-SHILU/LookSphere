@@ -18,6 +18,7 @@ import {
   invalidateInteractionsCache,
 } from "../../utils/interactionUtils";
 import InteractionsListModal from "../../modals/InteractionsListModal";
+import { getShareUrl, shareLink } from "../../utils/shareLink.js";
 
 const PostInteractions = ({ post, onMaximize, onInteraction }) => {
   const [isCopied, setIsCopied] = useState(false);
@@ -265,18 +266,44 @@ const PostInteractions = ({ post, onMaximize, onInteraction }) => {
             </span>
           </button>
 
-          {/* Share (Copy Link) */}
+          {/* Share Link */}
           <button
             className="flex-col gap-1 bg-transparent border-none flex items-center cursor-pointer group active:scale-90 transition-transform duration-200"
-            onClick={() => {
-              const baseUrl =
-                window.location.origin || import.meta.env.VITE_FRONTEND_URL;
-              navigator.clipboard.writeText(`${baseUrl}/posts/${post?._id}`);
-              setIsCopied(true);
-              toast.success("Post link copied to clipboard!");
-              setTimeout(() => setIsCopied(false), 3000);
+            onClick={async () => {
+              const postUrl = getShareUrl(`/posts/${post?._id}`);
+              const authorUsername =
+                (typeof post?.userId === "object" && post?.userId?.username) ||
+                (typeof post?.author === "object" && post?.author?.username) ||
+                (typeof post?.user === "object" && post?.user?.username) ||
+                (typeof post?.owner === "object" && post?.owner?.username) ||
+                "";
+              const authorHandle = authorUsername ? `@${authorUsername}` : null;
+              const rawCaption = post?.caption?.trim() || "";
+              const shortDescription =
+                rawCaption.length > 100
+                  ? `${rawCaption.slice(0, 97).trimEnd()}...`
+                  : rawCaption;
+              const shareTitle = authorHandle
+                ? `LookSphere post by ${authorHandle}`
+                : "LookSphere post";
+              const shareText = shortDescription
+                ? `${shareTitle}: ${shortDescription}`
+                : shareTitle;
+              const result = await shareLink({
+                title: shareTitle,
+                text: shareText,
+                url: postUrl,
+              });
+
+              if (result === "copied") {
+                setIsCopied(true);
+                toast.success("Post link copied to clipboard!");
+                setTimeout(() => setIsCopied(false), 3000);
+              } else if (result === "failed") {
+                toast.error("Failed to copy post link.");
+              }
             }}
-            title="Copy link"
+            title="Share post"
           >
             <div className="gap-1.5 flex items-center">
               {isCopied ? (

@@ -166,7 +166,7 @@ export const FAQ_CATEGORIES = [
     questions: [
       {
         q: "How do I protect my privacy?",
-        a: "We prioritize your privacy. LookSphere never exposes your sensitive info—our backend strictly strips out hashed passwords before sending data. We also enforce strict CORS origin policies to block unauthorized websites from accessing the API.",
+        a: "We prioritize your privacy. LookSphere does not track your location or request GPS permissions, and never exposes your sensitive info—our backend strictly strips out hashed passwords before sending data. We also enforce strict CORS origin policies to block unauthorized websites from accessing the API.",
       },
       {
         q: "Are my login sessions secure?",

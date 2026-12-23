@@ -22,6 +22,7 @@ import UploadMediaModal from "../modals/UploadMediaModal";
 import PostDetailModal from "../modals/PostDetailModal";
 import ImageModal from "../modals/ImageModal";
 import { trackPostImpression } from "../services/postService";
+import { getShareUrl, shareLink } from "../utils/shareLink.js";
 import {
   syncPostInteraction,
   applyPostInteraction,
@@ -254,18 +255,21 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
   const { startUpload } = useUploads();
   const revalidator = useRevalidator();
 
-  const handleCopyProfileLink = () => {
-    const profileUrl = `${window.location.origin}/profile/${user.username}`;
-    navigator.clipboard
-      .writeText(profileUrl)
-      .then(() => {
-        setLinkCopied(true);
-        toast.success("Profile link copied to clipboard!");
-        setTimeout(() => setLinkCopied(false), 2000);
-      })
-      .catch(() => {
-        toast.error("Failed to copy profile link.");
-      });
+  const handleCopyProfileLink = async () => {
+    const profileUrl = getShareUrl(`/profile/${user.username}`);
+    const result = await shareLink({
+      title: `${user.fullName || user.username} on LookSphere`,
+      text: `Check out @${user.username}'s profile on LookSphere.`,
+      url: profileUrl,
+    });
+
+    if (result === "copied") {
+      setLinkCopied(true);
+      toast.success("Profile link copied to clipboard!");
+      setTimeout(() => setLinkCopied(false), 2000);
+    } else if (result === "failed") {
+      toast.error("Failed to copy profile link.");
+    }
   };
 
   const handleTriggerUpload = (type) => {
@@ -503,7 +507,7 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
                     ? "var(--success, #22c55e)"
                     : "var(--primary-500)",
                 }}
-                title={linkCopied ? "Copied!" : "Copy profile link"}
+                title={linkCopied ? "Copied!" : "Share profile link"}
               >
                 {linkCopied ? <Check size={18} /> : <LinkIcon size={18} />}
               </button>
@@ -568,7 +572,7 @@ function ProfileContent({ data, username, isLoadingPosts = false }) {
                       ? "var(--success, #22c55e)"
                       : "var(--primary-500)",
                   }}
-                  title={linkCopied ? "Copied!" : "Copy profile link"}
+                  title={linkCopied ? "Copied!" : "Share profile link"}
                 >
                   {linkCopied ? <Check size={16} /> : <LinkIcon size={16} />}
                 </button>

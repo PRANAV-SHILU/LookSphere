@@ -66,9 +66,9 @@ export function SectionHeading({ icon: Icon, title, subtitle, badge }) {
           {badge}
         </div>
       )}
-      <div className="mb-4 text-3xl font-bold hero-text xsm:text-4xl sm:text-5xl md:text-5xl lg:text-6xl 3xl:text-7xl 4xl:text-8xl">
+      <h2 className="mb-4 text-3xl font-bold hero-text xsm:text-4xl sm:text-5xl md:text-5xl lg:text-6xl 3xl:text-7xl 4xl:text-8xl">
         {title}
-      </div>
+      </h2>
       {subtitle && (
         <div className="text-sm text-(--text-muted) mx-auto xsm:text-base sm:text-lg md:text-xl 3xl:text-2xl">
           {subtitle}

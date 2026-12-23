@@ -14,6 +14,7 @@ import ActivityFeed from "../components/home/ActivityFeed";
 import ReleasesAndVision from "../components/home/ReleasesAndVision";
 import SupportAndPolicies from "../components/home/SupportAndPolicies";
 import TechStack from "../components/home/TechStack";
+import FeaturedArticles from "../components/home/FeaturedArticles";
 import CTASection from "../components/home/CTASection";
 
 export default function Home() {
@@ -43,6 +44,7 @@ export default function Home() {
 
         <TechStack />
         <SecurityPrivacy />
+        <FeaturedArticles />
         <SupportAndPolicies />
 
         <CTASection user={user} />

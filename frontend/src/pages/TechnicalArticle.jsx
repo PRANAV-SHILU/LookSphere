@@ -1,6 +1,14 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Info, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Info,
+  Share2,
+  ShieldCheck,
+} from "lucide-react";
+import { toast } from "react-toastify";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { BackButton } from "../shared-components/shared-components";
 import { DEVELOPER_IDENTITY } from "../utils/developerIdentity.js";
@@ -13,6 +21,7 @@ import {
   getTechnicalArticleTextParts,
   TECHNICAL_ARTICLES,
 } from "../utils/technicalArticles.js";
+import { getShareUrl, shareLink } from "../utils/shareLink.js";
 
 const HIGHLIGHT_VARIANTS = Object.freeze({
   privacy: {
@@ -43,6 +52,37 @@ export default function TechnicalArticle() {
   const { id } = useParams();
   const article = getTechnicalArticle(id);
   const canonicalUrl = getCanonicalUrl(window.location);
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleShare = async () => {
+    if (!article) return;
+
+    const result = await shareLink({
+      title: article.title,
+      text: article.title,
+      url: getShareUrl(`/articles/${article.id}`),
+    });
+
+    if (result === "copied") {
+      setCopied(true);
+      toast.success("Article link copied to clipboard!");
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    } else if (result === "failed") {
+      toast.error("Failed to copy article link.");
+    }
+  };
   const structuredData = useMemo(
     () =>
       article
@@ -72,7 +112,7 @@ export default function TechnicalArticle() {
 
   if (!article) {
     return (
-      <main className="mx-auto my-12 w-full max-w-full overflow-hidden">
+      <main className="my-12 mx-auto w-full max-w-full overflow-hidden">
         <div className="mb-6">
           <BackButton to="/articles" label="Back to Articles" />
         </div>
@@ -84,7 +124,7 @@ export default function TechnicalArticle() {
         </p>
         <Link
           to="/articles"
-          className="mt-5 inline-block font-semibold text-(--primary-500) hover:underline"
+          className="mt-5 font-semibold text-(--primary-500) inline-block hover:underline"
         >
           Browse technical articles
         </Link>
@@ -118,10 +158,10 @@ export default function TechnicalArticle() {
     );
 
   return (
-    <main className="mx-auto mb-8 w-full max-w-full overflow-hidden">
-      <article className="rounded-2xl border border-(--border-normal) bg-(--surface-card) px-3 xsm:px-4 py-8 md:p-8 lg:p-10">
-        <header className="border-b border-(--border-normal) pb-6">
-          <div className="mb-3 flex items-center justify-between gap-3">
+    <main className="mb-8 mx-auto w-full max-w-full overflow-hidden">
+      <article className="px-3 py-8 rounded-2xl border border-(--border-normal) bg-(--surface-card) xsm:px-4 md:p-8 lg:p-10">
+        <header className="pb-6 border-b border-(--border-normal)">
+          <div className="mb-3 gap-3 justify-between flex items-end">
             <p className="text-sm text-(--text-muted)">
               <time dateTime={article.publishedAt}>
                 {new Date(`${article.publishedAt}T00:00:00`).toLocaleDateString(
@@ -130,7 +170,18 @@ export default function TechnicalArticle() {
                 )}
               </time>
             </p>
-            <BackButton to="/articles" label="Back to Articles" />
+            <div className="flex-col gap-4 flex items-end">
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label={copied ? "Article link copied" : "Share article"}
+                className="gap-1.5 p-0 border-none bg-transparent text-sm font-semibold text-(--text-secondary) inline-flex cursor-pointer items-center transition-colors hover:text-(--primary-500) focus:text-(--primary-500) focus:outline-none"
+              >
+                {copied ? <Check size={15} /> : <Share2 size={15} />}
+                {copied ? "Copied" : "Share"}
+              </button>
+              <BackButton to="/articles" label="Back to Articles" />
+            </div>
           </div>
           <h1
             className="mt-5 text-3xl font-extrabold leading-tight sm:text-4xl"
@@ -138,10 +189,10 @@ export default function TechnicalArticle() {
           >
             {article.title}
           </h1>
-          <p className="mt-4 leading-relaxed text-(--text-secondary)">
+          <p className="mt-4 text-(--text-secondary) leading-relaxed">
             {renderArticleText(article.intro)}
           </p>
-          <div className="mt-4 flex items-center justify-between gap-3 text-sm text-(--text-secondary)">
+          <div className="mt-4 gap-3 justify-between text-sm text-(--text-secondary) flex items-center">
             <p>
               By{" "}
               <span className="font-semibold text-(--primary-500)">
@@ -156,7 +207,7 @@ export default function TechnicalArticle() {
           </div>
         </header>
 
-        <div className="space-y-8 py-7">
+        <div className="py-7 space-y-8">
           {article.sections.map((section) => {
             const sectionVariant = section.highlight
               ? getHighlightVariant(section.highlightType)
@@ -185,7 +236,7 @@ export default function TechnicalArticle() {
                 {section.heading}
               </h2>
               {section.paragraphs?.length ? (
-                <div className="mt-3 space-y-4 leading-relaxed text-(--text-secondary)">
+                <div className="mt-3 text-(--text-secondary) space-y-4 leading-relaxed">
                   {section.paragraphs.map((paragraph) => {
                     if (typeof paragraph === "string") {
                       return (
@@ -253,7 +304,7 @@ export default function TechnicalArticle() {
                 >
                   <table className="w-full min-w-120 border-collapse text-left text-sm">
                     {table.caption ? (
-                      <caption className="border-b border-(--border-normal) bg-(--surface-hover)/30 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
+                      <caption className="px-4 py-2.5 border-b border-(--border-normal) bg-(--surface-hover)/30 text-left text-xs font-semibold text-(--text-muted) uppercase tracking-wider">
                         {table.caption}
                       </caption>
                     ) : null}
@@ -296,18 +347,18 @@ export default function TechnicalArticle() {
                   className="mt-5 overflow-hidden rounded-xl border border-(--border-normal) bg-slate-950 text-slate-100"
                 >
                   {(block.label || block.language) && (
-                    <figcaption className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/5 px-4 py-2 text-xs text-slate-300">
+                    <figcaption className="gap-3 px-4 py-2 justify-between border-b border-white/10 bg-white/5 text-xs text-slate-300 flex items-center">
                       <span className="font-medium">
                         {block.label || "Code example"}
                       </span>
                       {block.language ? (
-                        <span className="uppercase tracking-wider text-slate-400">
+                        <span className="text-slate-400 uppercase tracking-wider">
                           {block.language}
                         </span>
                       ) : null}
                     </figcaption>
                   )}
-                  <pre className="overflow-x-auto p-4 text-xs leading-relaxed sm:text-sm">
+                  <pre className="p-4 overflow-x-auto text-xs leading-relaxed sm:text-sm">
                     <code
                       className={
                         block.language ? `language-${block.language}` : undefined
@@ -326,14 +377,14 @@ export default function TechnicalArticle() {
         {previousArticle || nextArticle ? (
           <nav
             aria-label="Article series navigation"
-            className="grid gap-3 border-t border-(--border-normal) py-6 sm:grid-cols-2"
+            className="grid gap-3 py-6 border-t border-(--border-normal) sm:grid-cols-2"
           >
             {previousArticle ? (
               <Link
                 to={`/articles/${previousArticle.id}`}
-                className="group flex flex-col rounded-xl border border-(--border-normal) p-4 no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:bg-(--surface-hover)/30 hover:outline-(--primary-500)"
+                className="flex-col p-4 rounded-xl border border-(--border-normal) group flex no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:bg-(--surface-hover)/30 hover:outline-(--primary-500)"
               >
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-(--text-muted)">
+                <span className="gap-1.5 text-xs font-medium text-(--text-muted) inline-flex items-center uppercase tracking-wider">
                   <ArrowLeft
                     size={14}
                     className="transition-transform group-hover:-translate-x-0.5"
@@ -350,9 +401,9 @@ export default function TechnicalArticle() {
             {nextArticle ? (
               <Link
                 to={`/articles/${nextArticle.id}`}
-                className="group flex flex-col rounded-xl border border-(--border-normal) p-4 text-left no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:bg-(--surface-hover)/30 hover:outline-(--primary-500) sm:items-end sm:text-right"
+                className="flex-col p-4 rounded-xl border border-(--border-normal) text-left group flex no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:bg-(--surface-hover)/30 hover:outline-(--primary-500) sm:items-end sm:text-right"
               >
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-(--text-muted)">
+                <span className="gap-1.5 text-xs font-medium text-(--text-muted) inline-flex items-center uppercase tracking-wider">
                   Next Article
                   <ArrowRight
                     size={14}
@@ -367,8 +418,8 @@ export default function TechnicalArticle() {
           </nav>
         ) : null}
 
-        <footer className="border-t border-(--border-normal) pt-6">
-          <p className="leading-relaxed text-(--text-secondary)">
+        <footer className="pt-6 border-t border-(--border-normal)">
+          <p className="text-(--text-secondary) leading-relaxed">
             This article is part of the LookSphere project by{" "}
             <span className="font-semibold text-(--primary-500)">
               {DEVELOPER_IDENTITY.name}
@@ -378,7 +429,7 @@ export default function TechnicalArticle() {
           {article.relatedLinks?.length ? (
             <nav
               aria-label="Related LookSphere pages"
-              className="mt-4 flex flex-wrap gap-x-5 gap-y-2"
+              className="flex-wrap mt-4 gap-x-5 gap-y-2 flex"
             >
               {article.relatedLinks.map((link) => (
                 <Link
@@ -391,16 +442,16 @@ export default function TechnicalArticle() {
               ))}
             </nav>
           ) : null}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+          <div className="flex-wrap mt-4 gap-x-5 gap-y-2 justify-between flex items-center">
             <Link
               to="/articles"
-              className="inline-block font-semibold text-(--primary-500) hover:underline"
+              className="font-semibold text-(--primary-500) inline-block hover:underline"
             >
               All technical articles
             </Link>
             <nav
               aria-label={`Connect with ${DEVELOPER_IDENTITY.name}`}
-              className="flex flex-wrap items-center gap-x-5 gap-y-2"
+              className="flex-wrap gap-x-5 gap-y-2 flex items-center"
             >
               <a
                 href={DEVELOPER_IDENTITY.linkedInUrl}

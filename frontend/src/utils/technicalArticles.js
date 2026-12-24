@@ -79,6 +79,367 @@ export const TECHNICAL_ARTICLES = Object.freeze([
     ],
   },
   {
+    id: "looksphere-mern-architecture",
+    title: "LookSphere Architecture: React, Express, and MongoDB",
+    description:
+      "Inside LookSphere's full-stack architecture: React 19 routes/loaders, modular Express 5 API routes, 4 Mongoose 9 models, and Cloudinary media storage.",
+    publishedAt: "2027-01-01",
+    readingTimeMinutes: 2,
+    tags: [
+      "LookSphere",
+      "Pranav Shilu",
+      "LookSphere by Pranav Shilu",
+      "MERN Stack",
+      "Express API",
+      "MongoDB",
+    ],
+    intro:
+      "A clear architecture matters more than a flashy diagram. LookSphere runs a decoupled MERN stack—pairing a React 19 and Vite frontend with an Express 5 REST API and MongoDB data persisted through Mongoose 9—with explicit boundaries so each layer owns one well-defined job.",
+    sections: [
+      {
+        heading: "Layer responsibilities across client, API, and database",
+        tables: [
+          {
+            caption: "LookSphere System Boundaries",
+            headers: ["Layer", "Key Modules / Packages", "Primary Responsibility"],
+            rows: [
+              ["Client Shell", "React 19, Vite 7, React Router 7, Tailwind CSS 4", "Renders lazy and static core pages, theme state, skeletons, and ErrorBoundary"],
+              ["Route Data Layer", "loaders/ and actions/ in router.jsx", "Colocates data fetching and form mutations with route definitions"],
+              ["Edge SEO Layer", "frontend/api/seo.js + vercel.json", "Serves crawlable metadata, JSON-LD, and XML sitemaps before hydration"],
+              ["REST API", "Express 5, compression, cors, express-validator", "Mediates auth, input validation, error sanitization, and response compression"],
+              ["Persistence", "MongoDB + Mongoose 9", "Stores documents, indexes, and relational references cleanly"],
+              ["Media Storage", "Multer + Cloudinary SDK", "Accepts multipart uploads and serves optimized CDN images and videos"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Backend modules grounded in the repository",
+        paragraphs: [
+          "Separating routes from models keeps backend changes predictable as LookSphere grows. Requests flow through modular Express route modules backed by four Mongoose models.",
+        ],
+        lists: [
+          {
+            title: "Core Express route modules (Backend/src/routes)",
+            items: [
+              "auth.routes.js — registration, login, and authentication endpoints.",
+              "user.routes.js — profiles, creator discovery, and account settings.",
+              "post.routes.js — media post feeds, details, uploads, and sitemap feed endpoints.",
+              "interaction.route.js — Sparks, Reshares, Archives, and engagement lists.",
+              "contact.route.js — categorized support inquiries and user ticket tracking.",
+            ],
+          },
+          {
+            title: "Four Mongoose models (Backend/src/models)",
+            items: [
+              "users.model.js — account credentials (hashed) and profile metadata.",
+              "posts.model.js — media URLs, captions, alt text, and author references.",
+              "interaction.model.js — Spark, Reshare, and Archive relationships.",
+              "contact.model.js — support categories, attachments, and inquiry responses.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Performance choices inside the frontend router",
+        paragraphs: [
+          "Inside router.jsx, LookSphere balances initial bundle size with perceived stability: secondary pages (Home, Settings, Edit Profile, Technical Articles) load lazily via React.lazy and Suspense, while high-frequency core discovery views (Creators, Feed, Explore, My Inquiries) import statically to avoid layout shifts or missing headers during hard refreshes.",
+          "Combined with HTTP compression and explicit API boundaries, these pragmatic choices let Pranav Shilu maintain LookSphere cleanly without introducing unnecessary microservice complexity.",
+        ],
+      },
+    ],
+    relatedLinks: [
+      {
+        label: "Route-Specific SEO for React & Vite",
+        href: "/articles/route-specific-seo-for-react",
+      },
+      {
+        label: "Security and Privacy Trade-Offs",
+        href: "/articles/looksphere-security-and-privacy",
+      },
+      { label: "About LookSphere", href: "/about-us" },
+    ],
+  },
+  {
+    id: "from-secureauth-to-looksphere",
+    title: "From SecureAuth to LookSphere: Growing a Learning Project",
+    description:
+      "How Pranav Shilu evolved SecureAuth—a React and JSON-server learning app—into LookSphere, a full-stack social platform built with React, Express, and MongoDB.",
+    publishedAt: "2027-01-01",
+    readingTimeMinutes: 2,
+    tags: [
+      "LookSphere",
+      "Pranav Shilu",
+      "LookSphere by Pranav Shilu",
+      "SecureAuth",
+      "React Learning Project",
+      "Full-Stack Evolution",
+    ],
+    intro:
+      "Real-world engineering growth rarely starts with a huge architecture diagram. Pranav Shilu first built SecureAuth as a standalone React authentication app backed by JSON-server to learn React fundamentals—and later upgraded that foundation into LookSphere after learning Node.js, Express, MongoDB, and Mongoose.",
+    sections: [
+      {
+        heading: "Comparing the two stages side by side",
+        tables: [
+          {
+            caption: "Evolution from SecureAuth to LookSphere",
+            headers: ["Dimension", "Stage 1: SecureAuth", "Stage 2: LookSphere"],
+            rows: [
+              ["Primary Goal", "Practice React fundamentals and auth forms", "Apply end-to-end full-stack engineering in a daily-use app"],
+              ["Frontend", "React standalone client", "React 19, Vite 7, React Router 7, Tailwind CSS 4"],
+              ["Backend API", "JSON-server mock API hosted on Render", "Custom Node.js & Express 5 REST API"],
+              ["Persistence", "Flat JSON file storage", "MongoDB database with 4 Mongoose 9 models"],
+              ["Security", "Basic practice auth flow", "bcrypt (12 rounds), JWT bearer auth, dual-layer validation"],
+              ["Product Scope", "Sign-up and login screens", "Media feeds, Sparks, Reshares, Archives, uploads, support desk, SEO"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Why upgrading beat starting over from scratch",
+        paragraphs: [
+          "Turning a familiar learning app into a social platform created immediate feedback loops. Every new concept—file uploads through Multer and Cloudinary, cross-tab state synchronization, offline error resilience, and request-time SEO on Vercel—solved a concrete problem inside an app people actually click through.",
+          "As Pranav Shilu likes to summarize it on the About page: building something used every day is one of the best ways to turn abstract documentation into lasting engineering judgment.",
+        ],
+      },
+      {
+        heading: "Connected features reinforce full-stack skills",
+        paragraphs: [
+          "On LookSphere, features connect across every layer: a post belongs to a creator, creator discovery leads to profile media tabs, interactions sync across views without reloads, and Contact Us tickets connect directly to My Inquiries for tracking responses. Growing SecureAuth into that connected system turned a beginner exercise into a portfolio centerpiece.",
+        ],
+      },
+    ],
+    relatedLinks: [
+      {
+        label: "Building LookSphere (Full-Stack)",
+        href: "/articles/pranav-shilu-developer-portfolio",
+      },
+      {
+        label: "LookSphere Architecture (MERN)",
+        href: "/articles/looksphere-mern-architecture",
+      },
+      { label: "About LookSphere", href: "/about-us" },
+      { label: "LookSphere roadmap", href: "/roadmap" },
+    ],
+  },
+  {
+    id: "pranav-shilu-developer-portfolio",
+    title: "Building LookSphere: Full-Stack Engineering by Pranav Shilu",
+    description:
+      "How LookSphere showcases Pranav Shilu's full-stack engineering across React 19, Vite, Express 5, MongoDB, media pipelines, security, and SEO.",
+    publishedAt: "2027-01-01",
+    readingTimeMinutes: 2,
+    tags: [
+      "LookSphere",
+      "Pranav Shilu",
+      "LookSphere by Pranav Shilu",
+      "Full-Stack Engineering",
+      "Full-Stack Developer",
+      "MERN Stack",
+    ],
+    intro:
+      "The strongest engineering projects demonstrate real trade-offs inside a working product rather than isolated tutorial demos. Built by Pranav Shilu as the full-stack evolution of SecureAuth, LookSphere exercises frontend state, backend APIs, media processing, security, resilience, and search discoverability together.",
+    sections: [
+      {
+        heading: "Engineering evidence across every layer",
+        tables: [
+          {
+            caption: "LookSphere Full-Stack Capabilities Built by Pranav Shilu",
+            headers: ["Layer", "Technologies Used", "Concrete Engineering Work"],
+            rows: [
+              ["Frontend UI", "React 19, Vite 7, Tailwind CSS 4, Lucide", "Responsive dark-first UI with light theme support, lazy routes, error boundaries, camera capture, glass cards"],
+              ["Routing & Forms", "React Router 7, React Hook Form, Yup", "Route loaders/actions, dual-layer validation, self-service account workflows"],
+              ["Backend API", "Node.js, Express 5, CORS, Compression", "Modular route files, express-validator checks, Brotli/GZIP payload compression"],
+              ["Database", "MongoDB, Mongoose 9", "4 structured models (users, posts, interactions, contacts) with query indexing"],
+              ["Media & Resilience", "Cloudinary, Multer, localStorage cache", "Browser-side image compression, multi-post upload manager, offline fast-fail alerts"],
+              ["SEO & Testing", "Vercel Serverless, JSON-LD, Node tests", "Request-time metadata injection, XML sitemaps, automated SEO tests"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "From focused exercise to end-to-end product thinking",
+        paragraphs: [
+          "SecureAuth gave Pranav Shilu hands-on React practice with forms, routing, and JSON-server requests. Upgrading it into LookSphere introduced realistic engineering challenges: keeping interaction counts synchronized across profile tabs, recovering gracefully when uploads drop mid-flight, preventing stale HTML metadata on client-routed pages, and documenting security trade-offs honestly instead of exaggerating them.",
+        ],
+      },
+      {
+        heading: "Explore the code and documentation",
+        paragraphs: [
+          "The About LookSphere page covers Pranav Shilu's developer profile, social links (GitHub and LinkedIn), and project story. The public repository and this 15-article engineering collection document both shipped implementation details and forward-looking strategy transparently.",
+        ],
+      },
+    ],
+    relatedLinks: [
+      {
+        label: "From SecureAuth to LookSphere",
+        href: "/articles/from-secureauth-to-looksphere",
+      },
+      {
+        label: "LookSphere Architecture (MERN)",
+        href: "/articles/looksphere-mern-architecture",
+      },
+      { label: "About LookSphere", href: "/about-us" },
+    ],
+  },
+  {
+    id: "looksphere-security-and-privacy",
+    title: "Security and Privacy Trade-Offs Inside LookSphere",
+    description:
+      "A candid breakdown of LookSphere's password hashing, JWT localStorage trade-offs, validation, runtime upkeep, and third-party hosting providers.",
+    publishedAt: "2027-01-01",
+    readingTimeMinutes: 2,
+    tags: [
+      "LookSphere",
+      "Pranav Shilu",
+      "LookSphere by Pranav Shilu",
+      "Web Security",
+      "Privacy",
+      "JWT Authentication",
+    ],
+    intro:
+      "Security and privacy require honest engineering trade-offs, never marketing guarantees. Rather than hiding limitations behind vague slogans, this guide documents the exact protections LookSphere implements today, the trade-offs of browser-stored tokens, and the third-party services involved in operating Pranav Shilu's portfolio application.",
+    sections: [
+      {
+        heading: "Current security controls and trade-offs",
+        tables: [
+          {
+            caption: "LookSphere Security & Data-Handling Matrix",
+            headers: ["Control / Area", "Current Implementation", "Trade-Off or Limitation"],
+            rows: [
+              ["Passwords", "Hashed via bcrypt (12 salt rounds), never stored in plain text", "Users should still choose unique passwords"],
+              ["Session Auth", "Stateless JWT sent via Authorization: Bearer header, stored in localStorage", "No cookies needed, but XSS scripts can read localStorage if injected"],
+              ["Input Validation", "Yup schemas on frontend + express-validator on backend", "Requires keeping both layers synchronized during schema changes"],
+              ["API Security", "CORS controls, sanitized database driver errors, Node >=22.23.4 enforcement", "Not an audited commercial security certification"],
+              ["Cookies & Tracking", "Zero session, tracking, or advertising cookies", "Lightweight Vercel Analytics & Speed Insights still process basic telemetry"],
+              ["Location Privacy", "LookSphere does not request GPS access, store, or track your location", "Standard hosting providers still receive normal request metadata"],
+              ["Account Recovery", "Self-service email and password change while signed in", "Password recovery, Google sign-in, and 2FA remain planned on roadmap"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "External hosting and media infrastructure",
+        paragraphs: [
+          "LookSphere relies on established external services to run as an educational full-stack demonstration: Cloudinary hosts uploaded images and videos, Vercel serves the React frontend and SEO serverless handler, Render hosts the Express API, Google Fonts provides the Inter typeface, and Vercel Analytics plus Speed Insights measure performance.",
+          "Each provider operates under its own terms and privacy practices. Because LookSphere is a personal portfolio project rather than a commercial platform, hosted environments or sample data may occasionally reset or go offline for maintenance.",
+        ],
+      },
+      {
+        heading: "Ongoing maintenance mindset",
+        paragraphs: [
+          "Dependency hygiene matters just as much as initial design. LookSphere's October 24 security advisory documents runtime enforcement (Node.js >=22.23.4) and dependency updates covering Brotli decompression and TLS certificate validation—reflecting active upkeep rather than treating security as a one-time checkbox.",
+          "This article is informational, not legal advice or a security certification. Always consult LookSphere's Privacy Policy and Terms and Conditions for the latest documented practices.",
+        ],
+      },
+    ],
+    relatedLinks: [
+      {
+        label: "LookSphere Platform Updates (Oct–Dec 2026)",
+        href: "/articles/looksphere-release-notes-2026",
+      },
+      {
+        label: "LookSphere Features and Roadmap",
+        href: "/articles/looksphere-features-and-roadmap",
+      },
+      { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Terms and Conditions", href: "/terms-and-conditions" },
+    ],
+  },
+  {
+    id: "looksphere-features-and-roadmap",
+    title: "LookSphere Features and Roadmap: Shipped Work vs. Next",
+    description:
+      "A transparent comparison of LookSphere's shipped social, media, and account features alongside planned roadmap work by developer Pranav Shilu.",
+    publishedAt: "2027-01-01",
+    readingTimeMinutes: 2,
+    tags: [
+      "LookSphere",
+      "Pranav Shilu",
+      "LookSphere by Pranav Shilu",
+      "Product Roadmap",
+      "Social Platform Features",
+      "Full-Stack Development",
+    ],
+    intro:
+      "Growing web platforms stay trustworthy when visitors can tell instantly what works today versus what is still only planned. This breakdown maps LookSphere's live capabilities side by side against the roadmap items Pranav Shilu has queued for future exploration.",
+    sections: [
+      {
+        heading: "Shipped features versus roadmap proposals",
+        tables: [
+          {
+            caption: "LookSphere Capability Status Overview",
+            headers: ["Area", "Shipped Today", "Planned on Roadmap"],
+            rows: [
+              [
+                "Post Interactions",
+                "Sparks, Reshares, private Archives, interaction lists modal, cross-tab profile sync",
+                "Comments, unique-view analytics",
+              ],
+              [
+                "Discovery & Sharing",
+                "Feed, Explore, Creators search, dedicated /posts/:id pages, link copying, alt text",
+                "Following graph, short-video discovery",
+              ],
+              [
+                "Media & Uploads",
+                "Multi-post upload manager, draggable status cards, retry/remove controls, camera capture, browser compression",
+                "Expanded multimedia tooling and richer previews",
+              ],
+              [
+                "Account & Security",
+                "bcrypt hashing (12 rounds), JWT bearer auth, self-service change email & password",
+                "Password recovery, Google sign-in, two-step verification",
+              ],
+              [
+                "Support & Communication",
+                "Categorized Contact Us inquiries with attachments and My Inquiries tracking",
+                "Real-time messaging, notification system",
+              ],
+              [
+                "SEO & Docs",
+                "Request-time Vercel SEO handler, XML sitemaps, 15 technical articles",
+                "Per-article visual assets and extended update schema fields",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Building in connected, verifiable increments",
+        paragraphs: [
+          "Every shipped feature on LookSphere builds on the layer beneath it. Authentication powers profiles and private Archives, creator discovery connects to shareable post pages, resilient offline alerts support the multi-post upload manager, and categorized inquiries let users report issues directly inside the app.",
+          "Treating roadmap ideas strictly as proposals—not promises or already-shipped features—gives reviewers, users, and Pranav Shilu an honest blueprint for what comes next. Each future item still requires design, implementation, and testing before moving onto the What's New timeline.",
+        ],
+      },
+      {
+        heading: "Where to verify current status",
+        lists: [
+          {
+            title: "Authoritative public references",
+            items: [
+              "What's New — dated record of features, performance gains, and security maintenance already shipped.",
+              "LookSphere roadmap — directional view of proposed security, social, and analytics capabilities.",
+              "About LookSphere — creator background, stack overview, and links to source code.",
+            ],
+          },
+        ],
+      },
+    ],
+    relatedLinks: [
+      {
+        label: "LookSphere Architecture (MERN)",
+        href: "/articles/looksphere-mern-architecture",
+      },
+      {
+        label: "Interactive Product Updates",
+        href: "/articles/interactive-product-updates-advanced-ideas",
+      },
+      { label: "LookSphere roadmap", href: "/roadmap" },
+      { label: "What's New timeline", href: "/whats-new" },
+    ],
+  },
+  {
     id: "changelog-content-strategy-core-principles",
     title: "Release Notes Strategy: Five Core Principles on LookSphere",
     description:
@@ -520,68 +881,6 @@ export const TECHNICAL_ARTICLES = Object.freeze([
     ],
   },
   {
-    id: "seo-and-discoverability-for-changelogs",
-    title: "Changelog SEO & Discoverability for Modern React Apps",
-    description:
-      "Technical and content SEO practices for product update pages and engineering journals—covering schema, sitemaps, canonicals, and authority on LookSphere.",
-    publishedAt: "2027-01-01",
-    readingTimeMinutes: 2,
-    tags: [
-      "LookSphere",
-      "Pranav Shilu",
-      "LookSphere by Pranav Shilu",
-      "Technical SEO",
-      "Content SEO",
-      "Structured Data",
-    ],
-    intro:
-      "Product update logs and technical guides are natural organic search assets because they use real feature vocabulary and document genuine engineering progress. Here is how LookSphere combines technical SEO and content SEO so work by Pranav Shilu stays crawlable, linked, and easy to discover.",
-    sections: [
-      {
-        heading: "Technical SEO versus content SEO",
-        tables: [
-          {
-            caption: "Eight Pillars of Changelog SEO",
-            headers: ["Track", "Pillar", "How It Applies on LookSphere"],
-            rows: [
-              ["Technical SEO", "Structured Data", "JSON-LD TechArticle, CollectionPage, WebSite, WebApplication, and Person schemas"],
-              ["Technical SEO", "Internal Linking", "Auto-links in prose plus article-to-article topic cluster navigation"],
-              ["Technical SEO", "Sitemap", "Dynamic sitemap index and static XML sitemap listing every article route"],
-              ["Technical SEO", "Canonical URLs", "One clean origin+pathname URL stripping queries, hashes, and trailing slashes"],
-              ["Content SEO", "Keywords", "Natural feature terms (Sparks, Reshares, React, Express, MongoDB) without stuffing"],
-              ["Content SEO", "Long-tail", "Specific how-to queries such as route-specific SEO for React SPAs"],
-              ["Content SEO", "Freshness", "Honest publication dates and steady incremental updates"],
-              ["Content SEO", "Authority", "Cross-links to deep docs, real code examples, GitHub source, and policies"],
-            ],
-          },
-        ],
-      },
-      {
-        heading: "What actually moves rankings beyond meta tags",
-        paragraphs: [
-          {
-            text: "One realistic note for developers: meta keywords tags do not drive Google rankings directly, and Open Graph article tags mostly inform social and reader platforms. What truly earns visibility is crawlable HTML containing original, helpful explanations, logical internal topic clusters, honest timestamps, real examples, and credible external mentions.",
-            highlight: true,
-            highlightType: "seo",
-            label: "SEO Note",
-          },
-          "Combining LookSphere's request-time SEO handler with richer code blocks, comparison tables, and article-to-article links transforms a simple changelog into a durable technical resource representing Pranav Shilu's work.",
-        ],
-      },
-    ],
-    relatedLinks: [
-      {
-        label: "Route-Specific SEO for React & Vite",
-        href: "/articles/route-specific-seo-for-react",
-      },
-      {
-        label: "Core Principles Pillar",
-        href: "/articles/changelog-content-strategy-core-principles",
-      },
-      { label: "What's New timeline", href: "/whats-new" },
-    ],
-  },
-  {
     id: "mobile-ux-and-accessibility-for-timelines",
     title: "Mobile UX & Accessibility Standards for Update Timelines",
     description:
@@ -713,99 +1012,6 @@ export const TECHNICAL_ARTICLES = Object.freeze([
     ],
   },
   {
-    id: "looksphere-features-and-roadmap",
-    title: "LookSphere Features and Roadmap: Shipped Work vs. Next",
-    description:
-      "A transparent comparison of LookSphere's shipped social, media, and account features alongside planned roadmap work by developer Pranav Shilu.",
-    publishedAt: "2027-01-01",
-    readingTimeMinutes: 2,
-    tags: [
-      "LookSphere",
-      "Pranav Shilu",
-      "LookSphere by Pranav Shilu",
-      "Product Roadmap",
-      "Social Platform Features",
-      "Full-Stack Development",
-    ],
-    intro:
-      "Growing web platforms stay trustworthy when visitors can tell instantly what works today versus what is still only planned. This breakdown maps LookSphere's live capabilities side by side against the roadmap items Pranav Shilu has queued for future exploration.",
-    sections: [
-      {
-        heading: "Shipped features versus roadmap proposals",
-        tables: [
-          {
-            caption: "LookSphere Capability Status Overview",
-            headers: ["Area", "Shipped Today", "Planned on Roadmap"],
-            rows: [
-              [
-                "Post Interactions",
-                "Sparks, Reshares, private Archives, interaction lists modal, cross-tab profile sync",
-                "Comments, unique-view analytics",
-              ],
-              [
-                "Discovery & Sharing",
-                "Feed, Explore, Creators search, dedicated /posts/:id pages, link copying, alt text",
-                "Following graph, short-video discovery",
-              ],
-              [
-                "Media & Uploads",
-                "Multi-post upload manager, draggable status cards, retry/remove controls, camera capture, browser compression",
-                "Expanded multimedia tooling and richer previews",
-              ],
-              [
-                "Account & Security",
-                "bcrypt hashing (12 rounds), JWT bearer auth, self-service change email & password",
-                "Password recovery, Google sign-in, two-step verification",
-              ],
-              [
-                "Support & Communication",
-                "Categorized Contact Us inquiries with attachments and My Inquiries tracking",
-                "Real-time messaging, notification system",
-              ],
-              [
-                "SEO & Docs",
-                "Request-time Vercel SEO handler, XML sitemaps, 15 technical articles",
-                "Per-article visual assets and extended update schema fields",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Building in connected, verifiable increments",
-        paragraphs: [
-          "Every shipped feature on LookSphere builds on the layer beneath it. Authentication powers profiles and private Archives, creator discovery connects to shareable post pages, resilient offline alerts support the multi-post upload manager, and categorized inquiries let users report issues directly inside the app.",
-          "Treating roadmap ideas strictly as proposals—not promises or already-shipped features—gives reviewers, users, and Pranav Shilu an honest blueprint for what comes next. Each future item still requires design, implementation, and testing before moving onto the What's New timeline.",
-        ],
-      },
-      {
-        heading: "Where to verify current status",
-        lists: [
-          {
-            title: "Authoritative public references",
-            items: [
-              "What's New — dated record of features, performance gains, and security maintenance already shipped.",
-              "LookSphere roadmap — directional view of proposed security, social, and analytics capabilities.",
-              "About LookSphere — creator background, stack overview, and links to source code.",
-            ],
-          },
-        ],
-      },
-    ],
-    relatedLinks: [
-      {
-        label: "LookSphere Architecture (MERN)",
-        href: "/articles/looksphere-mern-architecture",
-      },
-      {
-        label: "Interactive Product Updates",
-        href: "/articles/interactive-product-updates-advanced-ideas",
-      },
-      { label: "LookSphere roadmap", href: "/roadmap" },
-      { label: "What's New timeline", href: "/whats-new" },
-    ],
-  },
-  {
     id: "route-specific-seo-for-react",
     title: "Route-Specific SEO for React & Vite Single-Page Apps",
     description:
@@ -896,196 +1102,52 @@ export const TECHNICAL_ARTICLES = Object.freeze([
     ],
   },
   {
-    id: "pranav-shilu-developer-portfolio",
-    title: "Building LookSphere: Full-Stack Engineering by Pranav Shilu",
+    id: "seo-and-discoverability-for-changelogs",
+    title: "Changelog SEO & Discoverability for Modern React Apps",
     description:
-      "How LookSphere showcases Pranav Shilu's full-stack engineering across React 19, Vite, Express 5, MongoDB, media pipelines, security, and SEO.",
+      "Technical and content SEO practices for product update pages and engineering journals—covering schema, sitemaps, canonicals, and authority on LookSphere.",
     publishedAt: "2027-01-01",
     readingTimeMinutes: 2,
     tags: [
       "LookSphere",
       "Pranav Shilu",
       "LookSphere by Pranav Shilu",
-      "Full-Stack Engineering",
-      "Full-Stack Developer",
-      "MERN Stack",
+      "Technical SEO",
+      "Content SEO",
+      "Structured Data",
     ],
     intro:
-      "The strongest engineering projects demonstrate real trade-offs inside a working product rather than isolated tutorial demos. Built by Pranav Shilu as the full-stack evolution of SecureAuth, LookSphere exercises frontend state, backend APIs, media processing, security, resilience, and search discoverability together.",
+      "Product update logs and technical guides are natural organic search assets because they use real feature vocabulary and document genuine engineering progress. Here is how LookSphere combines technical SEO and content SEO so work by Pranav Shilu stays crawlable, linked, and easy to discover.",
     sections: [
       {
-        heading: "Engineering evidence across every layer",
+        heading: "Technical SEO versus content SEO",
         tables: [
           {
-            caption: "LookSphere Full-Stack Capabilities Built by Pranav Shilu",
-            headers: ["Layer", "Technologies Used", "Concrete Engineering Work"],
+            caption: "Eight Pillars of Changelog SEO",
+            headers: ["Track", "Pillar", "How It Applies on LookSphere"],
             rows: [
-              ["Frontend UI", "React 19, Vite 7, Tailwind CSS 4, Lucide", "Responsive dark-first UI with light theme support, lazy routes, error boundaries, camera capture, glass cards"],
-              ["Routing & Forms", "React Router 7, React Hook Form, Yup", "Route loaders/actions, dual-layer validation, self-service account workflows"],
-              ["Backend API", "Node.js, Express 5, CORS, Compression", "Modular route files, express-validator checks, Brotli/GZIP payload compression"],
-              ["Database", "MongoDB, Mongoose 9", "4 structured models (users, posts, interactions, contacts) with query indexing"],
-              ["Media & Resilience", "Cloudinary, Multer, localStorage cache", "Browser-side image compression, multi-post upload manager, offline fast-fail alerts"],
-              ["SEO & Testing", "Vercel Serverless, JSON-LD, Node tests", "Request-time metadata injection, XML sitemaps, automated SEO tests"],
+              ["Technical SEO", "Structured Data", "JSON-LD TechArticle, CollectionPage, WebSite, WebApplication, and Person schemas"],
+              ["Technical SEO", "Internal Linking", "Auto-links in prose plus article-to-article topic cluster navigation"],
+              ["Technical SEO", "Sitemap", "Dynamic sitemap index and static XML sitemap listing every article route"],
+              ["Technical SEO", "Canonical URLs", "One clean origin+pathname URL stripping queries, hashes, and trailing slashes"],
+              ["Content SEO", "Keywords", "Natural feature terms (Sparks, Reshares, React, Express, MongoDB) without stuffing"],
+              ["Content SEO", "Long-tail", "Specific how-to queries such as route-specific SEO for React SPAs"],
+              ["Content SEO", "Freshness", "Honest publication dates and steady incremental updates"],
+              ["Content SEO", "Authority", "Cross-links to deep docs, real code examples, GitHub source, and policies"],
             ],
           },
         ],
       },
       {
-        heading: "From focused exercise to end-to-end product thinking",
+        heading: "What actually moves rankings beyond meta tags",
         paragraphs: [
-          "SecureAuth gave Pranav Shilu hands-on React practice with forms, routing, and JSON-server requests. Upgrading it into LookSphere introduced realistic engineering challenges: keeping interaction counts synchronized across profile tabs, recovering gracefully when uploads drop mid-flight, preventing stale HTML metadata on client-routed pages, and documenting security trade-offs honestly instead of exaggerating them.",
-        ],
-      },
-      {
-        heading: "Explore the code and documentation",
-        paragraphs: [
-          "The About LookSphere page covers Pranav Shilu's developer profile, social links (GitHub and LinkedIn), and project story. The public repository and this 15-article engineering collection document both shipped implementation details and forward-looking strategy transparently.",
-        ],
-      },
-    ],
-    relatedLinks: [
-      {
-        label: "From SecureAuth to LookSphere",
-        href: "/articles/from-secureauth-to-looksphere",
-      },
-      {
-        label: "LookSphere Architecture (MERN)",
-        href: "/articles/looksphere-mern-architecture",
-      },
-      { label: "About LookSphere", href: "/about-us" },
-    ],
-  },
-  {
-    id: "looksphere-security-and-privacy",
-    title: "Security and Privacy Trade-Offs Inside LookSphere",
-    description:
-      "A candid breakdown of LookSphere's password hashing, JWT localStorage trade-offs, validation, runtime upkeep, and third-party hosting providers.",
-    publishedAt: "2027-01-01",
-    readingTimeMinutes: 2,
-    tags: [
-      "LookSphere",
-      "Pranav Shilu",
-      "LookSphere by Pranav Shilu",
-      "Web Security",
-      "Privacy",
-      "JWT Authentication",
-    ],
-    intro:
-      "Security and privacy require honest engineering trade-offs, never marketing guarantees. Rather than hiding limitations behind vague slogans, this guide documents the exact protections LookSphere implements today, the trade-offs of browser-stored tokens, and the third-party services involved in operating Pranav Shilu's portfolio application.",
-    sections: [
-      {
-        heading: "Current security controls and trade-offs",
-        tables: [
           {
-            caption: "LookSphere Security & Data-Handling Matrix",
-            headers: ["Control / Area", "Current Implementation", "Trade-Off or Limitation"],
-            rows: [
-              ["Passwords", "Hashed via bcrypt (12 salt rounds), never stored in plain text", "Users should still choose unique passwords"],
-              ["Session Auth", "Stateless JWT sent via Authorization: Bearer header, stored in localStorage", "No cookies needed, but XSS scripts can read localStorage if injected"],
-              ["Input Validation", "Yup schemas on frontend + express-validator on backend", "Requires keeping both layers synchronized during schema changes"],
-              ["API Security", "CORS controls, sanitized database driver errors, Node >=22.23.4 enforcement", "Not an audited commercial security certification"],
-              ["Cookies & Tracking", "Zero session, tracking, or advertising cookies", "Lightweight Vercel Analytics & Speed Insights still process basic telemetry"],
-              ["Location Privacy", "LookSphere does not request GPS access, store, or track your location", "Standard hosting providers still receive normal request metadata"],
-              ["Account Recovery", "Self-service email and password change while signed in", "Password recovery, Google sign-in, and 2FA remain planned on roadmap"],
-            ],
+            text: "One realistic note for developers: meta keywords tags do not drive Google rankings directly, and Open Graph article tags mostly inform social and reader platforms. What truly earns visibility is crawlable HTML containing original, helpful explanations, logical internal topic clusters, honest timestamps, real examples, and credible external mentions.",
+            highlight: true,
+            highlightType: "seo",
+            label: "SEO Note",
           },
-        ],
-      },
-      {
-        heading: "External hosting and media infrastructure",
-        paragraphs: [
-          "LookSphere relies on established external services to run as an educational full-stack demonstration: Cloudinary hosts uploaded images and videos, Vercel serves the React frontend and SEO serverless handler, Render hosts the Express API, Google Fonts provides the Inter typeface, and Vercel Analytics plus Speed Insights measure performance.",
-          "Each provider operates under its own terms and privacy practices. Because LookSphere is a personal portfolio project rather than a commercial platform, hosted environments or sample data may occasionally reset or go offline for maintenance.",
-        ],
-      },
-      {
-        heading: "Ongoing maintenance mindset",
-        paragraphs: [
-          "Dependency hygiene matters just as much as initial design. LookSphere's October 24 security advisory documents runtime enforcement (Node.js >=22.23.4) and dependency updates covering Brotli decompression and TLS certificate validation—reflecting active upkeep rather than treating security as a one-time checkbox.",
-          "This article is informational, not legal advice or a security certification. Always consult LookSphere's Privacy Policy and Terms and Conditions for the latest documented practices.",
-        ],
-      },
-    ],
-    relatedLinks: [
-      {
-        label: "LookSphere Platform Updates (Oct–Dec 2026)",
-        href: "/articles/looksphere-release-notes-2026",
-      },
-      {
-        label: "LookSphere Features and Roadmap",
-        href: "/articles/looksphere-features-and-roadmap",
-      },
-      { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Terms and Conditions", href: "/terms-and-conditions" },
-    ],
-  },
-  {
-    id: "looksphere-mern-architecture",
-    title: "LookSphere Architecture: React, Express, and MongoDB",
-    description:
-      "Inside LookSphere's full-stack architecture: React 19 routes/loaders, modular Express 5 API routes, 4 Mongoose 9 models, and Cloudinary media storage.",
-    publishedAt: "2027-01-01",
-    readingTimeMinutes: 2,
-    tags: [
-      "LookSphere",
-      "Pranav Shilu",
-      "LookSphere by Pranav Shilu",
-      "MERN Stack",
-      "Express API",
-      "MongoDB",
-    ],
-    intro:
-      "A clear architecture matters more than a flashy diagram. LookSphere runs a decoupled MERN stack—pairing a React 19 and Vite frontend with an Express 5 REST API and MongoDB data persisted through Mongoose 9—with explicit boundaries so each layer owns one well-defined job.",
-    sections: [
-      {
-        heading: "Layer responsibilities across client, API, and database",
-        tables: [
-          {
-            caption: "LookSphere System Boundaries",
-            headers: ["Layer", "Key Modules / Packages", "Primary Responsibility"],
-            rows: [
-              ["Client Shell", "React 19, Vite 7, React Router 7, Tailwind CSS 4", "Renders lazy and static core pages, theme state, skeletons, and ErrorBoundary"],
-              ["Route Data Layer", "loaders/ and actions/ in router.jsx", "Colocates data fetching and form mutations with route definitions"],
-              ["Edge SEO Layer", "frontend/api/seo.js + vercel.json", "Serves crawlable metadata, JSON-LD, and XML sitemaps before hydration"],
-              ["REST API", "Express 5, compression, cors, express-validator", "Mediates auth, input validation, error sanitization, and response compression"],
-              ["Persistence", "MongoDB + Mongoose 9", "Stores documents, indexes, and relational references cleanly"],
-              ["Media Storage", "Multer + Cloudinary SDK", "Accepts multipart uploads and serves optimized CDN images and videos"],
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Backend modules grounded in the repository",
-        paragraphs: [
-          "Separating routes from models keeps backend changes predictable as LookSphere grows. Requests flow through modular Express route modules backed by four Mongoose models.",
-        ],
-        lists: [
-          {
-            title: "Core Express route modules (Backend/src/routes)",
-            items: [
-              "auth.routes.js — registration, login, and authentication endpoints.",
-              "user.routes.js — profiles, creator discovery, and account settings.",
-              "post.routes.js — media post feeds, details, uploads, and sitemap feed endpoints.",
-              "interaction.route.js — Sparks, Reshares, Archives, and engagement lists.",
-              "contact.route.js — categorized support inquiries and user ticket tracking.",
-            ],
-          },
-          {
-            title: "Four Mongoose models (Backend/src/models)",
-            items: [
-              "users.model.js — account credentials (hashed) and profile metadata.",
-              "posts.model.js — media URLs, captions, alt text, and author references.",
-              "interaction.model.js — Spark, Reshare, and Archive relationships.",
-              "contact.model.js — support categories, attachments, and inquiry responses.",
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Performance choices inside the frontend router",
-        paragraphs: [
-          "Inside router.jsx, LookSphere balances initial bundle size with perceived stability: secondary pages (Home, Settings, Edit Profile, Technical Articles) load lazily via React.lazy and Suspense, while high-frequency core discovery views (Creators, Feed, Explore, My Inquiries) import statically to avoid layout shifts or missing headers during hard refreshes.",
-          "Combined with HTTP compression and explicit API boundaries, these pragmatic choices let Pranav Shilu maintain LookSphere cleanly without introducing unnecessary microservice complexity.",
+          "Combining LookSphere's request-time SEO handler with richer code blocks, comparison tables, and article-to-article links transforms a simple changelog into a durable technical resource representing Pranav Shilu's work.",
         ],
       },
     ],
@@ -1095,72 +1157,10 @@ export const TECHNICAL_ARTICLES = Object.freeze([
         href: "/articles/route-specific-seo-for-react",
       },
       {
-        label: "Security and Privacy Trade-Offs",
-        href: "/articles/looksphere-security-and-privacy",
+        label: "Core Principles Pillar",
+        href: "/articles/changelog-content-strategy-core-principles",
       },
-      { label: "About LookSphere", href: "/about-us" },
-    ],
-  },
-  {
-    id: "from-secureauth-to-looksphere",
-    title: "From SecureAuth to LookSphere: Growing a Learning Project",
-    description:
-      "How Pranav Shilu evolved SecureAuth—a React and JSON-server learning app—into LookSphere, a full-stack social platform built with React, Express, and MongoDB.",
-    publishedAt: "2027-01-01",
-    readingTimeMinutes: 2,
-    tags: [
-      "LookSphere",
-      "Pranav Shilu",
-      "LookSphere by Pranav Shilu",
-      "SecureAuth",
-      "React Learning Project",
-      "Full-Stack Evolution",
-    ],
-    intro:
-      "Real-world engineering growth rarely starts with a huge architecture diagram. Pranav Shilu first built SecureAuth as a standalone React authentication app backed by JSON-server to learn React fundamentals—and later upgraded that foundation into LookSphere after learning Node.js, Express, MongoDB, and Mongoose.",
-    sections: [
-      {
-        heading: "Comparing the two stages side by side",
-        tables: [
-          {
-            caption: "Evolution from SecureAuth to LookSphere",
-            headers: ["Dimension", "Stage 1: SecureAuth", "Stage 2: LookSphere"],
-            rows: [
-              ["Primary Goal", "Practice React fundamentals and auth forms", "Apply end-to-end full-stack engineering in a daily-use app"],
-              ["Frontend", "React standalone client", "React 19, Vite 7, React Router 7, Tailwind CSS 4"],
-              ["Backend API", "JSON-server mock API hosted on Render", "Custom Node.js & Express 5 REST API"],
-              ["Persistence", "Flat JSON file storage", "MongoDB database with 4 Mongoose 9 models"],
-              ["Security", "Basic practice auth flow", "bcrypt (12 rounds), JWT bearer auth, dual-layer validation"],
-              ["Product Scope", "Sign-up and login screens", "Media feeds, Sparks, Reshares, Archives, uploads, support desk, SEO"],
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Why upgrading beat starting over from scratch",
-        paragraphs: [
-          "Turning a familiar learning app into a social platform created immediate feedback loops. Every new concept—file uploads through Multer and Cloudinary, cross-tab state synchronization, offline error resilience, and request-time SEO on Vercel—solved a concrete problem inside an app people actually click through.",
-          "As Pranav Shilu likes to summarize it on the About page: building something used every day is one of the best ways to turn abstract documentation into lasting engineering judgment.",
-        ],
-      },
-      {
-        heading: "Connected features reinforce full-stack skills",
-        paragraphs: [
-          "On LookSphere, features connect across every layer: a post belongs to a creator, creator discovery leads to profile media tabs, interactions sync across views without reloads, and Contact Us tickets connect directly to My Inquiries for tracking responses. Growing SecureAuth into that connected system turned a beginner exercise into a portfolio centerpiece.",
-        ],
-      },
-    ],
-    relatedLinks: [
-      {
-        label: "Building LookSphere (Full-Stack)",
-        href: "/articles/pranav-shilu-developer-portfolio",
-      },
-      {
-        label: "LookSphere Architecture (MERN)",
-        href: "/articles/looksphere-mern-architecture",
-      },
-      { label: "About LookSphere", href: "/about-us" },
-      { label: "LookSphere roadmap", href: "/roadmap" },
+      { label: "What's New timeline", href: "/whats-new" },
     ],
   },
 ]);

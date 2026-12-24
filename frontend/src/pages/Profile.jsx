@@ -22,7 +22,7 @@ import UploadMediaModal from "../modals/UploadMediaModal";
 import PostDetailModal from "../modals/PostDetailModal";
 import ImageModal from "../modals/ImageModal";
 import { trackPostImpression } from "../services/postService";
-import { getShareUrl, shareLink } from "../utils/shareLink.js";
+      import { getShareUrl, shareLink } from "../utils/shareLink.js";
 import {
   syncPostInteraction,
   applyPostInteraction,

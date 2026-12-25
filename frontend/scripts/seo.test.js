@@ -14,6 +14,11 @@ import {
   getTechnicalArticleTextParts,
   TECHNICAL_ARTICLES,
 } from "../src/utils/technicalArticles.js";
+import {
+  getWhatsNewIsoDate,
+  WHATS_NEW_DATA,
+  WHATS_NEW_SEO_TAGS,
+} from "../src/utils/whatsNewData.js";
 
 const indexHtml = `<!doctype html>
 <html><head><title>LookSphere</title>
@@ -285,7 +290,7 @@ test("profile handler serves matching metadata from the public users API", async
   assert.equal(requestedUrl.searchParams.get("search"), "pranav");
   assert.equal(response.statusCode, 200);
   assert.match(response.body, /<h1>@Pranav<\/h1>/);
-  assert.match(response.body, /name="robots" content="noindex, nofollow"/);
+  assert.match(response.body, /name="robots" content="noindex, follow"/);
   assert.equal((response.body.match(/rel="canonical"/g) || []).length, 1);
   assert.ok(
     response.body.includes(
@@ -404,7 +409,7 @@ test("removed developer profile route returns a 404", async () => {
 
   assert.equal(response.statusCode, 404);
   assert.match(response.body, /<h1>Page not found<\/h1>/);
-  assert.match(response.body, /name="robots" content="noindex, nofollow"/);
+  assert.match(response.body, /name="robots" content="noindex, follow"/);
 });
 
 test("technical article routes render unique metadata without developer profile links", async () => {
@@ -417,13 +422,25 @@ test("technical article routes render unique metadata without developer profile 
   const descriptions = new Set();
   const articleIds = new Set(TECHNICAL_ARTICLES.map((article) => article.id));
   assert.equal(articleIds.size, TECHNICAL_ARTICLES.length);
+  assert.equal(
+    TECHNICAL_ARTICLES[0].id,
+    "looksphere-release-notes-2026",
+  );
 
   for (const article of TECHNICAL_ARTICLES) {
     const response = createResponse();
     const canonicalUrl = `https://looksphere.vercel.app/articles/${article.id}`;
     const articleText = [
       article.intro,
-      ...article.sections.flatMap((section) => section.paragraphs),
+      ...article.sections.flatMap((section) => [
+        ...(section.paragraphs || []).map((paragraph) =>
+          typeof paragraph === "string" ? paragraph : paragraph.text,
+        ),
+        ...(section.lists || []).flatMap((list) => list.items || []),
+        ...(section.tables || []).flatMap((table) =>
+          (table.rows || []).flatMap((row) => row),
+        ),
+      ]),
     ];
     const contentLinks = articleText.flatMap(getTechnicalArticleTextParts);
 
@@ -431,11 +448,23 @@ test("technical article routes render unique metadata without developer profile 
       ...(article.relatedLinks || []),
       ...contentLinks.filter((part) => part.href),
     ]) {
+      const articleTargetMatch = link.href.match(/^\/articles\/([a-z0-9-]+)$/);
+      const isKnownRoute = articleTargetMatch
+        ? articleIds.has(articleTargetMatch[1])
+        : Boolean(SEO_STATIC_PAGES[link.href]);
       assert.ok(
-        SEO_STATIC_PAGES[link.href],
-        `${article.id} links to a known public page: ${link.href}`,
+        isKnownRoute,
+        `${article.id} links to a known public page or article: ${link.href}`,
       );
     }
+
+    assert.ok(
+      (article.relatedLinks || []).some((link) =>
+        link.href.startsWith("/articles/"),
+      ),
+      `${article.id} cross-links to at least one related article`,
+    );
+    assert.match(article.publishedAt, /^\d{4}-\d{2}-\d{2}$/);
 
     assert.ok(
       (article.relatedLinks || []).every(
@@ -493,6 +522,73 @@ test("technical article routes render unique metadata without developer profile 
       ),
     );
     assert.ok(
+      Array.isArray(article.tags) && article.tags.length > 0,
+      `${article.id} defines SEO tags`,
+    );
+    assert.equal(
+      new Set(article.tags.map((tag) => tag.toLowerCase())).size,
+      article.tags.length,
+      `${article.id} has unique SEO tags`,
+    );
+    for (const requiredTag of [
+      "LookSphere",
+      "Pranav Shilu",
+      "LookSphere by Pranav Shilu",
+    ]) {
+      assert.ok(
+        article.tags.includes(requiredTag),
+        `${article.id} includes required SEO tag: ${requiredTag}`,
+      );
+    }
+    assert.ok(
+      response.body.includes(
+        `<meta name="keywords" content="${escapeForHtml(article.tags.join(", "))}"`,
+      ),
+      `${article.id} renders meta keywords from tags`,
+    );
+    assert.ok(
+      response.body.includes(
+        `<meta property="article:published_time" content="${escapeForHtml(article.publishedAt)}"`,
+      ),
+      `${article.id} renders article:published_time`,
+    );
+    assert.ok(
+      response.body.includes(
+        '<meta property="article:author" content="Pranav Shilu"',
+      ),
+      `${article.id} renders article:author`,
+    );
+    assert.ok(
+      response.body.includes(
+        '<meta property="og:site_name" content="LookSphere by Pranav Shilu"',
+      ),
+      `${article.id} renders og:site_name`,
+    );
+    assert.ok(
+      response.body.includes('<meta property="og:locale" content="en_US"'),
+      `${article.id} renders og:locale`,
+    );
+    assert.ok(
+      response.body.includes(
+        '<meta property="og:image:type" content="image/jpeg"',
+      ),
+      `${article.id} renders og:image:type`,
+    );
+    assert.ok(
+      response.body.includes(
+        '<meta property="og:image:secure_url" content="https://looksphere.vercel.app/og-image.jpg"',
+      ),
+      `${article.id} renders og:image:secure_url`,
+    );
+    for (const tag of article.tags) {
+      assert.ok(
+        response.body.includes(
+          `<meta property="article:tag" content="${escapeForHtml(tag)}"`,
+        ),
+        `${article.id} renders article:tag for ${tag}`,
+      );
+    }
+    assert.ok(
       response.body.includes(
         "<p>By Pranav Shilu</p>",
       ),
@@ -519,6 +615,31 @@ test("technical article routes render unique metadata without developer profile 
       );
     }
     assert.match(response.body, /<main><article>/);
+    assert.match(
+      response.body,
+      /<nav aria-label="Article series navigation">/,
+    );
+    assert.ok(
+      response.body.includes(
+        '<a href="https://www.linkedin.com/in/pranavshilu/" target="_blank" rel="noopener noreferrer">LinkedIn</a>',
+      ),
+      `${article.id} renders LinkedIn link`,
+    );
+    assert.ok(
+      response.body.includes(
+        '<a href="https://github.com/PRANAV-SHILU" target="_blank" rel="noopener noreferrer">GitHub</a>',
+      ),
+      `${article.id} renders GitHub link`,
+    );
+    if (article.sections.some((section) => section.tables?.length)) {
+      assert.match(response.body, /<table>/);
+    }
+    if (article.sections.some((section) => section.lists?.length)) {
+      assert.match(response.body, /<(ul|ol)>/);
+    }
+    if (article.sections.some((section) => section.codeBlocks?.length)) {
+      assert.match(response.body, /<pre><code/);
+    }
 
     const structuredDataMatch = response.body.match(
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
@@ -529,6 +650,9 @@ test("technical article routes render unique metadata without developer profile 
     assert.equal(structuredData.url, canonicalUrl);
     assert.equal(structuredData.author["@type"], "Person");
     assert.equal(structuredData.author.name, "Pranav Shilu");
+    assert.ok(Array.isArray(structuredData.author.sameAs));
+    assert.ok(structuredData.author.sameAs.length >= 2);
+    assert.equal(structuredData.keywords, article.tags.join(", "));
 
     const title = response.body.match(/<title>(.*?)<\/title>/)?.[1];
     const description = response.body.match(
@@ -562,7 +686,7 @@ test("technical article routes render unique metadata without developer profile 
     missingResponse,
   );
   assert.equal(missingResponse.statusCode, 404);
-  assert.match(missingResponse.body, /noindex, nofollow/);
+  assert.match(missingResponse.body, /noindex, follow/);
 });
 
 test("static routes get route-specific metadata and private routes stay noindex", async () => {
@@ -601,7 +725,13 @@ test("static routes get route-specific metadata and private routes stay noindex"
       assert.match(
         response.body,
         new RegExp(
-          `<meta name="robots" content="${route.indexable ? "index, follow" : "noindex, nofollow"}">`,
+          `<meta name="robots" content="${
+            route.indexable
+              ? "index, follow"
+              : route.classification === SEO_CLASSIFICATION.PUBLIC_NOINDEX
+                ? "noindex, follow"
+                : "noindex, nofollow"
+          }">`,
         ),
       );
       assert.ok(
@@ -694,13 +824,16 @@ test("static routes get route-specific metadata and private routes stay noindex"
   );
 
   assert.equal(feedResponse.statusCode, 200);
-  assert.match(feedResponse.body, /<title>Feed · LookSphere<\/title>/);
+  assert.match(
+    feedResponse.body,
+    /<title>Community Feed — Photos &amp; Videos · LookSphere<\/title>/,
+  );
   assert.match(feedResponse.body, /name="robots" content="index, follow"/);
   assert.match(feedResponse.body, /<h1>LookSphere Feed<\/h1>/);
   assert.match(loginResponse.body, /<title>Login · LookSphere<\/title>/);
   assert.match(
     loginResponse.body,
-    /name="robots" content="noindex, nofollow"/,
+    /name="robots" content="noindex, follow"/,
   );
 });
 
@@ -722,4 +855,146 @@ test("dynamic API failures return a retryable shell with noindex metadata", asyn
   assert.match(response.body, /noindex, nofollow/);
   assert.match(response.body, /src="\/src\/main.jsx"/);
   assert.match(response.body, /Temporarily unavailable/);
+});
+
+test("whats-new route renders full release and card SEO metadata and structured data", async () => {
+  const handler = createSeoHandler({
+    loadHtml: async () => indexHtml,
+    siteUrl: "https://looksphere.vercel.app",
+    logger: { error() {} },
+  });
+  const response = createResponse();
+
+  await handler(
+    { method: "GET", url: "/api/seo?path=%2Fwhats-new" },
+    response,
+  );
+
+  assert.equal(response.statusCode, 200);
+  assert.equal((response.body.match(/<h1\b/g) || []).length, 1);
+  assert.ok(
+    response.body.includes(
+      `<meta name="keywords" content="${escapeForHtml(WHATS_NEW_SEO_TAGS.join(", "))}"`,
+    ),
+  );
+  assert.ok(response.body.includes('<a href="/roadmap">Explore the roadmap</a>'));
+
+  const structuredDataMatch = response.body.match(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+  );
+  assert.ok(structuredDataMatch);
+  const structuredData = JSON.parse(structuredDataMatch[1]);
+  assert.equal(structuredData["@type"], "CollectionPage");
+  assert.equal(structuredData.url, "https://looksphere.vercel.app/whats-new");
+  assert.equal(structuredData.author["@type"], "Person");
+  assert.equal(structuredData.author.name, "Pranav Shilu");
+  assert.ok(Array.isArray(structuredData.author.sameAs));
+  assert.equal(structuredData.keywords, WHATS_NEW_SEO_TAGS.join(", "));
+  assert.equal(structuredData.mainEntity["@type"], "ItemList");
+  assert.equal(
+    structuredData.mainEntity.itemListElement.length,
+    WHATS_NEW_DATA.length,
+  );
+
+  for (const [index, release] of WHATS_NEW_DATA.entries()) {
+    const isoDate = getWhatsNewIsoDate(release.date);
+    assert.ok(
+      response.body.includes(`<article id="${escapeForHtml(release.id)}">`),
+      `${release.id} renders as an article with anchor id`,
+    );
+    if (isoDate) {
+      assert.ok(
+        response.body.includes(`<time datetime="${isoDate}">`),
+        `${release.id} renders ISO time element`,
+      );
+    }
+    const listItem = structuredData.mainEntity.itemListElement[index];
+    assert.equal(
+      listItem.url,
+      `https://looksphere.vercel.app/whats-new#${encodeURIComponent(release.id)}`,
+    );
+    assert.equal(listItem.item["@type"], "Article");
+    assert.equal(listItem.item.hasPart.length, release.updates.length);
+
+    for (const [uIdx, update] of release.updates.entries()) {
+      const cardId = `${release.id}-${uIdx + 1}`;
+      assert.ok(
+        response.body.includes(`<section id="${escapeForHtml(cardId)}">`),
+        `${cardId} renders as a semantic section`,
+      );
+      assert.ok(
+        response.body.includes(`<h3>${escapeForHtml(update.title)}</h3>`),
+        `${cardId} renders update title as h3`,
+      );
+      assert.equal(
+        listItem.item.hasPart[uIdx].url,
+        `https://looksphere.vercel.app/whats-new#${encodeURIComponent(cardId)}`,
+      );
+    }
+  }
+
+  const xml = createStaticSitemapXml("https://looksphere.vercel.app");
+  assert.match(
+    xml,
+    /<loc>https:\/\/looksphere\.vercel\.app\/whats-new<\/loc><lastmod>[^<]+<\/lastmod>/,
+  );
+  for (const [pathname, route] of Object.entries(SEO_STATIC_PAGES)) {
+    if (route.indexable) {
+      const escapedUrl = `https://looksphere.vercel.app${pathname}`.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&",
+      );
+      assert.match(
+        xml,
+        new RegExp(`<loc>${escapedUrl}</loc><lastmod>[^<]+</lastmod>`),
+        `${pathname} includes lastmod in sitemap-static.xml`,
+      );
+    }
+  }
+});
+
+test("home, faq, and about-us serve rich SSR HTML and structured data", async () => {
+  const handler = createSeoHandler({
+    loadHtml: async () => indexHtml,
+    siteUrl: "https://looksphere.vercel.app",
+    logger: { error() {} },
+  });
+
+  const homeResponse = createResponse();
+  await handler({ method: "GET", url: "/api/seo?path=%2F" }, homeResponse);
+  assert.equal(homeResponse.statusCode, 200);
+  assert.match(homeResponse.body, /<section><h2>LookSphere by Pranav Shilu/);
+  const homeDescription = homeResponse.body.match(
+    /<meta name="description" content="([^"]+)">/,
+  )?.[1];
+  assert.ok(homeDescription && homeDescription.length <= 155);
+  assert.match(homeDescription, /LookSphere by Pranav Shilu/);
+
+  const faqResponse = createResponse();
+  await handler({ method: "GET", url: "/api/seo?path=%2Ffaq" }, faqResponse);
+  assert.equal(faqResponse.statusCode, 200);
+  assert.match(faqResponse.body, /<h2>Is LookSphere free to use\?<\/h2>/);
+  const faqSchema = JSON.parse(
+    faqResponse.body.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    )[1],
+  );
+  assert.equal(faqSchema["@type"], "FAQPage");
+  assert.ok(faqSchema.mainEntity.length >= 10);
+
+  const aboutResponse = createResponse();
+  await handler(
+    { method: "GET", url: "/api/seo?path=%2Fabout-us" },
+    aboutResponse,
+  );
+  assert.equal(aboutResponse.statusCode, 200);
+  assert.match(aboutResponse.body, /<h2>The Journey from SecureAuth to LookSphere<\/h2>/);
+  const aboutSchema = JSON.parse(
+    aboutResponse.body.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    )[1],
+  );
+  assert.equal(aboutSchema["@type"], "AboutPage");
+  assert.equal(aboutSchema.author.name, "Pranav Shilu");
+  assert.ok(Array.isArray(aboutSchema.author.sameAs));
 });

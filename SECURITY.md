@@ -48,6 +48,7 @@ Include the following details in your report:
 - **Environment Isolation**: Sensitive credentials (MongoDB URI, JWT secret, Cloudinary secrets, SMTP credentials) are kept in `.env` files and strictly excluded from version control.
 - **Media Upload Filtering**: Strict MIME-type validation and file size restrictions enforced at the network boundary via Multer middleware before cloud persistence.
 - **Database Safety & Integrity**: Unique compound indexes to prevent race conditions (e.g. duplicate sparks/reshares) and cascading pre-delete middleware hooks preventing orphaned data.
+- **No Location Tracking**: LookSphere does not request GPS permissions, collect, store, or track users' physical location.
 
 ### Out of Scope
 

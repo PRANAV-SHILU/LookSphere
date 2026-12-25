@@ -980,3 +980,51 @@ html:not(.dark) .liquid-glass {
     margin-bottom: 10px !important;
   }
 }
+
+.article-callout-privacy {
+  background-color: rgba(16, 185, 129, 0.1);
+  outline: 2px solid rgba(16, 185, 129, 0.7);
+  outline-offset: -2px;
+}
+
+.article-callout-badge-privacy {
+  color: #065f46;
+  background-color: rgba(16, 185, 129, 0.16);
+}
+
+.dark .article-callout-badge-privacy {
+  color: #6ee7b7;
+  background-color: rgba(16, 185, 129, 0.18);
+}
+
+.article-callout-seo {
+  background-color: rgba(245, 158, 11, 0.1);
+  outline: 2px solid rgba(245, 158, 11, 0.75);
+  outline-offset: -2px;
+}
+
+.article-callout-badge-seo {
+  color: #92400e;
+  background-color: rgba(245, 158, 11, 0.16);
+}
+
+.dark .article-callout-badge-seo {
+  color: #fcd34d;
+  background-color: rgba(245, 158, 11, 0.18);
+}
+
+.article-callout-note {
+  background-color: rgba(59, 130, 246, 0.1);
+  outline: 2px solid rgba(59, 130, 246, 0.7);
+  outline-offset: -2px;
+}
+
+.article-callout-badge-note {
+  color: #1e40af;
+  background-color: rgba(59, 130, 246, 0.16);
+}
+
+.dark .article-callout-badge-note {
+  color: #93c5fd;
+  background-color: rgba(59, 130, 246, 0.18);
+}

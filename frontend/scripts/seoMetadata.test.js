@@ -52,8 +52,26 @@ test("technical article structured data credits Pranav Shilu without a profile U
   );
   assert.equal(structuredData.author["@type"], "Person");
   assert.equal(structuredData.author.name, "Pranav Shilu");
+  assert.ok(Array.isArray(structuredData.author.sameAs));
+  assert.ok(structuredData.author.sameAs.length >= 2);
   assert.equal("url" in structuredData.author, false);
+  assert.equal("keywords" in structuredData, false);
   assert.equal(structuredData.datePublished, "2026-12-12");
+
+  const taggedStructuredData = createTechArticleStructuredData(
+    {
+      title: "LookSphere Architecture",
+      description: "A technical overview of the LookSphere application.",
+      publishedAt: "2026-12-12",
+      tags: ["LookSphere", "Pranav Shilu", "MERN Stack"],
+    },
+    "https://looksphere.vercel.app/articles/looksphere-architecture",
+    "https://looksphere.vercel.app",
+  );
+  assert.equal(
+    taggedStructuredData.keywords,
+    "LookSphere, Pranav Shilu, MERN Stack",
+  );
 });
 
 test("route structured data is route-specific for homepage and content pages", () => {

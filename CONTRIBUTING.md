@@ -59,7 +59,7 @@ Enhancement suggestions are tracked as GitHub issues. When creating an enhanceme
 
 ### Prerequisites
 
-- **Node.js** v18 or higher
+- **Node.js** v22.23.4 or higher
 - **MongoDB** (local instance or MongoDB Atlas)
 - **Cloudinary** account (for media uploads)
 
@@ -196,7 +196,7 @@ Thank you for helping make LookSphere better! 🌐
 <div align="center">
 
 **LookSphere Engineering Documentation**  
-*Collaborative engineering, transparent open-source workflows, and inclusive teamwork.*
+*Collaborative engineering, clear contribution workflows, and inclusive teamwork.*
 
 </div>
 <div align="center">

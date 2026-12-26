@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ExternalLink,
   Info,
   Share2,
   ShieldCheck,
@@ -114,7 +115,7 @@ export default function TechnicalArticle() {
     return (
       <main className="my-12 mx-auto w-full max-w-full overflow-hidden">
         <div className="mb-6">
-          <BackButton to="/articles" label="Back to Articles" />
+          <BackButton />
         </div>
         <h1 className="text-3xl font-bold text-(--text-primary)">
           Article not found
@@ -180,7 +181,7 @@ export default function TechnicalArticle() {
                 {copied ? <Check size={15} /> : <Share2 size={15} />}
                 {copied ? "Copied" : "Share"}
               </button>
-              <BackButton to="/articles" label="Back to Articles" />
+              <BackButton />
             </div>
           </div>
           <h1
@@ -427,22 +428,57 @@ export default function TechnicalArticle() {
             .
           </p>
           {article.relatedLinks?.length ? (
-            <nav
-              aria-label="Related LookSphere pages"
-              className="flex-wrap mt-4 gap-x-5 gap-y-2 flex"
-            >
-              {article.relatedLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  to={link.href}
-                  className="font-semibold text-(--primary-500) hover:underline"
-                >
-                  {link.label}
-                </Link>
-              ))}
+            <nav aria-label="Related LookSphere pages" className="mt-5">
+              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
+                Related reading
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {article.relatedLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    to={link.href}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-(--border-normal) bg-(--bg-secondary) px-3 py-1.5 text-sm font-medium text-(--text-primary) no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:text-(--primary-500) hover:outline-(--primary-500) focus:outline-(--primary-500)"
+                  >
+                    <span>{link.label}</span>
+                  </Link>
+                ))}
+              </div>
             </nav>
           ) : null}
-          <div className="flex-wrap mt-4 gap-x-5 gap-y-2 justify-between flex items-center">
+          {article.sourceDocs?.length ? (
+            <nav
+              aria-label="Source documentation on GitHub"
+              className="mt-5"
+            >
+              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
+                Source docs (
+                <a
+                  href={DEVELOPER_IDENTITY.lookSphereReadmeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-(--primary-500) no-underline hover:underline"
+                >
+                  GitHub
+                </a>
+                )
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {article.sourceDocs.map((doc) => (
+                  <a
+                    key={doc.href}
+                    href={doc.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-(--border-normal) bg-transparent px-3 py-1.5 text-xs font-medium text-(--text-secondary) no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:text-(--primary-500) hover:outline-(--primary-500) focus:outline-(--primary-500)"
+                  >
+                    <span>{doc.label}</span>
+                    <ExternalLink size={12} aria-hidden="true" className="opacity-70" />
+                  </a>
+                ))}
+              </div>
+            </nav>
+          ) : null}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-(--border-normal) pt-4">
             <Link
               to="/articles"
               className="font-semibold text-(--primary-500) inline-block hover:underline"
@@ -451,7 +487,7 @@ export default function TechnicalArticle() {
             </Link>
             <nav
               aria-label={`Connect with ${DEVELOPER_IDENTITY.name}`}
-              className="flex-wrap gap-x-5 gap-y-2 flex items-center"
+              className="flex flex-wrap items-center gap-2.5"
             >
               <a
                 href={DEVELOPER_IDENTITY.linkedInUrl}
@@ -461,6 +497,9 @@ export default function TechnicalArticle() {
               >
                 LinkedIn
               </a>
+              <span aria-hidden="true" className="text-(--text-muted) opacity-60">
+                &middot;
+              </span>
               <a
                 href={DEVELOPER_IDENTITY.githubUrl}
                 target="_blank"

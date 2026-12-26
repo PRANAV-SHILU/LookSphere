@@ -5,7 +5,7 @@
 
 # LookSphere Backend
 
-![Node.js](https://img.shields.io/badge/Node.js-v18+-green?logo=node.js)
+![Node.js](https://img.shields.io/badge/Node.js-v22.23.4+-green?logo=node.js)
 ![Express.js](https://img.shields.io/badge/Express.js-Backend-lightgrey?logo=express)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb&logoColor=white)
 ![Mongoose](https://img.shields.io/badge/Mongoose-ODM-880000?logo=mongoose&logoColor=white)

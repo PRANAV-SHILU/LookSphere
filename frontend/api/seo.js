@@ -835,11 +835,15 @@ function makeTechnicalArticlePage(article, canonicalUrl, siteOrigin) {
     seriesNavigation,
     `<footer><p>This article is part of the LookSphere project by ${escapeHtml(DEVELOPER_IDENTITY.name)}.</p>`,
     article.relatedLinks?.length
-      ? `<nav aria-label="Related LookSphere pages">${article.relatedLinks.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`).join("")}</nav>`
+      ? `<nav aria-label="Related LookSphere pages">${article.relatedLinks.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`).join('<span aria-hidden="true"> &middot; </span>')}</nav>`
+      : "",
+    article.sourceDocs?.length
+      ? `<nav aria-label="Source documentation on GitHub"><span>Source docs (<a href="${escapeHtml(DEVELOPER_IDENTITY.lookSphereReadmeUrl)}" target="_blank" rel="noopener noreferrer">GitHub</a>): </span>${article.sourceDocs.map((doc) => `<a href="${escapeHtml(doc.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(doc.label)}</a>`).join('<span aria-hidden="true"> &middot; </span>')}</nav>`
       : "",
     `<a href="/articles">All technical articles</a>`,
     `<nav aria-label="Connect with ${escapeHtml(DEVELOPER_IDENTITY.name)}">`,
     `<a href="${escapeHtml(DEVELOPER_IDENTITY.linkedInUrl)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`,
+    `<span aria-hidden="true"> &middot; </span>`,
     `<a href="${escapeHtml(DEVELOPER_IDENTITY.githubUrl)}" target="_blank" rel="noopener noreferrer">GitHub</a>`,
     `</nav></footer>`,
     "</article></main>",

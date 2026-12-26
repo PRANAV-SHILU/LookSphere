@@ -77,6 +77,12 @@ export const TECHNICAL_ARTICLES = Object.freeze([
       { label: "Full What's New timeline", href: "/whats-new" },
       { label: "LookSphere roadmap", href: "/roadmap" },
     ],
+    sourceDocs: [
+      {
+        label: "Roadmap — Completed Milestones",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Roadmap.md#-completed--achieved-milestones",
+      },
+    ],
   },
   {
     id: "looksphere-mern-architecture",
@@ -159,6 +165,24 @@ export const TECHNICAL_ARTICLES = Object.freeze([
       },
       { label: "About LookSphere", href: "/about-us" },
     ],
+    sourceDocs: [
+      {
+        label: "Backend Architecture Decisions",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Backend/Readme.md#-architecture--key-design-decisions",
+      },
+      {
+        label: "Database Schema Design (4 Models)",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Backend/Readme.md#-database-schema-design",
+      },
+      {
+        label: "REST API Documentation",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Backend/APIs.md#looksphere--api-documentation",
+      },
+      {
+        label: "Project File Tree",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/File_Tree.md#file-tree-looksphere",
+      },
+    ],
   },
   {
     id: "from-secureauth-to-looksphere",
@@ -221,6 +245,12 @@ export const TECHNICAL_ARTICLES = Object.freeze([
       { label: "About LookSphere", href: "/about-us" },
       { label: "LookSphere roadmap", href: "/roadmap" },
     ],
+    sourceDocs: [
+      {
+        label: "Readme — The Journey",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Readme.md#-the-journey",
+      },
+    ],
   },
   {
     id: "pranav-shilu-developer-portfolio",
@@ -280,6 +310,12 @@ export const TECHNICAL_ARTICLES = Object.freeze([
         href: "/articles/looksphere-mern-architecture",
       },
       { label: "About LookSphere", href: "/about-us" },
+    ],
+    sourceDocs: [
+      {
+        label: "Readme — Overview",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Readme.md#-overview",
+      },
     ],
   },
   {
@@ -344,6 +380,20 @@ export const TECHNICAL_ARTICLES = Object.freeze([
       },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms and Conditions", href: "/terms-and-conditions" },
+    ],
+    sourceDocs: [
+      {
+        label: "Security Policy — Best Practices",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/SECURITY.md#security-best-practices-we-follow",
+      },
+      {
+        label: "Backend Security Measures",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Backend/Readme.md#-security-measures",
+      },
+      {
+        label: "Resolved Issues — Cross-Origin JWT Auth",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Resolved_Issues.md#31-cross-origin-jwt-authentication-via-authorization-header",
+      },
     ],
   },
   {
@@ -437,6 +487,20 @@ export const TECHNICAL_ARTICLES = Object.freeze([
       },
       { label: "LookSphere roadmap", href: "/roadmap" },
       { label: "What's New timeline", href: "/whats-new" },
+    ],
+    sourceDocs: [
+      {
+        label: "Roadmap — Completed Milestones",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Roadmap.md#-completed--achieved-milestones",
+      },
+      {
+        label: "Roadmap — Upcoming Pipeline",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Roadmap.md#-upcoming-feature-pipeline",
+      },
+      {
+        label: "Readme — Key Features",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Readme.md#-key-features",
+      },
     ],
   },
   {
@@ -1099,6 +1163,16 @@ export const TECHNICAL_ARTICLES = Object.freeze([
         href: "/articles/looksphere-mern-architecture",
       },
       { label: "About LookSphere", href: "/about-us" },
+    ],
+    sourceDocs: [
+      {
+        label: "API Docs — GET /posts/sitemap",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/Backend/APIs.md#get-postssitemap",
+      },
+      {
+        label: "robots.txt",
+        href: "https://github.com/PRANAV-SHILU/LookSphere/blob/main/frontend/public/robots.txt",
+      },
     ],
   },
   {

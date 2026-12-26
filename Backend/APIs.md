@@ -287,6 +287,7 @@ headers: {
 ---
 
 **📚 LookSphere Documentation Index:**
+
 - **Core Documentation:** [Main Readme](../Readme.md) | [Algorithms](../Algorithms.md) | [Performance Optimization](../Performance_Optimization.md) | [Error Handling](../Error_Handling.md) | [Roadmap](../Roadmap.md) | [Resolved Issues](../Resolved_Issues.md) | [File Tree](../File_Tree.md) | [Improvements](../improvement.md)
 - **Governance & Policies:** [Contributing Guidelines](../CONTRIBUTING.md) | [Code of Conduct](../CODE_OF_CONDUCT.md) | [Security Policy](../SECURITY.md) | [License](../LICENSE.md)
 - **Community & Templates:** [Support Desk](../.github/SUPPORT.md) | [PR Template](../.github/PULL_REQUEST_TEMPLATE.md) | [Bug Report](../.github/ISSUE_TEMPLATE/bug_report.md) | [Feature Request](../.github/ISSUE_TEMPLATE/feature_request.md)
@@ -298,10 +299,9 @@ headers: {
 <div align="center">
 
 **LookSphere Engineering Documentation**  
-*Deterministic endpoints, sanitized payload contracts, and atomic database state transitions.*
+_Deterministic endpoints, sanitized payload contracts, and atomic database state transitions._
 
 </div>
 <div align="center">
   <b>© 2026 LookSphere. Built by <a href="https://www.linkedin.com/in/pranavshilu/">Pranav Shilu</a>. All rights reserved.</b>
 </div>
-

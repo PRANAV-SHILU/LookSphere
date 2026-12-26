@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import User from "../models/users.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import Post from "../models/posts.model.js";
@@ -6,6 +7,10 @@ import { deleteFromCloudinary, getPublicIdFromUrl } from "../utils/cloudinaryUpl
 
 export const getPostById = asyncHandler("getPostById", async(req,res)=>{
   const {id} = req.params;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(404).json({ message: "Post not found" });
+  }
 
   const post = await Post.findById(id).populate("userId", "username profileImage");
 

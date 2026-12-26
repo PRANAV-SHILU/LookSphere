@@ -8,7 +8,7 @@
 *A modern, privacy-first, full-stack social media platform.*
 
 ![React](https://img.shields.io/badge/React-v19.2.0-2b2b2b?style=flat&logo=react&logoColor=white&labelColor=61DAFB)
-![Node.js](https://img.shields.io/badge/Node.js-v18+-green?logo=node.js)
+![Node.js](https://img.shields.io/badge/Node.js-v22.23.4+-green?logo=node.js)
 ![Express.js](https://img.shields.io/badge/Express.js-Backend-lightgrey?logo=express)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb&logoColor=white)
 ![Mongoose](https://img.shields.io/badge/Mongoose-ODM-880000?logo=mongoose&logoColor=white)

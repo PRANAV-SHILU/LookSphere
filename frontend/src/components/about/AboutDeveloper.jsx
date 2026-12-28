@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { User, Quote, Mail, MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CARD_HOVER_SUBTLE, GLASS_SHADOW } from "../../utils/styles";
@@ -17,6 +18,8 @@ const SOCIAL_ICONS = {
 };
 
 export default function AboutDeveloper() {
+  const [imageFailed, setImageFailed] = useState(false);
+
   return (
     <div
       id="developer"
@@ -35,8 +38,20 @@ export default function AboutDeveloper() {
         >
           <CardGlow />
           <div className="flex-col gap-5 text-center relative flex items-center xsm:gap-6">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-(--primary-500)/10 text-(--primary-500) shadow-xl shadow-(--primary-500)/25 ring-2 ring-(--primary-500) sm:h-24 sm:w-24">
-              <User className="h-10 w-10 sm:h-12 sm:w-12" aria-hidden="true" />
+            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-(--primary-500)/10 text-(--primary-500) shadow-xl shadow-(--primary-500)/25 ring-2 ring-(--primary-500) sm:h-24 sm:w-24">
+              {ABOUT_DEVELOPER.imageUrl && !imageFailed ? (
+                <img
+                  src={ABOUT_DEVELOPER.imageUrl}
+                  alt={ABOUT_DEVELOPER.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImageFailed(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <User className="h-10 w-10 sm:h-12 sm:w-12" aria-hidden="true" />
+              )}
             </div>
 
             <div>

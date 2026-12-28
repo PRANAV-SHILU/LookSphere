@@ -7,6 +7,8 @@ export const DEVELOPER_IDENTITY = {
   githubUrl: "https://github.com/PRANAV-SHILU",
   linkedInUrl: "https://www.linkedin.com/in/pranavshilu/",
   lookSphereReadmeUrl: "https://github.com/PRANAV-SHILU/LookSphere",
+  profileImageUrl: "/developer-avatar.png",
+  profileImageAlt: "Pranav Shilu, full-stack developer and creator of LookSphere",
   email: "mailto:pranavshilu@zohomail.in",
   projectName: "LookSphere",
   projectUrl: "https://looksphere.vercel.app/",

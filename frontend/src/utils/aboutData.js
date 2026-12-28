@@ -171,6 +171,8 @@ export const ABOUT_DEVELOPER = {
   role: DEVELOPER_IDENTITY.role,
   bio: DEVELOPER_IDENTITY.biography,
   quote: DEVELOPER_IDENTITY.quote,
+  imageUrl: DEVELOPER_IDENTITY.profileImageUrl,
+  imageAlt: DEVELOPER_IDENTITY.profileImageAlt,
   socials: [
     {
       label: "GitHub",

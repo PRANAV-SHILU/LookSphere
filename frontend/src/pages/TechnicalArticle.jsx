@@ -54,6 +54,7 @@ export default function TechnicalArticle() {
   const article = getTechnicalArticle(id);
   const canonicalUrl = getCanonicalUrl(window.location);
   const [copied, setCopied] = useState(false);
+  const [authorImgFailed, setAuthorImgFailed] = useState(false);
   const copyTimerRef = useRef(null);
 
   useEffect(() => {
@@ -194,12 +195,25 @@ export default function TechnicalArticle() {
             {renderArticleText(article.intro)}
           </p>
           <div className="mt-4 gap-3 justify-between text-sm text-(--text-secondary) flex items-center">
-            <p>
-              By{" "}
-              <span className="font-semibold text-(--primary-500)">
-                {DEVELOPER_IDENTITY.name}
-              </span>
-            </p>
+            <div className="gap-2.5 flex items-center">
+              {DEVELOPER_IDENTITY.profileImageUrl && !authorImgFailed ? (
+                <img
+                  src={DEVELOPER_IDENTITY.profileImageUrl}
+                  alt={DEVELOPER_IDENTITY.profileImageAlt}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setAuthorImgFailed(true)}
+                  className="h-10 w-10 rounded-full object-cover shrink-0 ring-2 ring-(--primary-500)"
+                />
+              ) : null}
+              <p>
+                Written by{" "}
+                <span className="font-semibold text-(--primary-500)">
+                  {DEVELOPER_IDENTITY.name}
+                </span>
+              </p>
+            </div>
             {article.readingTimeMinutes ? (
               <span className="font-semibold text-(--primary-500)">
                 {article.readingTimeMinutes} min read
@@ -429,15 +443,15 @@ export default function TechnicalArticle() {
           </p>
           {article.relatedLinks?.length ? (
             <nav aria-label="Related LookSphere pages" className="mt-5">
-              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
+              <div className="mb-2 text-xs font-semibold text-(--text-muted) uppercase tracking-wider">
                 Related reading
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex-wrap gap-2 flex">
                 {article.relatedLinks.map((link) => (
                   <Link
                     key={link.href}
                     to={link.href}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-(--border-normal) bg-(--bg-secondary) px-3 py-1.5 text-sm font-medium text-(--text-primary) no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:text-(--primary-500) hover:outline-(--primary-500) focus:outline-(--primary-500)"
+                    className="gap-1.5 px-3 py-1.5 rounded-lg border border-(--border-normal) bg-(--bg-secondary) text-sm font-medium text-(--text-primary) inline-flex items-center no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:text-(--primary-500) hover:outline-(--primary-500) focus:outline-(--primary-500)"
                   >
                     <span>{link.label}</span>
                   </Link>
@@ -450,7 +464,7 @@ export default function TechnicalArticle() {
               aria-label="Source documentation on GitHub"
               className="mt-5"
             >
-              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
+              <div className="mb-2 text-xs font-semibold text-(--text-muted) uppercase tracking-wider">
                 Source docs (
                 <a
                   href={DEVELOPER_IDENTITY.lookSphereReadmeUrl}
@@ -462,14 +476,14 @@ export default function TechnicalArticle() {
                 </a>
                 )
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex-wrap gap-2 flex">
                 {article.sourceDocs.map((doc) => (
                   <a
                     key={doc.href}
                     href={doc.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-(--border-normal) bg-transparent px-3 py-1.5 text-xs font-medium text-(--text-secondary) no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:text-(--primary-500) hover:outline-(--primary-500) focus:outline-(--primary-500)"
+                    className="gap-1.5 px-3 py-1.5 rounded-lg border border-(--border-normal) bg-transparent text-xs font-medium text-(--text-secondary) inline-flex items-center no-underline outline-1 -outline-offset-1 outline-transparent transition-colors hover:text-(--primary-500) hover:outline-(--primary-500) focus:outline-(--primary-500)"
                   >
                     <span>{doc.label}</span>
                     <ExternalLink size={12} aria-hidden="true" className="opacity-70" />
@@ -478,7 +492,7 @@ export default function TechnicalArticle() {
               </div>
             </nav>
           ) : null}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-(--border-normal) pt-4">
+          <div className="flex-wrap mt-6 gap-x-5 gap-y-2 pt-4 justify-between border-t border-(--border-normal) flex items-center">
             <Link
               to="/articles"
               className="font-semibold text-(--primary-500) inline-block hover:underline"
@@ -487,7 +501,7 @@ export default function TechnicalArticle() {
             </Link>
             <nav
               aria-label={`Connect with ${DEVELOPER_IDENTITY.name}`}
-              className="flex flex-wrap items-center gap-2.5"
+              className="flex-wrap gap-2.5 flex items-center"
             >
               <a
                 href={DEVELOPER_IDENTITY.linkedInUrl}

@@ -10,6 +10,7 @@ import { BackButton } from "../shared-components/shared-components";
 export default function TechnicalArticles() {
   const [sortOrder, setSortOrder] = useState("newest");
   const [searchQuery, setSearchQuery] = useState("");
+  const [authorImgFailed, setAuthorImgFailed] = useState(false);
 
   const filteredArticles = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -83,14 +84,27 @@ export default function TechnicalArticles() {
           Engineering notes on LookSphere's architecture, product decisions, and
           the work behind its public pages.
         </p>
-        <p className="mt-5 border-t border-(--border-normal) pt-4 text-sm text-(--text-secondary)">
-          Written by{" "}
-          <span className="font-semibold text-(--primary-500)">
-            {DEVELOPER_IDENTITY.name}
-          </span>
-          ,{" "}
-          {DEVELOPER_IDENTITY.role}.
-        </p>
+        <div className="mt-5 flex items-center gap-3 border-t border-(--border-normal) pt-4 text-sm text-(--text-secondary)">
+          {DEVELOPER_IDENTITY.profileImageUrl && !authorImgFailed ? (
+            <img
+              src={DEVELOPER_IDENTITY.profileImageUrl}
+              alt={DEVELOPER_IDENTITY.profileImageAlt}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setAuthorImgFailed(true)}
+              className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-(--primary-500)"
+            />
+          ) : null}
+          <p>
+            Written by{" "}
+            <span className="font-semibold text-(--primary-500)">
+              {DEVELOPER_IDENTITY.name}
+            </span>
+            ,{" "}
+            {DEVELOPER_IDENTITY.role}.
+          </p>
+        </div>
       </header>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

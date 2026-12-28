@@ -51,6 +51,7 @@ export function createTechArticleStructuredData(
     author: {
       "@type": "Person",
       name: DEVELOPER_IDENTITY.name,
+      image: new URL(DEVELOPER_IDENTITY.profileImageUrl, origin).href,
       sameAs: DEVELOPER_IDENTITY.sameAs,
     },
     mainEntityOfPage: canonicalUrl,
@@ -81,6 +82,7 @@ export function createWhatsNewStructuredData(
     author: {
       "@type": "Person",
       name: DEVELOPER_IDENTITY.name,
+      image: new URL(DEVELOPER_IDENTITY.profileImageUrl, canonicalUrl).href,
       sameAs: DEVELOPER_IDENTITY.sameAs,
     },
     mainEntity: {
@@ -102,6 +104,7 @@ export function createWhatsNewStructuredData(
             author: {
               "@type": "Person",
               name: DEVELOPER_IDENTITY.name,
+              image: new URL(DEVELOPER_IDENTITY.profileImageUrl, canonicalUrl).href,
               sameAs: DEVELOPER_IDENTITY.sameAs,
             },
             hasPart: (release.updates || []).map((update, updateIndex) => {
@@ -169,6 +172,7 @@ export function createAboutPageStructuredData(
       "@type": "Person",
       name: DEVELOPER_IDENTITY.name,
       jobTitle: DEVELOPER_IDENTITY.role,
+      image: new URL(DEVELOPER_IDENTITY.profileImageUrl, origin).href,
       sameAs: DEVELOPER_IDENTITY.sameAs,
     },
   };
@@ -210,6 +214,7 @@ export function createRouteStructuredData(
           name: DEVELOPER_IDENTITY.name,
           jobTitle: DEVELOPER_IDENTITY.role,
           description: DEVELOPER_IDENTITY.biography,
+          image: new URL(DEVELOPER_IDENTITY.profileImageUrl, canonicalUrl).href,
           url: `${new URL(canonicalUrl).origin}/`,
           sameAs: DEVELOPER_IDENTITY.sameAs,
         },

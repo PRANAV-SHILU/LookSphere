@@ -89,6 +89,7 @@ Fixes #(issue_number)
 - **Community & Templates:** [Support Desk](./SUPPORT.md) | [PR Template](./PULL_REQUEST_TEMPLATE.md) | [Bug Report](./ISSUE_TEMPLATE/bug_report.md) | [Feature Request](./ISSUE_TEMPLATE/feature_request.md)
 - **Frontend Architecture:** [Frontend Readme](../frontend/README.md) | [Design System](../frontend/Design.md) | [Frontend File Tree](../frontend/File_Tree.md)
 - **Backend Architecture:** [Backend Readme](../Backend/Readme.md) | [API Documentation](../Backend/APIs.md) | [Backend File Tree](../Backend/File_Tree.md)
+- **Live Platform & Articles:** [LookSphere App](https://looksphere.vercel.app/) | [Technical Articles](https://looksphere.vercel.app/articles) | [What's New](https://looksphere.vercel.app/whats-new) | [Roadmap](https://looksphere.vercel.app/roadmap) | [GitHub](https://github.com/PRANAV-SHILU) | [LinkedIn](https://www.linkedin.com/in/pranavshilu/)
 
 ---
 

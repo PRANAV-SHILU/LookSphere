@@ -76,6 +76,7 @@
 │   ├── ⚙️ package-lock.json
 │   ├── ⚙️ package.json
 │   ├── 📁 public
+│   │   ├── 🖼️ developer-avatar.png
 │   │   ├── 🖼️ favicon.png
 │   │   ├── 📄 manifest.json
 │   │   ├── 🖼️ og-image.jpg

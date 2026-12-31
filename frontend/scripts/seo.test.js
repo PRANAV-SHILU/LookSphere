@@ -5,6 +5,7 @@ import {
   createSeoHandler,
   createStaticSitemapXml,
   injectSeoPage,
+  loadIndexHtml,
 } from "../api/seo.js";
 import {
   SEO_CLASSIFICATION,
@@ -70,6 +71,43 @@ function escapeForHtml(value) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 }
+
+test("built shell loader falls back to the deployed static index with app assets", async () => {
+  const productionShell =
+    '<!doctype html><html><head></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>';
+  let requestedUrl;
+
+  const html = await loadIndexHtml({
+    indexFiles: [],
+    fetchImpl: async (url, options) => {
+      requestedUrl = url.href;
+      assert.ok(options.signal instanceof AbortSignal);
+      return {
+        ok: true,
+        text: async () => productionShell,
+      };
+    },
+    siteUrl: "https://looksphere.example/subpath",
+  });
+
+  assert.equal(requestedUrl, "https://looksphere.example/index.html");
+  assert.equal(html, productionShell);
+});
+
+test("built shell loader rejects an unavailable static fallback", async () => {
+  await assert.rejects(
+    loadIndexHtml({
+      indexFiles: [],
+      fetchImpl: async () => ({
+        ok: false,
+        status: 503,
+        text: async () => "",
+      }),
+      siteUrl: "https://looksphere.example",
+    }),
+    /Static HTML fallback returned HTTP 503/,
+  );
+});
 
 test("homepage JSON-LD and stable social image metadata are valid", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");

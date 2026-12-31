@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 import {
   createTechArticleStructuredData,
   createWhatsNewStructuredData,
@@ -36,7 +37,13 @@ import {
 
 const DEFAULT_SITE_URL = "https://looksphere.vercel.app";
 const DEFAULT_IMAGE_ALT = "LookSphere social media platform by Pranav Shilu";
-const INDEX_FILE = path.resolve(process.cwd(), "dist", "index.html");
+const FUNCTION_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
+const INDEX_FILES = [...new Set([
+  path.resolve(process.cwd(), "dist", "index.html"),
+  path.resolve(process.cwd(), "frontend", "dist", "index.html"),
+  path.resolve(FUNCTION_DIRECTORY, "..", "dist", "index.html"),
+  path.resolve(FUNCTION_DIRECTORY, "..", "..", "dist", "index.html"),
+])];
 const API_TIMEOUT_MS = 8000;
 const SITEMAP_PAGE_SIZE = 10000;
 const MAX_SITEMAP_PAGES = 1000;
@@ -882,12 +889,57 @@ function makeTechnicalArticlePage(article, canonicalUrl, siteOrigin) {
   };
 }
 
+export async function loadIndexHtml({
+  indexFiles = INDEX_FILES,
+  fetchImpl = fetch,
+  siteUrl = DEFAULT_SITE_URL,
+} = {}) {
+  const missingFiles = [];
+  for (const indexFile of indexFiles) {
+    try {
+      return await readFile(indexFile, "utf8");
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      missingFiles.push(indexFile);
+    }
+  }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  const fallbackUrl = new URL("/index.html", new URL(siteUrl).origin);
+
+  try {
+    const response = await fetchImpl(fallbackUrl, {
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new Error(`Static HTML fallback returned HTTP ${response.status}`);
+    }
+
+    const html = await response.text();
+    if (
+      !/<html\b/i.test(html) ||
+      !/<div\b(?=[^>]*\bid=["']root["'])[^>]*>/i.test(html) ||
+      !/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>/i.test(html)
+    ) {
+      throw new Error("Static HTML fallback is missing the production app shell");
+    }
+    return html;
+  } catch (error) {
+    throw new Error(
+      `Built frontend index.html was not found. Checked: ${missingFiles.join(", ")}. Static fallback ${fallbackUrl.href} failed: ${error.message}`,
+      { cause: error },
+    );
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export function createSeoHandler({
-  loadHtml = () => readFile(INDEX_FILE, "utf8"),
   fetchImpl = fetch,
   apiBaseUrl = process.env.VITE_API_URL,
   siteUrl = getSiteUrl(),
   logger = console,
+  loadHtml = () => loadIndexHtml({ fetchImpl, siteUrl }),
 } = {}) {
   return async function seoHandler(req, res) {
     if (req.method !== "GET" && req.method !== "HEAD") {

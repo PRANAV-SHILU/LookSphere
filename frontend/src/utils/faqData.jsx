@@ -10,7 +10,7 @@ import {
   Rocket,
 } from "lucide-react";
 
-export const LAST_UPDATED = "November 18, 2006";
+export const LAST_UPDATED = "January 1, 2027";
 
 export const FAQ_CATEGORIES = [
   {

@@ -1,4 +1,4 @@
-export const STATIC_SITEMAP_LASTMOD = "2026-12-19";
+export const STATIC_SITEMAP_LASTMOD = "2027-01-01";
 
 export const HOME_DESCRIPTION =
   "LookSphere by Pranav Shilu is a privacy-first MERN social platform to share photos and videos, Spark and Reshare posts, and discover global creators.";

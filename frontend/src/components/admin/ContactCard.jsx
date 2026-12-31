@@ -162,6 +162,7 @@ function MediaSection({ images = [], video, user }) {
                 src={getOptimizedVideoUrl(video, { maxResolution: 1080 })}
                 aria-label={altText}
                 controls
+                controlsList="nodownload"
                 autoPlay
                 className="w-full rounded-2xl max-h-[80vh] bg-black"
               />

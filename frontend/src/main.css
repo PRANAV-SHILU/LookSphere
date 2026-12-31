@@ -1028,3 +1028,12 @@ html:not(.dark) .liquid-glass {
   color: #93c5fd;
   background-color: rgba(59, 130, 246, 0.18);
 }
+
+/* Prevent casual dragging, selection, and long-press saving of images & videos */
+img,
+video {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}

@@ -270,7 +270,7 @@ function makePostPage(post, canonicalUrl, siteUrl) {
   };
   const imageMarkup = usesPostImage
     ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(postImageAlt)}" />`
-    : `<img src="${escapeHtml(image)}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`;
+    : "";
   const content = [
     `<main><h1>${escapeHtml(postMetadata.heading)}</h1>`,
     `<p>${escapeHtml(description)}</p>`,
@@ -662,7 +662,7 @@ function makeWhatsNewPage(canonicalUrl, siteOrigin) {
   const content = [
     `<main><header><h1>${escapeHtml(SEO_ROUTES.whatsNew.heading)}</h1>`,
     `<p>${escapeHtml(SEO_ROUTES.whatsNew.description)}</p>`,
-    `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" /></header>`,
+    "</header>",
     releaseMarkup,
     `<nav aria-label="Related LookSphere pages">`,
     `<a href="${escapeHtml(SEO_ROUTES.whatsNew.nextAction.href)}">${escapeHtml(SEO_ROUTES.whatsNew.nextAction.label)}</a>`,
@@ -692,7 +692,6 @@ function makeTechnicalArticlesIndexPage(canonicalUrl, siteOrigin) {
   const content = [
     `<main><h1>${escapeHtml(SEO_ROUTES.articles.heading)}</h1>`,
     `<p>${escapeHtml(SEO_ROUTES.articles.description)}</p>`,
-    `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`,
     `<ul>${TECHNICAL_ARTICLES.map((article) => [
       "<li>",
       `<h2><a href="/articles/${encodeURIComponent(article.id)}">${escapeHtml(article.title)}</a></h2>`,
@@ -1036,7 +1035,6 @@ export function createSeoHandler({
             content: [
               `<main><h1>${escapeHtml(route.page.heading)}</h1>`,
               `<p>${escapeHtml(route.page.description)}</p>`,
-              `<img src="${new URL("/og-image.jpg", siteOrigin).href}" alt="${escapeHtml(DEFAULT_IMAGE_ALT)}" width="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.width}" height="${DEFAULT_SOCIAL_IMAGE_DIMENSIONS.height}" />`,
               sectionList,
               `<nav aria-label="Related LookSphere pages">`,
               `<a href="${escapeHtml(route.page.nextAction?.href || "/")}">${escapeHtml(route.page.nextAction?.label || "Explore LookSphere")}</a>`,

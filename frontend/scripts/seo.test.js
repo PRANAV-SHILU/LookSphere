@@ -131,6 +131,14 @@ test("homepage JSON-LD and stable social image metadata are valid", async () => 
   assert.equal(person.name, "Pranav Shilu");
   assert.equal(person.url, "https://looksphere.vercel.app/");
   assert.doesNotMatch(html, /pranav-shilu/);
+  assert.match(
+    html,
+    /property="og:image" content="https:\/\/looksphere\.vercel\.app\/og-image\.jpg"/,
+  );
+  assert.match(
+    html,
+    /name="twitter:image" content="https:\/\/looksphere\.vercel\.app\/og-image\.jpg"/,
+  );
   assert.match(html, /property="og:image:alt" content="[^"]+"/);
   assert.match(html, /property="og:image:width" content="1376"/);
   assert.match(html, /property="og:image:height" content="768"/);
@@ -350,6 +358,15 @@ test("profile handler serves matching metadata from the public users API", async
       'property="og:image" content="https://images.example/pranav.jpg"',
     ),
   );
+  assert.ok(
+    response.body.includes(
+      'name="twitter:image" content="https://images.example/pranav.jpg"',
+    ),
+  );
+  assert.match(
+    response.body,
+    /<img src="https:\/\/images\.example\/pranav\.jpg" alt="@Pranav profile image" \/>/,
+  );
   assert.match(response.body, /"@type":"ProfilePage"/);
   assert.match(response.body, /Building LookSphere/);
   assert.match(
@@ -430,6 +447,11 @@ test("post handler includes post metadata and does not break dollar-prefixed tex
       'property="og:image" content="https://images.example/post.jpg"',
     ),
   );
+  assert.ok(
+    response.body.includes(
+      'name="twitter:image" content="https://images.example/post.jpg"',
+    ),
+  );
 });
 
 test("removed developer profile route returns a 404", async () => {
@@ -448,6 +470,14 @@ test("removed developer profile route returns a 404", async () => {
   assert.equal(response.statusCode, 404);
   assert.match(response.body, /<h1>Page not found<\/h1>/);
   assert.match(response.body, /name="robots" content="noindex, follow"/);
+  assert.match(
+    response.body,
+    /property="og:image" content="https:\/\/looksphere\.vercel\.app\/og-image\.jpg"/,
+  );
+  assert.match(
+    response.body,
+    /name="twitter:image" content="https:\/\/looksphere\.vercel\.app\/og-image\.jpg"/,
+  );
 });
 
 test("technical article routes render unique metadata without developer profile links", async () => {
@@ -520,6 +550,7 @@ test("technical article routes render unique metadata without developer profile 
     );
 
     assert.equal(response.statusCode, 200);
+    assert.doesNotMatch(response.body, /<img\b[^>]*og-image\.jpg/);
     assert.ok(
       response.body.includes(
         `<title>${escapeForHtml(article.title)} · LookSphere</title>`,
@@ -617,6 +648,12 @@ test("technical article routes render unique metadata without developer profile 
         '<meta property="og:image:secure_url" content="https://looksphere.vercel.app/og-image.jpg"',
       ),
       `${article.id} renders og:image:secure_url`,
+    );
+    assert.ok(
+      response.body.includes(
+        '<meta name="twitter:image" content="https://looksphere.vercel.app/og-image.jpg"',
+      ),
+      `${article.id} renders the social-sharing image`,
     );
     for (const tag of article.tags) {
       assert.ok(
@@ -818,7 +855,17 @@ test("static routes get route-specific metadata and private routes stay noindex"
         ),
         `${pathname} has the expected Open Graph image`,
       );
-      assert.match(response.body, /<img\b[^>]*alt="[^"]+"/);
+      assert.ok(
+        response.body.includes(
+          `<meta name="twitter:image" content="${expectedImage}">`,
+        ),
+        `${pathname} has the matching Twitter share image`,
+      );
+      assert.doesNotMatch(
+        response.body,
+        /<img\b[^>]*og-image\.jpg/,
+        `${pathname} does not render the generic social image as page content`,
+      );
       assert.match(response.body, /<a href="\/[^"]+">[^<]+<\/a>/);
       assert.match(response.body, /application\/ld\+json/);
       if (route.nextAction?.label && route.nextAction?.href) {
@@ -868,6 +915,11 @@ test("static routes get route-specific metadata and private routes stay noindex"
   );
   assert.match(feedResponse.body, /name="robots" content="index, follow"/);
   assert.match(feedResponse.body, /<h1>LookSphere Feed<\/h1>/);
+  assert.match(
+    feedResponse.body,
+    /property="og:image" content="https:\/\/looksphere\.vercel\.app\/og-image\.jpg"/,
+  );
+  assert.doesNotMatch(feedResponse.body, /<img[^>]+og-image\.jpg/);
   assert.match(loginResponse.body, /<title>Login · LookSphere<\/title>/);
   assert.match(
     loginResponse.body,

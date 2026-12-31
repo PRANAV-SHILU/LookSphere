@@ -8,14 +8,14 @@ import {
 
 export default function WhyLookSphere() {
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24">
       <SectionHeading
         icon={Sparkles}
         title="Why LookSphere?"
         subtitle="Designed for creators, built for everyone, Next-gen post interactions, a dedicated support desk, Here's what makes us different."
       />
 
-      <div className="grid grid-cols-1 gap-2 w-full lg:gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 w-full sm:grid-cols-2 lg:grid-cols-4 lg:gap-3">
         {socialFeatures.map((feature) => (
           <div
             key={feature.title}

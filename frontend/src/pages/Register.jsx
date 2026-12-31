@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
 export default function Register() {
-  useDocumentMetadata("Register", "Join LookSphere today! Create your account to start sharing photos, videos, and connecting with a vibrant community. Built by Pranav Shilu.");
+  useDocumentMetadata("Register", "Join LookSphere today! Create your account to start sharing photos, videos, and connecting with a vibrant community. Built by Pranav Shilu.", true);
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
   const [showPassword, setShowPassword] = useState(false);
@@ -53,13 +53,13 @@ export default function Register() {
   };
 
   return (
-    <section className="flex my-10 flex-col justify-center items-center px-4 w-full">
-      <div className="card w-full max-w-md py-4 px-0 xsm:p-8 4xl:max-w-xl 4xl:p-14 4xl:rounded-2xl">
+    <section className="flex mb-10 flex-col justify-center items-center px-4 w-full">
+      <div className="card w-full max-w-lg py-4 px-0 xsm:p-8 4xl:max-w-xl 4xl:p-14 4xl:rounded-2xl">
         <Form method="post" onKeyDown={handleKeyDown}>
           <div className="text-center">
-            <h2 className="hero-text mx-auto text-2xl xsm:text-4xl 4xl:text-5xl font-extrabold mb-3 bg-linear-to-r from-(--primary-500) to-purple-500 bg-clip-text text-transparent">
+            <h1 className="hero-text mx-auto text-2xl xsm:text-4xl 4xl:text-5xl font-extrabold mb-3 bg-linear-to-r from-(--primary-500) to-purple-500 bg-clip-text text-transparent">
               Create an account
-            </h2>
+            </h1>
             <p className="mb-8  text-sm xsm:text-base 4xl:text-xl ">
               Join LookSphere today
             </p>

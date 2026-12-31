@@ -34,6 +34,8 @@ const Settings = lazy(() => import("../pages/Settings.jsx"));
 const ChangePassword = lazy(() => import("../pages/ChangePassword.jsx"));
 const ChangeEmail = lazy(() => import("../pages/ChangeEmail.jsx"));
 const PostDetail = lazy(() => import("../pages/PostDetail.jsx"));
+const TechnicalArticles = lazy(() => import("../pages/TechnicalArticles.jsx"));
+const TechnicalArticle = lazy(() => import("../pages/TechnicalArticle.jsx"));
 
 import FeedSkeleton from "../skeletons/FeedSkeleton.jsx";
 import ExploreSkeleton from "../skeletons/ExploreSkeleton.jsx";
@@ -51,7 +53,8 @@ import { contactAction } from "../actions/contactAction.jsx";
 import { changePasswordAction } from "../actions/changePasswordAction.jsx";
 import { changeEmailAction } from "../actions/changeEmailAction.jsx";
 
-import { authLoader } from "../loaders/authLoader.jsx";
+import { authLoader } from "../loaders/authLoader.js";
+import { SEO_ROUTES } from "../utils/seoRoutes.js";
 import { profileLoader } from "../loaders/profileLoader.jsx";
 import { creatorsLoader } from "../loaders/creatorsLoader.jsx";
 import { feedLoader } from "../loaders/feedLoader.jsx";
@@ -72,6 +75,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
+        handle: { seo: SEO_ROUTES.home },
         element: (
           <Suspense fallback={<PageLoader />}>
             <Home />
@@ -80,6 +84,7 @@ const router = createBrowserRouter([
       },
       {
         path: "register",
+        handle: { seo: SEO_ROUTES.register },
         element: (
           <Suspense fallback={<PageLoader />}>
             <Register />
@@ -90,6 +95,7 @@ const router = createBrowserRouter([
       },
       {
         path: "login",
+        handle: { seo: SEO_ROUTES.login },
         element: (
           <Suspense fallback={<PageLoader />}>
             <Login />
@@ -98,9 +104,14 @@ const router = createBrowserRouter([
         loader: redirectIfAuthenticated,
         action: loginAction,
       },
-      { path: "logout", action: logoutAction },
+      {
+        path: "logout",
+        handle: { seo: SEO_ROUTES.logout },
+        action: logoutAction,
+      },
       {
         path: "creators",
+        handle: { seo: SEO_ROUTES.creators },
         element: <Creators />,
         // Lazy element alternative:
         // element: (
@@ -112,6 +123,7 @@ const router = createBrowserRouter([
       },
       {
         path: "feed",
+        handle: { seo: SEO_ROUTES.feed },
         element: <Feed />,
         // Lazy element alternative:
         // element: (
@@ -123,6 +135,7 @@ const router = createBrowserRouter([
       },
       {
         path: "posts/:id",
+        handle: { seo: SEO_ROUTES.post },
         element: (
           <Suspense fallback={<PageLoader />}>
             <PostDetail />
@@ -131,7 +144,26 @@ const router = createBrowserRouter([
         loader: postDetailLoader,
       },
       {
+        path: "articles",
+        handle: { seo: SEO_ROUTES.articles },
+        element: (
+          <Suspense fallback={<PageLoader />}>
+            <TechnicalArticles />
+          </Suspense>
+        ),
+      },
+      {
+        path: "articles/:id",
+        handle: { seo: SEO_ROUTES.article },
+        element: (
+          <Suspense fallback={<PageLoader />}>
+            <TechnicalArticle />
+          </Suspense>
+        ),
+      },
+      {
         path: "admin/dashboard",
+        handle: { seo: SEO_ROUTES.adminDashboard },
         element: (
           <Suspense fallback={<PageLoader />}>
             <Dashboard />
@@ -141,6 +173,7 @@ const router = createBrowserRouter([
       },
       {
         path: "admin/contact",
+        handle: { seo: SEO_ROUTES.adminContact },
         element: (
           <Suspense fallback={<PageLoader />}>
             <AdminContact />
@@ -150,6 +183,7 @@ const router = createBrowserRouter([
       },
       {
         path: "explore",
+        handle: { seo: SEO_ROUTES.explore },
         element: <Explore />,
         // Lazy element alternative:
         // element: (
@@ -160,7 +194,19 @@ const router = createBrowserRouter([
         loader: feedLoader(20),
       },
       {
-        path: "profile/:username?", //optional username means it can be /profile or /profile/:username
+        path: "profile",
+        handle: { seo: SEO_ROUTES.profile },
+        element: (
+          <Suspense fallback={<ProfileSkeleton />}>
+            <Profile />
+          </Suspense>
+        ),
+        loader: profileLoader,
+        action: uploadAction,
+      },
+      {
+        path: "profile/:username",
+        handle: { seo: SEO_ROUTES.publicProfile },
         element: (
           <Suspense fallback={<ProfileSkeleton />}>
             <Profile />
@@ -171,6 +217,7 @@ const router = createBrowserRouter([
       },
       {
         path: "edit-profile",
+        handle: { seo: SEO_ROUTES.editProfile },
         element: (
           <Suspense fallback={<PageLoader />}>
             <EditProfile />
@@ -181,6 +228,7 @@ const router = createBrowserRouter([
       },
       {
         path: "privacy-policy",
+        handle: { seo: SEO_ROUTES.privacyPolicy },
         element: (
           <Suspense fallback={<PageLoader />}>
             <PrivacyPolicy />
@@ -189,6 +237,7 @@ const router = createBrowserRouter([
       },
       {
         path: "terms-and-conditions",
+        handle: { seo: SEO_ROUTES.terms },
         element: (
           <Suspense fallback={<PageLoader />}>
             <TermsAndConditions />
@@ -197,6 +246,7 @@ const router = createBrowserRouter([
       },
       {
         path: "faq",
+        handle: { seo: SEO_ROUTES.faq },
         element: (
           <Suspense fallback={<PageLoader />}>
             <FAQ />
@@ -205,6 +255,7 @@ const router = createBrowserRouter([
       },
       {
         path: "about-us",
+        handle: { seo: SEO_ROUTES.about },
         element: (
           <Suspense fallback={<PageLoader />}>
             <About />
@@ -213,6 +264,7 @@ const router = createBrowserRouter([
       },
       {
         path: "whats-new",
+        handle: { seo: SEO_ROUTES.whatsNew },
         element: (
           <Suspense fallback={<PageLoader />}>
             <WhatsNew />
@@ -221,6 +273,7 @@ const router = createBrowserRouter([
       },
       {
         path: "roadmap",
+        handle: { seo: SEO_ROUTES.roadmap },
         element: (
           <Suspense fallback={<PageLoader />}>
             <Roadmap />
@@ -229,6 +282,7 @@ const router = createBrowserRouter([
       },
       {
         path: "contact-us",
+        handle: { seo: SEO_ROUTES.contact },
         element: (
           <Suspense fallback={<PageLoader />}>
             <ContactUs />
@@ -238,6 +292,7 @@ const router = createBrowserRouter([
       },
       {
         path: "my-inquiries",
+        handle: { seo: SEO_ROUTES.myInquiries },
         element: <MyInquiries />,
         // Lazy element alternative:
         // element: (
@@ -249,6 +304,7 @@ const router = createBrowserRouter([
       },
       {
         path: "settings",
+        handle: { seo: SEO_ROUTES.settings },
         element: (
           <Suspense fallback={<PageLoader />}>
             <Settings />
@@ -257,6 +313,7 @@ const router = createBrowserRouter([
       },
       {
         path: "settings/change-password",
+        handle: { seo: SEO_ROUTES.changePassword },
         element: (
           <Suspense fallback={<PageLoader />}>
             <ChangePassword />
@@ -266,6 +323,7 @@ const router = createBrowserRouter([
       },
       {
         path: "settings/change-email",
+        handle: { seo: SEO_ROUTES.changeEmail },
         element: (
           <Suspense fallback={<PageLoader />}>
             <ChangeEmail />
@@ -275,7 +333,11 @@ const router = createBrowserRouter([
       },
     ],
   },
-  { path: "*", Component: PageNotFound },
+  {
+    path: "*",
+    Component: PageNotFound,
+    handle: { seo: SEO_ROUTES.notFound },
+  },
 ]);
 
 export default router;

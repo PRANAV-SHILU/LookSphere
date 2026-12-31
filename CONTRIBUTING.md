@@ -59,7 +59,7 @@ Enhancement suggestions are tracked as GitHub issues. When creating an enhanceme
 
 ### Prerequisites
 
-- **Node.js** v18 or higher
+- **Node.js** v22.23.4 or higher
 - **MongoDB** (local instance or MongoDB Atlas)
 - **Cloudinary** account (for media uploads)
 
@@ -190,13 +190,14 @@ Thank you for helping make LookSphere better! 🌐
 - **Community & Templates:** [Support Desk](./.github/SUPPORT.md) | [PR Template](./.github/PULL_REQUEST_TEMPLATE.md) | [Bug Report](./.github/ISSUE_TEMPLATE/bug_report.md) | [Feature Request](./.github/ISSUE_TEMPLATE/feature_request.md)
 - **Frontend Architecture:** [Frontend Readme](./frontend/README.md) | [Design System](./frontend/Design.md) | [Frontend File Tree](./frontend/File_Tree.md)
 - **Backend Architecture:** [Backend Readme](./Backend/Readme.md) | [API Documentation](./Backend/APIs.md) | [Backend File Tree](./Backend/File_Tree.md)
+- **Live Platform & Articles:** [LookSphere App](https://looksphere.vercel.app/) | [Technical Articles](https://looksphere.vercel.app/articles) | [What's New](https://looksphere.vercel.app/whats-new) | [Roadmap](https://looksphere.vercel.app/roadmap) | [GitHub](https://github.com/PRANAV-SHILU) | [LinkedIn](https://www.linkedin.com/in/pranavshilu/)
 
 ---
 
 <div align="center">
 
 **LookSphere Engineering Documentation**  
-*Collaborative engineering, transparent open-source workflows, and inclusive teamwork.*
+*Collaborative engineering, clear contribution workflows, and inclusive teamwork.*
 
 </div>
 <div align="center">

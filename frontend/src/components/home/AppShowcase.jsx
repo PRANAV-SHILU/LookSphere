@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import { fakePosts } from "../../utils/HomeStaticData";
 import { GLASS_SHADOW } from "../../utils/styles";
 import { SectionHeading } from "../../shared-components/SharedHomeComponents";
+import { getShareUrl, shareLink } from "../../utils/shareLink.js";
 
 export default function AppShowcase() {
   const [copiedPostId, setCopiedPostId] = useState(null);
@@ -64,7 +65,7 @@ export default function AppShowcase() {
   };
 
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24">
       <SectionHeading
         icon={Eye}
         title="Interactive Feed Showcase"
@@ -196,19 +197,26 @@ export default function AppShowcase() {
 
                   {/* Share Link Button */}
                   <button
-                    onClick={() => {
-                      if (navigator.clipboard) {
-                        navigator.clipboard.writeText(`https://looksphere.app/feed`);
+                    onClick={async () => {
+                      const result = await shareLink({
+                        title: "LookSphere Feed",
+                        text: post.caption || "Check out LookSphere.",
+                        url: getShareUrl("/feed"),
+                      });
+
+                      if (result === "copied") {
+                        setCopiedPostId(post.id);
+                        toast.success("Link copied to clipboard!");
+                        setTimeout(() => setCopiedPostId(null), 2500);
+                      } else if (result === "failed") {
+                        toast.error("Failed to copy link.");
                       }
-                      setCopiedPostId(post.id);
-                      toast.success("Link copied to clipboard!");
-                      setTimeout(() => setCopiedPostId(null), 2500);
                     }}
                     className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer border border-transparent ${copiedPostId === post.id
                         ? "text-green-500 bg-green-500/15"
                         : "text-(--text-muted) hover:text-blue-400 hover:bg-white/5"
                       }`}
-                    title="Copy post link"
+                    title="Share post link"
                   >
                     {copiedPostId === post.id ? <Check size={14} className="text-green-500 scale-110" /> : <Link2 size={14} />}
                   </button>

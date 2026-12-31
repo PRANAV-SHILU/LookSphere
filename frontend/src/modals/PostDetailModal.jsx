@@ -5,7 +5,10 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { postSchema } from "../schema/postSchema";
 import PostInteractions from "../components/post/PostInteractions";
-import { getOptimizedVideoUrl, getOptimizedMediaUrl } from "../utils/cloudinaryOptimizer";
+import {
+  getOptimizedVideoUrl,
+  getOptimizedMediaUrl,
+} from "../utils/cloudinaryOptimizer";
 
 export default function PostDetailModal({
   isOpen,
@@ -88,44 +91,6 @@ export default function PostDetailModal({
       setMediaDimensions({ width: 0, height: 0 });
     }
   }
-
-  // Inject JSON-LD structured data for the post
-  useEffect(() => {
-    if (!post || !isOpen) return;
-
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.id = `json-ld-post-${post._id}`;
-
-    const structuredData = {
-      "@context": "https://schema.org",
-      "@type": "SocialMediaPosting",
-      headline: displayCaption || displayAltText || "Post on LookSphere",
-      articleBody: displayCaption
-        ? displayAltText
-          ? `${displayCaption} (Alt: ${displayAltText})`
-          : displayCaption
-        : displayAltText || "",
-      description: displayAltText || displayCaption || "",
-      author: {
-        "@type": "Person",
-        name: postAuthor?.username || "Unknown",
-      },
-      image: post.mediaType === "Image" ? post.mediaUrl : undefined,
-      datePublished: post.createdAt,
-      url: `https://looksphere.vercel.app/profile/${postAuthor?.username || ""}?post=${post._id}`,
-    };
-
-    script.textContent = JSON.stringify(structuredData);
-    document.head.appendChild(script);
-
-    return () => {
-      const existingScript = document.getElementById(script.id);
-      if (existingScript) {
-        document.head.removeChild(existingScript);
-      }
-    };
-  }, [post, isOpen, displayCaption, displayAltText, postAuthor]);
 
   // Lock body scroll when modal is open
   useEffect(() => {
@@ -415,7 +380,9 @@ export default function PostDetailModal({
 
               {isVideo ? (
                 <video
-                  src={getOptimizedVideoUrl(post.mediaUrl, { maxResolution: 1080 })}
+                  src={getOptimizedVideoUrl(post.mediaUrl, {
+                    maxResolution: 1080,
+                  })}
                   aria-label={
                     post.altText || post.caption || "Video post - LookSphere"
                   }
@@ -661,6 +628,10 @@ export default function PostDetailModal({
                       key={post?._id}
                       post={{
                         ...post,
+                        userId:
+                          postAuthor && typeof post?.userId !== "object"
+                            ? postAuthor
+                            : post?.userId,
                         counts: {
                           ...post?.counts,
                           impression: impressionCount,

@@ -120,6 +120,9 @@ export const updateProfile = asyncHandler("updateProfile", async (req, res) => {
   if (bio !== undefined) updateData.bio = bio;
 
   const newProfileImage = req.cloudinaryUrl || (req.cloudinaryUrls && req.cloudinaryUrls[0]);
+  const removeProfileImage =
+    req.body.removeProfileImage === "true" || req.body.removeProfileImage === true;
+
   if (newProfileImage) {
     updateData.profileImage = newProfileImage;
 
@@ -129,6 +132,13 @@ export const updateProfile = asyncHandler("updateProfile", async (req, res) => {
       await moveToDeletedFolder(currentUser.profileImage);
 
 
+    }
+  } else if (removeProfileImage) {
+    // Remove profile image: clear field and archive old Cloudinary asset
+    const currentUser = await User.findById(req.user.userId).select("profileImage");
+    if (currentUser?.profileImage) {
+      updateData.profileImage = "";
+      await moveToDeletedFolder(currentUser.profileImage);
     }
   }
 

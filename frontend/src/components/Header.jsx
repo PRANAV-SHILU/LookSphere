@@ -94,12 +94,12 @@ export default function Header() {
 
   return (
     <>
-      <div className="w-full bg-(--header-bg) backdrop-blur-md border-b border-(--border-normal) sticky top-0 z-20">
-        <header className="max-w-[1980px] w-[94%] mx-auto flex justify-between items-center px-4 md:px-8 py-4 3xl:py-6">
+      <div className="w-full bg-(--header-bg) border-b border-(--border-normal) top-0 z-20 backdrop-blur-md sticky">
+        <header className="h-16 max-w-[1980px] w-[94%] mx-auto justify-between sm:h-[72px] 3xl:h-24 flex items-center">
           <div>
             <NavLink
               to="/"
-              className="text-xl md:text-2xl 3xl:text-3xl font-extrabold no-underline flex items-center gap-2 group"
+              className="gap-2 text-xl font-extrabold md:text-2xl 3xl:text-3xl no-underline flex items-center group"
             >
               <span className="bg-clip-text text-transparent bg-linear-to-tr from-(--primary-600) via-(--secondary-500) to-(--primary-400) drop-shadow-[0_2px_10px_rgba(59,130,246,0.3)] transition-[filter,drop-shadow] duration-300 group-hover:drop-shadow-[0_4px_15px_rgba(59,130,246,0.5)]">
                 LookSphere
@@ -108,19 +108,19 @@ export default function Header() {
           </div>
 
           {/* Theme Toggle & Burger Menu - Mobile Only */}
-          <div className="lg:hidden flex items-center gap-2">
+          <div className="gap-2 lg:hidden flex items-center">
             <button
               onClick={() => setIsDark(!isDark)}
               aria-label="Toggle theme"
               title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              className="bg-transparent border-none cursor-pointer flex items-center p-2 text-(--text-primary) transition-transform active:scale-95"
+              className="p-2 bg-transparent border-none text-(--text-primary) cursor-pointer flex items-center transition-transform active:scale-95"
             >
               <span className="text-xl leading-none">
                 {isDark ? <Sun size={20} /> : <Moon size={20} />}
               </span>
             </button>
             <button
-              className="bg-transparent border-none cursor-pointer p-2 text-(--text-primary) flex items-center"
+              className="p-2 bg-transparent border-none text-(--text-primary) cursor-pointer flex items-center"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle menu"
             >
@@ -357,25 +357,25 @@ export default function Header() {
                 <Sparkles size={20} className="text-inherit" />
                 <div className="relative inline-flex pr-3">
                   What's New
-                  <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                  <span className="top-0 w-2 h-2 bg-red-500 rounded-full absolute right-0 animate-pulse"></span>
                 </div>
               </NavLink>
 
               {/* Divider */}
-              <div className="h-px bg-(--border-color) my-1" />
+              <div className="my-1 h-px bg-(--border-color)" />
 
               {/* Auth Section */}
               {user ? (
                 <>
                   {/* Profile Row */}
-                  <div className="flex items-center justify-between w-full hover:bg-(--surface-hover) rounded-lg transition-colors">
+                  <div className="justify-between w-full rounded-lg flex items-center hover:bg-(--surface-hover) transition-colors">
                     <NavLink
                       to="/profile"
                       onClick={() => {
                         setMobileMenuOpen(false);
                         setMobileProfileOpen(false);
                       }}
-                      className="flex items-center gap-2 p-3 text-(--text-primary) no-underline flex-1"
+                      className="flex-1 gap-2 p-3 text-(--text-primary) flex items-center no-underline"
                     >
                       {user.profileImage && !imgError ? (
                         <img
@@ -397,7 +397,7 @@ export default function Header() {
                         e.stopPropagation();
                         setMobileProfileOpen(!mobileProfileOpen);
                       }}
-                      className="p-3 bg-transparent border-none cursor-pointer text-(--text-primary) flex items-center justify-center rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                      className="p-3 bg-transparent border-none text-(--text-primary) justify-center rounded-lg cursor-pointer flex items-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                       aria-label="Toggle profile menu"
                     >
                       <ChevronDown
@@ -409,14 +409,14 @@ export default function Header() {
 
                   {/* Profile Submenu */}
                   {mobileProfileOpen && (
-                    <div className="overflow-hidden bg-(--surface-input) rounded-xl mt-2 ml-6 pl-1 border border-(--border-normal) flex flex-col gap-4">
+                    <div className="flex-col mt-2 gap-4 overflow-hidden bg-(--surface-input) rounded-xl border border-(--border-normal) ml-6 pl-1 flex">
                       <NavLink
                         to="/profile"
                         onClick={() => {
                           setMobileMenuOpen(false);
                           setMobileProfileOpen(false);
                         }}
-                        className="flex items-center gap-3 px-3 pt-3 text-(--text-primary) no-underline rounded-lg hover:bg-(--surface-hover) transition-colors"
+                        className="gap-3 px-3 pt-3 text-(--text-primary) rounded-lg flex items-center no-underline hover:bg-(--surface-hover) transition-colors"
                       >
                         <User size={18} /> Profile
                       </NavLink>
@@ -426,7 +426,7 @@ export default function Header() {
                           setMobileMenuOpen(false);
                           setMobileProfileOpen(false);
                         }}
-                        className="flex items-center gap-3 px-3 py-2 text-(--text-primary) no-underline rounded-lg hover:bg-(--surface-hover) transition-colors"
+                        className="gap-3 px-3 py-2 text-(--text-primary) rounded-lg flex items-center no-underline hover:bg-(--surface-hover) transition-colors"
                       >
                         <MessageSquareText size={18} />
                         My Inquiries
@@ -437,7 +437,7 @@ export default function Header() {
                           setMobileMenuOpen(false);
                           setMobileProfileOpen(false);
                         }}
-                        className="flex items-center gap-3 px-3 py-2 text-(--text-primary) no-underline rounded-lg hover:bg-(--surface-hover) transition-colors"
+                        className="gap-3 px-3 py-2 text-(--text-primary) rounded-lg flex items-center no-underline hover:bg-(--surface-hover) transition-colors"
                       >
                         <Settings size={18} />
                         Settings
@@ -448,7 +448,7 @@ export default function Header() {
                           setMobileProfileOpen(false);
                           setShowLogoutModal(true);
                         }}
-                        className="flex items-center gap-3 px-3 pb-3 rounded-lg hover:bg-red-500/10 transition-colors bg-transparent border-none cursor-pointer text-(--status-error) text-left w-full"
+                        className="gap-3 px-3 pb-3 rounded-lg bg-transparent border-none text-(--status-error) text-left w-full flex items-center hover:bg-red-500/10 transition-colors cursor-pointer"
                       >
                         <LogOut size={18} /> Logout
                       </button>
@@ -456,7 +456,7 @@ export default function Header() {
                   )}
                 </>
               ) : (
-                <div className="flex flex-col gap-2">
+                <div className="flex-col gap-2 flex">
                   <NavLink
                     to="/login"
                     onClick={() => setMobileMenuOpen(false)}

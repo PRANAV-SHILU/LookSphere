@@ -3,26 +3,33 @@ import {
   useLoaderData,
   useParams,
   NavLink,
-  useSubmit,
-  useNavigation,
   Await,
   useRevalidator,
+  useNavigate,
 } from "react-router-dom";
 import { toast } from "react-toastify";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
+import {
+  createUserProfileStructuredData,
+  getCanonicalUrl,
+  resolveMetadataImage,
+} from "../utils/seoMetadata.js";
 import ProfileSkeleton from "../skeletons/ProfileSkeleton";
 import { User, Link as LinkIcon, Check } from "lucide-react";
 import { BackButton } from "../shared-components/shared-components";
 import DataErrorState from "../shared-components/DataErrorState";
 import UploadMediaModal from "../modals/UploadMediaModal";
 import PostDetailModal from "../modals/PostDetailModal";
+import ImageModal from "../modals/ImageModal";
 import { trackPostImpression } from "../services/postService";
+      import { getShareUrl, shareLink } from "../utils/shareLink.js";
 import {
   syncPostInteraction,
   applyPostInteraction,
 } from "../utils/interactionUtils";
 import { interactionService } from "../services/interactionService";
 import ProfileTabGrid from "../components/profile/ProfileTabGrid";
+import { useUploads } from "../context/useUploads";
 
 function Bio({ bio, className }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -90,7 +97,8 @@ const ProfileStats = React.memo(function ProfileStats({
     { value: profileViewCount, label: "profile views" },
     {
       value: totalPostImpressions,
-      label: totalPostImpressions === 1 ? "post impression" : "post impressions",
+      label:
+        totalPostImpressions === 1 ? "post impression" : "post impressions",
     },
   ];
 
@@ -103,7 +111,10 @@ const ProfileStats = React.memo(function ProfileStats({
         {stats.map(({ value, label }) => (
           <div key={label} className="flex-col flex-1 flex items-center">
             <strong className="font-bold text-base sm:text-lg">{value}</strong>
-            <span className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
+            <span
+              className="mt-0.5 text-xs"
+              style={{ color: "var(--text-muted)" }}
+            >
               {label}
             </span>
           </div>
@@ -126,8 +137,9 @@ const ProfileStats = React.memo(function ProfileStats({
   );
 });
 
-function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
+function ProfileContent({ data, username, isLoadingPosts = false }) {
   console.log("Profile", data);
+  const navigate = useNavigate();
   const profileDataObj = data?.data || data || {};
   const { user, images = [], videos = [] } = profileDataObj;
   const [imgErr, setImgErr] = useState(false);
@@ -195,15 +207,38 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
         setArchiveList,
       ],
       postId,
-      updatedData
+      updatedData,
     );
   };
 
+  const profileDescription =
+    (typeof user?.tagline === "string" ? user.tagline.trim() : "") ||
+    (user?.username
+      ? `Discover @${user.username}'s public profile on LookSphere.`
+      : "View your LookSphere profile and manage your personal media.");
+  const profileImage = resolveMetadataImage(
+    user?.profileImage,
+    window.location.origin,
+  );
+  const profileStructuredData = createUserProfileStructuredData(
+    user || {},
+    getCanonicalUrl(window.location),
+    profileDescription,
+    profileImage,
+  );
+
   useDocumentMetadata(
     user?.username ? `@${user.username}'s profile` : "Profile",
-    user?.username
-      ? `View @${user.username}'s profile, posts, and media on LookSphere. Connect with friends and explore personal feeds on this social network developed by Pranav Shilu.`
-      : "View user profiles, posts, and media on LookSphere. Connect with friends and explore personal feeds on this social network developed by Pranav Shilu.",
+    profileDescription,
+    true,
+    {
+      image: user?.profileImage,
+      imageAlt: user?.profileImage
+        ? `Profile image for @${user.username}`
+        : undefined,
+      openGraphType: "profile",
+      structuredData: profileStructuredData,
+    },
   );
 
   const storedUser = localStorage.getItem("user");
@@ -214,20 +249,27 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
   const [activeTab, setActiveTab] = useState("images"); // "images" or "videos"
   const [mediaType, setMediaType] = useState("");
   const [selectedPost, setSelectedPost] = useState(null);
+  const [showProfileImage, setShowProfileImage] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+  const { startUpload } = useUploads();
+  const revalidator = useRevalidator();
 
-  const handleCopyProfileLink = () => {
-    const profileUrl = `${window.location.origin}/profile/${user.username}`;
-    navigator.clipboard.writeText(profileUrl).then(() => {
+  const handleCopyProfileLink = async () => {
+    const profileUrl = getShareUrl(`/profile/${user.username}`);
+    const result = await shareLink({
+      title: `${user.fullName || user.username} on LookSphere`,
+      text: `Check out @${user.username}'s profile on LookSphere.`,
+      url: profileUrl,
+    });
+
+    if (result === "copied") {
       setLinkCopied(true);
       toast.success("Profile link copied to clipboard!");
       setTimeout(() => setLinkCopied(false), 2000);
-    }).catch(() => {
+    } else if (result === "failed") {
       toast.error("Failed to copy profile link.");
-    });
+    }
   };
 
   const handleTriggerUpload = (type) => {
@@ -236,13 +278,13 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
   };
 
   const handleModalSubmit = ({ file, caption, altText }) => {
-    const formData = new FormData();
-    formData.append("media", file);
-    formData.append("type", mediaType);
-    formData.append("caption", caption);
-    formData.append("altText", altText);
-
-    submit(formData, { method: "post", encType: "multipart/form-data" });
+    startUpload({
+      file,
+      mediaType,
+      caption,
+      altText,
+      onSuccess: () => revalidator.revalidate(),
+    });
     setIsModalOpen(false);
   };
 
@@ -255,7 +297,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
     try {
       const response = await interactionService.getUserInteractions(
         user._id,
-        "reshare"
+        "reshare",
       );
       console.log("[Profile] Raw reshares API response:", response);
       const items = response?.data || [];
@@ -296,7 +338,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
     try {
       const response = await interactionService.getUserInteractions(
         user._id,
-        "spark"
+        "spark",
       );
       console.log("[Profile] Raw sparks API response:", response);
       const items = response?.data || [];
@@ -334,7 +376,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
     try {
       const response = await interactionService.getUserInteractions(
         user._id,
-        "archive"
+        "archive",
       );
       console.log("[Profile] Raw archive API response:", response);
       const items = response?.data || [];
@@ -388,11 +430,21 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
         counts: { impression: (post.counts?.impression ?? 0) + 1 },
       };
       setSelectedPost(applyPostInteraction(post, post._id, updatedData));
-      setImagesList((prev) => applyPostInteraction(prev, post._id, updatedData));
-      setVideosList((prev) => applyPostInteraction(prev, post._id, updatedData));
-      setResharesList((prev) => applyPostInteraction(prev, post._id, updatedData));
-      setSparksList((prev) => applyPostInteraction(prev, post._id, updatedData));
-      setArchiveList((prev) => applyPostInteraction(prev, post._id, updatedData));
+      setImagesList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
+      setVideosList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
+      setResharesList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
+      setSparksList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
+      setArchiveList((prev) =>
+        applyPostInteraction(prev, post._id, updatedData),
+      );
 
       // Passive fire-and-forget impression tracking in background
       trackPostImpression(post._id).catch(() => {});
@@ -405,7 +457,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
 
   if (!user) {
     return (
-      <div className="flex-col pt-16 pb-24 px-4 w-full mx-auto justify-center text-center flex items-center">
+      <div className="flex-col pb-24 px-4 w-full mx-auto justify-center text-center flex items-center">
         <div
           className="mb-4 w-20 h-20 rounded-full justify-center shadow-sm flex items-center"
           style={{
@@ -434,51 +486,19 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
 
   return (
     <>
-      {isSubmitting && (
-        <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center backdrop-blur-sm"
-          style={{ backgroundColor: "rgba(0,0,0,0.55)" }}
-        >
-          <div
-            className="flex flex-col items-center gap-4 border p-8 max-w-sm w-full mx-4 text-center"
-            style={{
-              backgroundColor: "var(--surface-card)",
-              borderColor: "var(--border-normal)",
-              borderRadius: "var(--radius-lg)",
-              boxShadow: "var(--shadow-card)",
-            }}
-          >
-            {/* Spinner animation */}
-            <div
-              className="w-12 h-12 rounded-full border-4 animate-spin"
-              style={{
-                borderColor: "var(--border-light)",
-                borderTopColor: "var(--primary-500)",
-              }}
-            />
-            <div>
-              <h3
-                className="text-lg font-bold mb-1"
+      <main className="w-full mx-auto pb-16">
+        {/* --- Profile Header --- */}
+        <section className="max-w-170 4xl:max-w-250 mx-auto flex flex-col items-start gap-3 sm:gap-6 justify-center">
+          <h1 className="sr-only">{user.username}</h1>
+          <div className="flex w-full justify-between items-center sm:mb-2">
+            <div className="hidden sm:flex items-center gap-2">
+              <div
+                aria-hidden="true"
+                className="text-2xl md:text-3xl 4xl:text-5xl font-bold tracking-wide"
                 style={{ color: "var(--text-primary)" }}
               >
-                Uploading Post
-              </h3>
-              <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                Please wait, your post is being uploaded and processed.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <main className="w-full mx-auto pt-8 pb-16 px-0 md:px-8">
-        {/* --- Profile Header --- */}
-        <section className="max-w-150 4xl:max-w-250 mx-auto flex flex-col items-start gap-3 sm:gap-6 justify-center">
-          <div className="flex w-full justify-between items-center sm:my-2">
-            <div className="hidden sm:flex items-center gap-2">
-              <h1 className="text-2xl md:text-3xl 4xl:text-5xl font-bold tracking-wide">
                 {user.username}
-              </h1>
+              </div>
               <button
                 onClick={handleCopyProfileLink}
                 className="shrink-0 flex items-center justify-center rounded-lg transition-all hover:opacity-80 cursor-pointer"
@@ -487,7 +507,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
                     ? "var(--success, #22c55e)"
                     : "var(--primary-500)",
                 }}
-                title={linkCopied ? "Copied!" : "Copy profile link"}
+                title={linkCopied ? "Copied!" : "Share profile link"}
               >
                 {linkCopied ? <Check size={18} /> : <LinkIcon size={18} />}
               </button>
@@ -511,12 +531,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
                 cursor: user.profileImage && !imgErr ? "pointer" : "default",
               }}
               onClick={() =>
-                user.profileImage &&
-                !imgErr &&
-                setSelectedPost({
-                  mediaUrl: user.profileImage,
-                  mediaType: "Image",
-                })
+                user.profileImage && !imgErr && setShowProfileImage(true)
               }
             >
               {user.profileImage && !imgErr ? (
@@ -542,9 +557,13 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
             {/* Profile Info */}
             <div className="flex flex-col items-start text-left gap-2 sm:gap-0 mt-1.5 sm:mt-2 4xl:mt-4 4xl:gap-2">
               <div className="sm:hidden flex items-center gap-1.5">
-                <h1 className="text-xl font-bold tracking-wide">
+                <div
+                  aria-hidden="true"
+                  className="text-xl font-bold tracking-wide"
+                  style={{ color: "var(--text-primary)" }}
+                >
                   {user.username}
-                </h1>
+                </div>
                 <button
                   onClick={handleCopyProfileLink}
                   className="shrink-0 flex items-center justify-center rounded-lg transition-all hover:opacity-80 cursor-pointer"
@@ -553,17 +572,17 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
                       ? "var(--success, #22c55e)"
                       : "var(--primary-500)",
                   }}
-                  title={linkCopied ? "Copied!" : "Copy profile link"}
+                  title={linkCopied ? "Copied!" : "Share profile link"}
                 >
                   {linkCopied ? <Check size={16} /> : <LinkIcon size={16} />}
                 </button>
               </div>
-              <h3
+              <div
                 className="text-sm sm:text-base md:text-lg 4xl:text-2xl font-medium sm:font-bold"
                 style={{ color: "var(--text-primary)" }}
               >
                 {user.tagline}
-              </h3>
+              </div>
 
               <ProfileStats
                 postCount={user.postCount}
@@ -617,7 +636,7 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
               key={id}
               type="button"
               onClick={() => handleTabChange(id)}
-              className={`tab-btn py-0.5 sm:py-2 px-2 sm:px-5 ${isOwnProfile? "text-[13.5px]" : "text-[20px]" } sm:text-xl 4xl:px-10 4xl:py-4 4xl:text-3xl ${activeTab === id ? "active" : ""}`}
+              className={`tab-btn py-0.5 sm:py-2 px-2 sm:px-5 ${isOwnProfile ? "text-[13.5px]" : "text-[20px]"} sm:text-xl 4xl:px-10 4xl:py-4 4xl:text-3xl ${activeTab === id ? "active" : ""}`}
             >
               {label}
             </button>
@@ -633,17 +652,18 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
                 activeTab === "images"
                   ? imagesList
                   : activeTab === "videos"
-                  ? videosList
-                  : activeTab === "reshare"
-                  ? resharesList
-                  : activeTab === "archive"
-                  ? archiveList
-                  : activeTab === "sparked"
-                  ? sparksList
-                  : []
+                    ? videosList
+                    : activeTab === "reshare"
+                      ? resharesList
+                      : activeTab === "archive"
+                        ? archiveList
+                        : activeTab === "sparked"
+                          ? sparksList
+                          : []
               }
               isLoading={
-                (isLoadingPosts && (activeTab === "images" || activeTab === "videos")) ||
+                (isLoadingPosts &&
+                  (activeTab === "images" || activeTab === "videos")) ||
                 (activeTab === "reshare" && isResharesLoading) ||
                 (activeTab === "archive" && isArchiveLoading) ||
                 (activeTab === "sparked" && isSparksLoading)
@@ -652,10 +672,10 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
                 activeTab === "reshare"
                   ? resharesError
                   : activeTab === "archive"
-                  ? archiveError
-                  : activeTab === "sparked"
-                  ? sparksError
-                  : null
+                    ? archiveError
+                    : activeTab === "sparked"
+                      ? sparksError
+                      : null
               }
               user={user}
               isOwnProfile={isOwnProfile}
@@ -687,13 +707,19 @@ function ProfileContent({ data, username, submit, isLoadingPosts = false }) {
           profileUser={user}
           onInteraction={handleInteraction}
         />
+
+        <ImageModal
+          isOpen={showProfileImage}
+          imageUrl={user?.profileImage}
+          alt={user?.username ? `Profile image: ${user.username}` : "Profile"}
+          onClose={() => setShowProfileImage(false)}
+        />
       </main>
     </>
   );
 }
 
 export default function Profile() {
-  const submit = useSubmit();
   const { username } = useParams();
   const { profileData, cachedUser } = useLoaderData();
   const revalidator = useRevalidator();
@@ -707,7 +733,6 @@ export default function Profile() {
     <ProfileContent
       data={{ data: { user: cachedUser, images: [], videos: [] } }}
       username={username}
-      submit={submit}
       isLoadingPosts={true}
     />
   ) : (
@@ -723,7 +748,6 @@ export default function Profile() {
             <ProfileContent
               data={{ data: { user: cachedUser, images: [], videos: [] } }}
               username={username}
-              submit={submit}
             />
           ) : (
             <DataErrorState
@@ -739,7 +763,6 @@ export default function Profile() {
             key={data?.data?.user?._id || data?.user?._id || username || "self"}
             data={data}
             username={username}
-            submit={submit}
           />
         )}
       </Await>

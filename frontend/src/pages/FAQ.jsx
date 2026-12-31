@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Search,
   ChevronDown,
@@ -9,11 +9,32 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
+import {
+  createFaqStructuredData,
+  getCanonicalUrl,
+} from "../utils/seoMetadata.js";
+import { SEO_FAQ_ITEMS } from "../utils/seoPageContent.js";
 import { BackButton, GithubIcon, LinkedinIcon } from "../shared-components/shared-components";
 import { FAQ_CATEGORIES, LAST_UPDATED } from "../utils/faqData";
 
 export default function FAQ() {
-  useDocumentMetadata("FAQ", "Got questions? Find answers about LookSphere features, account management, and security in our FAQ section, maintained by developer Pranav Shilu.");
+  const structuredData = useMemo(
+    () =>
+      createFaqStructuredData(
+        SEO_FAQ_ITEMS,
+        getCanonicalUrl(window.location),
+        "FAQ — Accounts, Features & Security · LookSphere",
+        "Got questions? Find answers about LookSphere features, account management, and security in our FAQ section, maintained by developer Pranav Shilu.",
+      ),
+    [],
+  );
+
+  useDocumentMetadata(
+    "FAQ — Accounts, Features & Security",
+    "Got questions? Find answers about LookSphere features, account management, and security in our FAQ section, maintained by developer Pranav Shilu.",
+    false,
+    { structuredData },
+  );
 
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
@@ -63,7 +84,7 @@ export default function FAQ() {
 
   return (
     <div className="w-full justify-center flex">
-      <div className="px-2 pt-8 pb-20 w-full max-w-4xl xsm:px-4 md:px-8">
+      <div className="pb-20 w-full">
         {/* ── Header Row ── */}
         <div className="mb-8 justify-between flex items-center">
           <BackButton />
@@ -83,7 +104,7 @@ export default function FAQ() {
             Frequently Asked Questions
           </h1>
           <p
-            className="text-sm max-w-2xl mx-auto text-center sm:text-base md:text-lg leading-relaxed"
+            className="text-sm mx-auto text-center sm:text-lg md:text-xl leading-relaxed"
             style={{ color: "var(--text-secondary)" }}
           >
             Need help? Browse through our comprehensive list of guides, security
@@ -214,7 +235,7 @@ export default function FAQ() {
                         {/* Accordion Trigger */}
                         <button
                           onClick={() => toggleAccordion(category.id, qIdx)}
-                          className="px-3 py-3 gap-4 w-full text-left justify-between border-none bg-transparent xsm:px-5 xsm:py-4 flex items-center cursor-pointer group"
+                          className="px-2 py-3 gap-4 w-full text-left justify-between border-none bg-transparent xsm:px-5 xsm:py-4 flex items-center cursor-pointer group"
                         >
                           <span
                             className="text-sm font-semibold md:text-base transition-colors duration-200 group-hover:text-(--primary-500)"
@@ -249,7 +270,7 @@ export default function FAQ() {
                           }}
                         >
                           <div
-                            className="px-3 pb-3 pt-1 text-xs border-t xsm:px-5 xsm:pb-5 md:text-sm leading-relaxed whitespace-pre-line"
+                            className="px-2 pb-3 pt-1 text-xs border-t xsm:px-5 xsm:pb-5 md:text-sm leading-relaxed whitespace-pre-line"
                             style={{
                               color: "var(--text-secondary)",
                               borderColor: "var(--border-light)",

@@ -1,4 +1,5 @@
-import { Shield, Layers } from "lucide-react";
+import { Shield, Layers, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { securityFeatures } from "../../utils/HomeStaticData";
 import { CARD_HOVER, GLASS_SHADOW } from "../../utils/styles";
 import {
@@ -8,7 +9,7 @@ import {
 
 export default function SecurityPrivacy() {
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24">
       <SectionHeading
         icon={Shield}
         title="Security & Privacy"
@@ -54,6 +55,16 @@ export default function SecurityPrivacy() {
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-10 justify-center text-sm flex">
+        <Link
+          to="/articles/looksphere-security-and-privacy"
+          className="gap-1.5 font-semibold text-(--primary-500) inline-flex items-center no-underline hover:underline"
+        >
+          <span>Read Security and Privacy Trade-Offs Inside LookSphere</span>
+          <ArrowRight size={14} />
+        </Link>
       </div>
     </div>
   );

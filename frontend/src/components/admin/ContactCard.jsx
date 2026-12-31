@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { contactService } from "../../services/contactService";
+import { getOptimizedVideoUrl } from "../../utils/cloudinaryOptimizer";
 import {
   User,
   Image,
@@ -158,9 +159,10 @@ function MediaSection({ images = [], video, user }) {
           >
             {lightbox === "video" ? (
               <video
-                src={video}
+                src={getOptimizedVideoUrl(video, { maxResolution: 1080 })}
                 aria-label={altText}
                 controls
+                controlsList="nodownload"
                 autoPlay
                 className="w-full rounded-2xl max-h-[80vh] bg-black"
               />

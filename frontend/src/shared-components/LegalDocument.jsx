@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { Mail, MessageSquare, Search, X, ArrowUp, ArrowDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { BackButton, GithubIcon, LinkedinIcon } from "./shared-components";
 
 // Icon map for contact links
@@ -114,7 +113,7 @@ function DocumentList({ list, query }) {
         return (
           <li
             key={idx}
-            className="flex-col gap-1 p-4 rounded-xl border flex sm:flex-row sm:items-baseline sm:gap-2"
+            className="flex-col gap-1 py-3 px-2 xsm:p-4 rounded-xl border flex md:flex-row sm:items-baseline sm:gap-2"
             style={{
               backgroundColor: "var(--surface-input)",
               borderColor: "var(--border-light)",
@@ -250,7 +249,6 @@ function TableOfContents({ sections, query }) {
 
 // Main Shared Document Layout
 export default function LegalDocument({ title, icon: Icon, lastUpdated, intro, sections }) {
-  useDocumentMetadata(title, `Read the ${title} for LookSphere. A secure social platform created by Pranav Shilu.`);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const docRef = useRef(null);
@@ -281,7 +279,7 @@ export default function LegalDocument({ title, icon: Icon, lastUpdated, intro, s
   }, [searchQuery, activeIdx]);
 
   return (
-    <div ref={docRef} className="px-2 pt-8 pb-20 w-full max-w-6xl mx-auto xsm:px-4 md:px-8">
+    <div ref={docRef} className="pb-20 w-full mx-auto">
       {/* ── Header ── */}
       <div className="mb-8">
         {/* Back + Last Updated row */}
@@ -307,7 +305,7 @@ export default function LegalDocument({ title, icon: Icon, lastUpdated, intro, s
           </div>
           <div>
             <h1
-              className="text-3xl font-extrabold md:text-4xl tracking-tight"
+              className="text-3xl md:text-4xl font-extrabold tracking-tight"
               style={{ color: "var(--text-primary)" }}
             >
               <HighlightText text={intro.heading} query={searchQuery} />
@@ -317,14 +315,14 @@ export default function LegalDocument({ title, icon: Icon, lastUpdated, intro, s
 
         {/* Intro paragraph */}
         <p
-          className="text-base max-w-3xl md:text-lg leading-relaxed"
+          className="text-sm sm:text-lg md:text-xl leading-relaxed"
           style={{ color: "var(--text-secondary)" }}
         >
           <HighlightText text={intro.description} query={searchQuery} />
         </p>
 
         {/* ── Search Controls ── */}
-        <div className="mt-8 gap-2 max-w-2xl flex items-center">
+        <div className="mt-8 gap-2 flex items-center">
           <div className="flex-1 relative group">
             <Search size={18} className="top-1/2 text-(--text-muted) absolute left-4 -translate-y-1/2 pointer-events-none group-focus-within:text-(--primary-500) transition-colors" />
             <input

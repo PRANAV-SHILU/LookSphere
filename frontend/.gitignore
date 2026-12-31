@@ -26,3 +26,4 @@ dist-ssr
 
 # sensitive files
 .env
+src/scripts/

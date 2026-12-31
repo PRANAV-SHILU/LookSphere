@@ -48,6 +48,7 @@ Include the following details in your report:
 - **Environment Isolation**: Sensitive credentials (MongoDB URI, JWT secret, Cloudinary secrets, SMTP credentials) are kept in `.env` files and strictly excluded from version control.
 - **Media Upload Filtering**: Strict MIME-type validation and file size restrictions enforced at the network boundary via Multer middleware before cloud persistence.
 - **Database Safety & Integrity**: Unique compound indexes to prevent race conditions (e.g. duplicate sparks/reshares) and cascading pre-delete middleware hooks preventing orphaned data.
+- **No Location Tracking**: LookSphere does not request GPS permissions, collect, store, or track users' physical location.
 
 ### Out of Scope
 
@@ -78,6 +79,7 @@ Thank you for helping keep LookSphere and its users safe! 🔒
 - **Community & Templates:** [Support Desk](./.github/SUPPORT.md) | [PR Template](./.github/PULL_REQUEST_TEMPLATE.md) | [Bug Report](./.github/ISSUE_TEMPLATE/bug_report.md) | [Feature Request](./.github/ISSUE_TEMPLATE/feature_request.md)
 - **Frontend Architecture:** [Frontend Readme](./frontend/README.md) | [Design System](./frontend/Design.md) | [Frontend File Tree](./frontend/File_Tree.md)
 - **Backend Architecture:** [Backend Readme](./Backend/Readme.md) | [API Documentation](./Backend/APIs.md) | [Backend File Tree](./Backend/File_Tree.md)
+- **Live Platform & Articles:** [LookSphere App](https://looksphere.vercel.app/) | [Technical Articles](https://looksphere.vercel.app/articles) | [What's New](https://looksphere.vercel.app/whats-new) | [Roadmap](https://looksphere.vercel.app/roadmap) | [GitHub](https://github.com/PRANAV-SHILU) | [LinkedIn](https://www.linkedin.com/in/pranavshilu/)
 
 ---
 

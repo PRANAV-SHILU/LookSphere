@@ -41,6 +41,16 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Prevent search engines from indexing raw backend API endpoints
+app.use((req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  next();
+});
+
+app.get("/robots.txt", (req, res) => {
+  res.type("text/plain").send("User-agent: *\nDisallow: /\n");
+});
+
 // index route (/) to print request method and body
 app.use("/", (req, res, next) => {
   if (req.url !== "/health" && req.url !== "/ping") {

@@ -425,7 +425,7 @@ export default function Explore() {
   const { feedData } = useLoaderData();
   const revalidator = useRevalidator();
   useDocumentMetadata(
-    "Explore",
+    "Explore Photos, Videos & Posts",
     "Explore trending content, viral videos, and discover new creators on LookSphere. Dive into the best of social media, brought to you by Pranav Shilu.",
   );
 
@@ -434,8 +434,8 @@ export default function Explore() {
   }, []);
 
   return (
-    <div className="px-0 py-4 max-w-6xl mx-auto xl:max-w-7xl md:py-8">
-      <div className="mb-6 mt-6 gap-8 justify-between flex items-start">
+    <div className="mx-auto"> 
+    <div className="mb-6 gap-2 justify-between flex items-start">
         <div>
           <h1
             className="mb-3 text-3xl font-extrabold sm:text-4xl md:text-5xl tracking-tight"
@@ -444,7 +444,7 @@ export default function Explore() {
             Explore Community
           </h1>
           <p
-            className="text-base sm:text-lg"
+            className="text-sm sm:text-base md:text-lg"
             style={{ color: "var(--text-muted)" }}
           >
             Explore latest photos and videos shared by the community.

@@ -1,4 +1,4 @@
-<div align="right">Last Modified: 18-Nov-2006</div>
+<div align="right">Last Modified: 01-Jan-2027</div>
 
 # 🔮 Roadmap — LookSphere
 
@@ -14,6 +14,7 @@ The following capabilities have been fully engineered, validated, and deployed i
 - **Cross-Tab State Synchronization:** Dynamic multi-setter tab fanout synchronizing interactions seamlessly across All, Images, Videos, Reshares, Archived, and Sparks media tabs on [Profile](https://looksphere.vercel.app/profile) without page reloads.
 - **Profile & Post Link Sharing:** Dedicated clipboard copy buttons and standalone post views ([`/posts/:id`](https://looksphere.vercel.app/explore)) with real-time impression telemetry.
 - **Account & Security Self-Service:** Authenticated, Yup-validated self-service portals for [Change Password](https://looksphere.vercel.app/settings/change-password) and [Change Email](https://looksphere.vercel.app/settings/change-email) within [Settings](https://looksphere.vercel.app/settings).
+- **Background Post Uploads:** A global upload provider supports multiple concurrent uploads while navigating within the app, with individual draggable status cards, retry controls, and a browser confirmation before leaving with active or retryable jobs.
 - **Support & Inquiries Desk:** Interactive categorized ticket submission on [Contact Us](https://looksphere.vercel.app/contact-us) supporting media attachments (images/video), ticket tracking on [My Inquiries](https://looksphere.vercel.app/my-inquiries), and administrative resolution drawers.
 - **Platform Analytics & Admin Telemetry:** Dedicated [Admin Dashboard](https://looksphere.vercel.app/admin/dashboard) featuring live user metrics, post counters, and real-time activity tracking.
 
@@ -45,7 +46,6 @@ The following capabilities have been fully engineered, validated, and deployed i
 
 ### ⚡ Performance & Core Infrastructure
 
-- **Background Optimistic Uploads:** Global background worker context allowing seamless feed navigation while large media uploads process in the background.
 - **Visual Analytics Charts:** Dynamic charting engine (e.g., Recharts) integrated into the admin dashboard for visualized traffic and engagement trends.
 - **Advanced Dynamic SEO:** OpenGraph and Twitter card previews for direct post and profile sharing.
 
@@ -60,6 +60,7 @@ The following capabilities have been fully engineered, validated, and deployed i
 - **Community & Templates:** [Support Desk](./.github/SUPPORT.md) | [PR Template](./.github/PULL_REQUEST_TEMPLATE.md) | [Bug Report](./.github/ISSUE_TEMPLATE/bug_report.md) | [Feature Request](./.github/ISSUE_TEMPLATE/feature_request.md)
 - **Frontend Architecture:** [Frontend Readme](./frontend/README.md) | [Design System](./frontend/Design.md) | [Frontend File Tree](./frontend/File_Tree.md)
 - **Backend Architecture:** [Backend Readme](./Backend/Readme.md) | [API Documentation](./Backend/APIs.md) | [Backend File Tree](./Backend/File_Tree.md)
+- **Live Platform & Articles:** [LookSphere App](https://looksphere.vercel.app/) | [Technical Articles](https://looksphere.vercel.app/articles) | [What's New](https://looksphere.vercel.app/whats-new) | [Roadmap](https://looksphere.vercel.app/roadmap) | [GitHub](https://github.com/PRANAV-SHILU) | [LinkedIn](https://www.linkedin.com/in/pranavshilu/)
 
 ---
 

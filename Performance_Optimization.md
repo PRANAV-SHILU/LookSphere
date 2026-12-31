@@ -1,4 +1,4 @@
-<div align="right">Last Modified: 18-Nov-2006</div>
+<div align="right">Last Modified: 01-Jan-2027</div>
 
 # Performance Optimization — LookSphere
 
@@ -15,7 +15,7 @@ A comprehensive record of every performance optimization applied to LookSphere, 
   - [1.1 Brotli & DEFLATE Payload Compression (Backend)](#11-brotli--deflate-payload-compression-backend)
   - [1.2 Cloudinary Preconnect (Frontend)](#12-cloudinary-preconnect-frontend)
   - [1.3 In-Memory Request Caching (Frontend)](#13-in-memory-request-caching-frontend)
-  - [1.4 Micro-Batch Ingestion (5–10 Posts per Query)](#14-micro-batch-ingestion-510-posts-per-query)
+  - [1.4 Chunked Feed & Profile Loading](#14-chunked-feed--profile-loading)
 - [2. Media Optimization](#2-media-optimization)
   - [2.1 High-Throughput Multi-Codec 1080p Video Streaming Pipeline](#21-high-throughput-multi-codec-1080p-video-streaming-pipeline)
   - [2.2 Deferred Video DOM Rendering & so_0 Poster Extraction](#22-deferred-video-dom-rendering--so_0-poster-extraction)
@@ -23,6 +23,7 @@ A comprehensive record of every performance optimization applied to LookSphere, 
   - [2.4 Fixed-Height Media Containers & CLS Elimination](#24-fixed-height-media-containers--cls-elimination)
   - [2.5 Single-Active Viewport Decoupling: Coordinated Video Autoplay](#25-single-active-viewport-decoupling-coordinated-video-autoplay)
   - [2.6 Client-Side Canvas Pre-Upload Image Compression & Fast Selection](#26-client-side-canvas-pre-upload-image-compression--fast-selection)
+  - [2.7 Concurrent Post Upload Jobs & Status UI](#27-concurrent-post-upload-jobs--status-ui)
 - [3. CSS & Rendering Performance](#3-css--rendering-performance)
   - [3.1 GPU Hardware Acceleration](#31-gpu-hardware-acceleration)
   - [3.2 Content Visibility & Containment](#32-content-visibility--containment)
@@ -97,18 +98,13 @@ if (config.method.toLowerCase() === "get" && !isSearchQuery) { ... }
 
 ---
 
-### 1.4 Micro-Batch Ingestion (5–10 Posts per Query)
+### 1.4 Chunked Feed & Profile Loading
 
-**Files:** [`frontend/src/loaders/feedLoader.jsx`](./frontend/src/loaders/feedLoader.jsx), [`frontend/src/pages/Feed.jsx`](./frontend/src/pages/Feed.jsx), [`Backend/src/controllers/post.controller.js`](./Backend/src/controllers/post.controller.js)  
-> 📖 *For throughput benchmarks and memory footprint analysis, see [Algorithms: Micro-Batch Ingestion Pipeline](./Algorithms.md#12-micro-batch-ingestion-pipeline-510-posts-per-query).*
+**Files:** [`frontend/src/loaders/feedLoader.jsx`](./frontend/src/loaders/feedLoader.jsx), [`frontend/src/pages/Feed.jsx`](./frontend/src/pages/Feed.jsx), [`frontend/src/pages/Explore.jsx`](./frontend/src/pages/Explore.jsx), [`frontend/src/pages/Profile.jsx`](./frontend/src/pages/Profile.jsx), [`Backend/src/controllers/post.controller.js`](./Backend/src/controllers/post.controller.js), [`Backend/src/controllers/user.controller.js`](./Backend/src/controllers/user.controller.js)
 
-Instead of pulling monolithic 50-to-100-post payloads that stall mobile browsers, LookSphere intentionally bounds feed ingestion to small, high-velocity micro-batches of **5 to 10 posts per network round-trip**.
+The Feed fetches 10 posts per page, Explore fetches 20, and profile pages return the first 12 images and 12 videos. Profile grids request the next 12 items as the user approaches the end of the current list. Each response includes totals so loading stops when there are no more posts.
 
-**Impact:**
-- **Sub-100ms First Contentful Paint (FCP):** React parses, renders, and hydrates 5 to 10 lightweight DOM nodes in single-digit milliseconds, eliminating the main-thread freeze that occurs when mounting 50+ rich media post components simultaneously.
-- **Reduced Memory & GPU Footprint:** Decoding 50 image bitmaps and preparing 50 video poster buffers simultaneously consumes hundreds of megabytes of mobile VRAM. Fetching 5–10 posts keeps initial heap memory under 15MB.
-- **Instant Network Streaming:** A 5-post JSON payload (compressed via Brotli to ~4KB–8KB) transfers across the network in a single TCP packet burst without hitting fragmentation or packet loss penalties.
-- **Just-In-Time Pipeline Concurrency:** Because the `IntersectionObserver` sentinel pre-fetches the next batch 5 posts before reaching the end, the user experiences a continuous, seamless infinite scroll without ever waiting for a heavy upfront download.
+This keeps profile media requests bounded and lets the interface render the first batch without waiting for the user's entire gallery to download.
 
 ---
 
@@ -116,7 +112,7 @@ Instead of pulling monolithic 50-to-100-post payloads that stall mobile browsers
 
 ### 2.1 High-Throughput Multi-Codec 1080p Video Streaming Pipeline
 
-**Files:** [`frontend/src/utils/cloudinaryOptimizer.js`](./frontend/src/utils/cloudinaryOptimizer.js), [`frontend/src/pages/Feed.jsx`](./frontend/src/pages/Feed.jsx), [`frontend/src/pages/Explore.jsx`](./frontend/src/pages/Explore.jsx), [`frontend/src/components/profile/ProfileTabGrid.jsx`](./frontend/src/components/profile/ProfileTabGrid.jsx), [`frontend/src/modals/PostDetailModal.jsx`](./frontend/src/modals/PostDetailModal.jsx)
+**Files:** [`frontend/src/utils/cloudinaryOptimizer.js`](./frontend/src/utils/cloudinaryOptimizer.js), [`frontend/src/pages/Feed.jsx`](./frontend/src/pages/Feed.jsx), [`frontend/src/pages/Explore.jsx`](./frontend/src/pages/Explore.jsx), [`frontend/src/pages/PostDetail.jsx`](./frontend/src/pages/PostDetail.jsx), [`frontend/src/components/profile/ProfileTabGrid.jsx`](./frontend/src/components/profile/ProfileTabGrid.jsx), [`frontend/src/modals/PostDetailModal.jsx`](./frontend/src/modals/PostDetailModal.jsx), [`frontend/src/components/dashboard/LatestPostsTab.jsx`](./frontend/src/components/dashboard/LatestPostsTab.jsx), [`frontend/src/components/admin/ContactCard.jsx`](./frontend/src/components/admin/ContactCard.jsx)
 
 Rather than streaming raw, uncompressed 4K camera videos (50MB–100MB) that stall mobile browsers, LookSphere routes video playback through Cloudinary's dynamic CDN transcoding engine:
 
@@ -135,7 +131,7 @@ getOptimizedVideoUrl(url, { maxResolution: 1080 }); // -> w_1080,c_limit,vc_auto
 3. **Perceptual Compression (`q_auto`):** Discards imperceptible data while preserving sharp motion clarity.
 4. **Adaptive Container (`f_auto`):** Serves the optimal stream container (MP4, WebM) per browser.
 
-**Impact:** Streaming payloads drop by **60% to 80%**, video startup latency drops to **< 300ms**, and mobile playback runs stutter-free across Feed, Explore, Profile Grid, and Modals.
+**Impact:** Cloudinary can deliver optimized video streams across Feed, Explore, Post Detail, Profile Grid, Modals, and admin previews.
 
 ---
 
@@ -214,7 +210,7 @@ const isPlaying = isVideo && activeVideoId === post._id && !isParentModalOpen;
 
 ### 2.6 Client-Side Canvas Pre-Upload Image Compression & Fast Selection
 
-**Files:** [`frontend/src/utils/imageCompressor.js`](./frontend/src/utils/imageCompressor.js), [`frontend/src/components/UploadMediaModal.jsx`](./frontend/src/components/UploadMediaModal.jsx), [`frontend/src/pages/EditProfile.jsx`](./frontend/src/pages/EditProfile.jsx)
+**Files:** [`frontend/src/utils/imageCompressor.js`](./frontend/src/utils/imageCompressor.js), [`frontend/src/modals/UploadMediaModal.jsx`](./frontend/src/modals/UploadMediaModal.jsx), [`frontend/src/pages/EditProfile.jsx`](./frontend/src/pages/EditProfile.jsx)
 
 Raw smartphone camera photos shoot at **4000 × 3000px (12MP) to 108MP**, generating raw files between **8MB and 20MB**. Uploading raw files over mobile connections takes 8–25 seconds, hits payload size limits, and wastes cloud storage.
 
@@ -249,7 +245,7 @@ canvas.toBlob((blob) => resolve(new File([blob], file.name, { type: "image/jpeg"
    - 1080p to 2K is the proven sweet spot for digital display quality and speed.
 
 4. **Strategic Dimension Bounds: 2048px (Posts) vs. 1080px (Avatars):**
-   - **Post Uploads ([`UploadMediaModal.jsx`](./frontend/src/components/UploadMediaModal.jsx)): `2048px` @ 90% Quality**
+   - **Post Uploads ([`UploadMediaModal.jsx`](./frontend/src/modals/UploadMediaModal.jsx)): `2048px` @ 90% Quality**
      Posts are viewed in full-screen modals, multi-column desktop grids, and 4K screens. Capping at **2048px** preserves crisp detail for artwork and photography while cutting raw file size by **75% to 85%**.
    - **Profile Avatars ([`EditProfile.jsx`](./frontend/src/pages/EditProfile.jsx)): `1080px` @ 90% Quality**
      Profile avatars render in small 32–48px circles (feed/comments) and max 150px on profiles. Setting avatar bounds to **1080px** is 2–3× higher than ever rendered, keeping files under **150KB** so feeds with dozens of comments load instantly.
@@ -258,6 +254,12 @@ canvas.toBlob((blob) => resolve(new File([blob], file.name, { type: "image/jpeg"
 - **Instant Client-Side Processing (< 80ms):** Operates asynchronously on file selection. The UI never freezes.
 - **Graceful Size Validation Bypass:** A 12MB phone photo is converted to **~1.2MB** *before* the 10MB limit validation runs, preventing false rejections.
 - **Faster Uploads:** Slashing payload size by **~88%** speeds up network uploads by **4×–10×** on mobile connections.
+
+### 2.7 Concurrent Post Upload Jobs & Status UI
+
+**File:** [`frontend/src/context/UploadContext.jsx`](./frontend/src/context/UploadContext.jsx)
+
+The global upload provider tracks each post upload as an independent job, allowing users to start multiple uploads without waiting for earlier requests to finish. Separate draggable status cards identify each job by caption, alt text, or filename and expose retry and dismissal controls for failed uploads. This improves workflow flexibility; concurrent requests do not guarantee that each upload completes faster.
 
 ---
 
@@ -520,8 +522,9 @@ userSchema.pre("deleteOne", { document: true, query: false }, async function () 
 | [`frontend/index.html`](./frontend/index.html) | Cloudinary preconnect |
 | [`frontend/src/main.css`](./frontend/src/main.css) | GPU acceleration, content-visibility, containment, mobile layout overrides, profile tab gap breakpoint fix |
 | [`frontend/src/utils/imageCompressor.js`](./frontend/src/utils/imageCompressor.js) | Native Canvas pre-upload compression (2048px posts, 1080px avatars), sensor noise reduction, fast selection |
+| [`frontend/src/context/UploadContext.jsx`](./frontend/src/context/UploadContext.jsx) | Independent concurrent post uploads, per-job status cards, retry and failed-job dismissal |
 | [`frontend/src/utils/cloudinaryOptimizer.js`](./frontend/src/utils/cloudinaryOptimizer.js) | Regex folder safety, 1080p multi-codec video streaming (`vc_auto`), first-frame poster generation (`so_0`), URL transform merge |
-| [`frontend/src/components/UploadMediaModal.jsx`](./frontend/src/components/UploadMediaModal.jsx) | Pre-upload image compression before file size validation, 2048px 2K bounding, instant select |
+| [`frontend/src/modals/UploadMediaModal.jsx`](./frontend/src/modals/UploadMediaModal.jsx) | Pre-upload image compression before file size validation, 2048px 2K bounding, instant select |
 | [`frontend/src/pages/EditProfile.jsx`](./frontend/src/pages/EditProfile.jsx) | Pre-upload avatar compression (1080px), DataTransfer file replacement, instant select |
 | [`frontend/src/components/profile/ProfileTabGrid.jsx`](./frontend/src/components/profile/ProfileTabGrid.jsx) | Profile video grid streaming via `getOptimizedVideoUrl` capped at 1080p |
 | [`frontend/src/modals/PostDetailModal.jsx`](./frontend/src/modals/PostDetailModal.jsx) | Video modal streaming via `getOptimizedVideoUrl`, image detail viewing via `getOptimizedMediaUrl` (1440px) |
@@ -546,6 +549,7 @@ userSchema.pre("deleteOne", { document: true, query: false }, async function () 
 - **Community & Templates:** [Support Desk](./.github/SUPPORT.md) | [PR Template](./.github/PULL_REQUEST_TEMPLATE.md) | [Bug Report](./.github/ISSUE_TEMPLATE/bug_report.md) | [Feature Request](./.github/ISSUE_TEMPLATE/feature_request.md)
 - **Frontend Architecture:** [Frontend Readme](./frontend/README.md) | [Design System](./frontend/Design.md) | [Frontend File Tree](./frontend/File_Tree.md)
 - **Backend Architecture:** [Backend Readme](./Backend/Readme.md) | [API Documentation](./Backend/APIs.md) | [Backend File Tree](./Backend/File_Tree.md)
+- **Live Platform & Articles:** [LookSphere App](https://looksphere.vercel.app/) | [Technical Articles](https://looksphere.vercel.app/articles) | [What's New](https://looksphere.vercel.app/whats-new) | [Roadmap](https://looksphere.vercel.app/roadmap) | [GitHub](https://github.com/PRANAV-SHILU) | [LinkedIn](https://www.linkedin.com/in/pranavshilu/)
 
 ---
 

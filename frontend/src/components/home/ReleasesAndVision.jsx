@@ -10,7 +10,7 @@ import { releasesAndVisionData } from "../../utils/HomeStaticData";
 export default function ReleasesAndVision() {
 
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24">
       <SectionHeading
         icon={Sparkles}
         title="Releases & Vision"
@@ -66,6 +66,23 @@ export default function ReleasesAndVision() {
             </Link>
           );
         })}
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
+        <Link
+          to="/articles/looksphere-release-notes-2026"
+          className="inline-flex items-center gap-1.5 font-semibold text-(--primary-500) no-underline hover:underline"
+        >
+          <span>Read the Oct–Dec 2026 Platform Updates recap</span>
+          <ArrowRight size={14} />
+        </Link>
+        <Link
+          to="/articles/looksphere-features-and-roadmap"
+          className="inline-flex items-center gap-1.5 font-semibold text-(--text-secondary) no-underline transition-colors hover:text-(--primary-500)"
+        >
+          <span>Shipped work vs. roadmap</span>
+          <ArrowRight size={14} />
+        </Link>
       </div>
     </div>
   );

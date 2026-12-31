@@ -6,8 +6,23 @@ export function BackButton({ to, label = "Back" }) {
   const navigate = useNavigate();
 
   const className =
-    "flex items-center cursor-pointer gap-2 text-sm font-semibold transition-all duration-200 hover:-translate-x-1 bg-transparent border-none no-underline";
+    "group inline-flex cursor-pointer items-center gap-1 border-none bg-transparent pl-1 text-sm font-semibold no-underline transition-colors duration-200";
   const style = { color: "var(--text-secondary)" };
+  const handleHighlight = (event) => {
+    event.currentTarget.style.color = "var(--primary-500)";
+  };
+  const handleReset = (event) => {
+    event.currentTarget.style.color = "var(--text-secondary)";
+  };
+  const content = (
+    <>
+      <ArrowLeft
+        size={16}
+        className="transition-transform duration-200 group-hover:-translate-x-1"
+      />
+      {label}
+    </>
+  );
 
   if (to) {
     return (
@@ -15,15 +30,12 @@ export function BackButton({ to, label = "Back" }) {
         to={to}
         className={className}
         style={style}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.color = "var(--text-primary)")
-        }
-        onMouseLeave={(e) =>
-          (e.currentTarget.style.color = "var(--text-secondary)")
-        }
+        onMouseEnter={handleHighlight}
+        onMouseLeave={handleReset}
+        onFocus={handleHighlight}
+        onBlur={handleReset}
       >
-        <ArrowLeft size={16} />
-        {label}
+        {content}
       </Link>
     );
   }
@@ -34,11 +46,12 @@ export function BackButton({ to, label = "Back" }) {
       onClick={() => navigate(-1)}
       className={className}
       style={style}
-      onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
-      onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-secondary)")}
+      onMouseEnter={handleHighlight}
+      onMouseLeave={handleReset}
+      onFocus={handleHighlight}
+      onBlur={handleReset}
     >
-      <ArrowLeft size={16} />
-      {label}
+      {content}
     </button>
   );
 }

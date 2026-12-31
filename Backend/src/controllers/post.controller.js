@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import User from "../models/users.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import Post from "../models/posts.model.js";
@@ -7,6 +8,10 @@ import { deleteFromCloudinary, getPublicIdFromUrl } from "../utils/cloudinaryUpl
 export const getPostById = asyncHandler("getPostById", async(req,res)=>{
   const {id} = req.params;
 
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(404).json({ message: "Post not found" });
+  }
+
   const post = await Post.findById(id).populate("userId", "username profileImage");
 
   if(!post) return res.status(404).json({message: "Post not found"});
@@ -15,6 +20,45 @@ export const getPostById = asyncHandler("getPostById", async(req,res)=>{
 
   return res.status(200).json({message: "Post fetched successfully", data: enrichedPost});
 })
+
+export const getSitemapPosts = asyncHandler("getSitemapPosts", async (req, res) => {
+  const parsedPage = Number.parseInt(req.query.page, 10);
+  const parsedLimit = Number.parseInt(req.query.limit, 10);
+  const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const limit =
+    Number.isInteger(parsedLimit) && parsedLimit >= 0
+      ? Math.min(parsedLimit, 10000)
+      : 10000;
+  const filter = {
+    mediaType: { $in: ["Image", "Video"] },
+    mediaUrl: { $type: "string", $ne: "" },
+  };
+  const total = await Post.countDocuments(filter);
+
+  if (limit === 0) {
+    return res.status(200).json({
+      message: "Sitemap post count fetched successfully",
+      data: [],
+      total,
+    });
+  }
+
+  const posts = await Post.find(filter)
+    .select({ _id: 1, updatedAt: 1, createdAt: 1 })
+    .sort({ createdAt: -1, _id: -1 })
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .lean();
+
+  return res.status(200).json({
+    message: "Sitemap posts fetched successfully",
+    data: posts.map((post) => ({
+      id: String(post._id),
+      lastmod: post.updatedAt || post.createdAt,
+    })),
+    total,
+  });
+});
 
 export const getFeed = asyncHandler("getFeed", async (req, res) => {
   const { page, limit, search } = req.query;

@@ -7,7 +7,7 @@ import { ABOUT_HERO } from "../../utils/aboutData";
 
 export default function AboutHero() {
   return (
-    <div className="px-3 w-full max-w-4xl mx-auto relative 3xl:max-w-5xl 4xl:max-w-6xl xsm:px-4">
+    <div className="w-full relative">
       <HeroBackground />
       <div
         className={`liquid-glass w-full text-center py-4 px-2 xsm:p-6 sm:p-10 md:p-12 3xl:p-16 4xl:p-20 rounded-2xl relative z-10 ${CARD_HOVER_SUBTLE}`}
@@ -21,7 +21,7 @@ export default function AboutHero() {
           </div>
 
           {/* Title */}
-          <h1 className="mb-3 text-2xl font-extrabold text-(--text-secondary) xsm:text-3xl sm:text-4xl md:text-5xl lg:text-6xl 3xl:text-7xl 4xl:text-8xl xsm:mb-4 sm:mb-6 tracking-tight">
+          <h1 className="mb-4 text-3xl font-extrabold text-(--text-secondary) xsm:text-4xl md:text-5xl lg:text-6xl 3xl:text-7xl 4xl:text-8xl tracking-tight">
             The Story Behind{" "}
             <span className="hero-text drop-shadow-[0_2px_10px_rgba(59,130,246,0.3)]">
               LookSphere
@@ -29,7 +29,7 @@ export default function AboutHero() {
           </h1>
 
           {/* Subtitle */}
-          <p className="text-xs text-(--text-muted) max-w-2xl mx-auto font-medium xsm:text-sm sm:text-base md:text-lg lg:text-xl 3xl:text-2xl 4xl:text-3xl 3xl:max-w-3xl 4xl:max-w-4xl leading-relaxed">
+          <p className="text-sm text-(--text-muted) mx-auto font-medium xsm:text-lg sm:text-xl md:text-2xl 3xl:text-2xl 4xl:text-3xl leading-relaxed">
             {ABOUT_HERO.subtitle}
           </p>
         </div>

@@ -1,5 +1,6 @@
 import { useRouteLoaderData } from "react-router-dom";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
+import { HOME_DESCRIPTION } from "../utils/seoPageContent.js";
 import { WaveDivider } from "../shared-components/SharedHomeComponents";
 import { ScrollToTopButton } from "../shared-components/shared-components";
 import HeroSection from "../components/home/HeroSection";
@@ -13,15 +14,21 @@ import ActivityFeed from "../components/home/ActivityFeed";
 import ReleasesAndVision from "../components/home/ReleasesAndVision";
 import SupportAndPolicies from "../components/home/SupportAndPolicies";
 import TechStack from "../components/home/TechStack";
+import FeaturedArticles from "../components/home/FeaturedArticles";
 import CTASection from "../components/home/CTASection";
 
 export default function Home() {
   const user = useRouteLoaderData("root");
-  useDocumentMetadata("Home", "Welcome to LookSphere, a next-generation social media platform by Pranav Shilu. Spark posts, reshare creations, track support inquiries, and discover and connect with global creators.");
+  useDocumentMetadata(
+    "LookSphere by Pranav Shilu — Social Media Platform",
+    HOME_DESCRIPTION,
+    false,
+    { fullTitle: true },
+  );
 
   return (
     <>
-      <section className="flex-col gap-0 mt-2 pb-8 z-0 w-full max-w-5xl mx-auto relative flex items-center xsm:mt-4 sm:mt-8 3xl:mt-12">
+      <section className="flex-col gap-0 pb-8 z-0 w-full mx-auto relative flex items-center">
         <HeroSection user={user} />
 
         <WhyLookSphere />
@@ -37,6 +44,7 @@ export default function Home() {
 
         <TechStack />
         <SecurityPrivacy />
+        <FeaturedArticles />
         <SupportAndPolicies />
 
         <CTASection user={user} />

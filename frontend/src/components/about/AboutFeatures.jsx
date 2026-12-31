@@ -8,20 +8,20 @@ import { ABOUT_FEATURES } from "../../utils/aboutData";
 
 export default function AboutFeatures() {
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24">
       <SectionHeading
         icon={Sparkles}
         title="What Makes Us Special"
         subtitle="Built with purpose, designed for people. Here's what sets LookSphere apart."
       />
 
-      <div className="grid grid-cols-1 gap-4 max-w-6xl mx-auto md:grid-cols-2 lg:grid-cols-3 xsm:gap-6 3xl:max-w-7xl">
+      <div className="grid grid-cols-1 gap-4 w-full md:grid-cols-2 lg:grid-cols-3 xsm:gap-6">
         {ABOUT_FEATURES.map((feature) => {
           const FeatureIcon = feature.icon;
           return (
             <div
               key={feature.title}
-              className={`liquid-glass py-6 px-4 sm:p-8 rounded-2xl ${CARD_HOVER} transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-lg`}
+              className={`liquid-glass  p-4 sm:p-5 rounded-2xl ${CARD_HOVER} transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-lg`}
               style={GLASS_SHADOW}
             >
               <CardGlow />

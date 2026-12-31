@@ -1,16 +1,21 @@
 {
+  "id": "/",
   "name": "LookSphere",
   "short_name": "LookSphere",
-  "description": "LookSphere is a next-gen social media platform by Pranav Shilu. Share photos, videos, connect with creators, and explore trending content.",
+  "description": "LookSphere by Pranav Shilu is a privacy-first MERN social platform to share photos and videos, Spark and Reshare posts, and discover global creators.",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "categories": ["social", "lifestyle", "photo"],
   "background_color": "#0a0a1a",
   "theme_color": "#3b82f6",
   "icons": [
     {
       "src": "/favicon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

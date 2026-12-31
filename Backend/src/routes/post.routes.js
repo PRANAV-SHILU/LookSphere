@@ -5,6 +5,7 @@ import {
   increasePostImpression,
   editPost,
   getPostById,
+  getSitemapPosts,
 } from "../controllers/post.controller.js";
 import { verifyToken, verifyTokenOptional } from "../middlewares/auth.middleware.js";
 import {
@@ -15,6 +16,8 @@ import {
 import { editPostValidation } from "../validators/post.validator.js";
 
 const postRoutes = express.Router();
+
+postRoutes.get("/sitemap", getSitemapPosts);
 
 // get single post
 postRoutes.get("/:id", verifyTokenOptional, getPostById);

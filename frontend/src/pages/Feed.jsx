@@ -16,11 +16,17 @@ import {
   Zap,
   Repeat2,
 } from "lucide-react";
-import { BackButton, ScrollToTopButton } from "../shared-components/shared-components";
+import {
+  BackButton,
+  ScrollToTopButton,
+} from "../shared-components/shared-components";
 import PostInteractions from "../components/post/PostInteractions";
 import { trackPostImpression } from "../services/postService";
 import PostDetailModal from "../modals/PostDetailModal";
-import { getVideoPosterUrl, getOptimizedVideoUrl } from "../utils/cloudinaryOptimizer";
+import {
+  getVideoPosterUrl,
+  getOptimizedVideoUrl,
+} from "../utils/cloudinaryOptimizer";
 import DataErrorState from "../shared-components/DataErrorState";
 import { applyPostInteraction } from "../utils/interactionUtils";
 // Sub-component for each feed post to fetch user details asynchronously
@@ -176,13 +182,12 @@ const FeedCard = React.memo(function FeedCard({
             <div className="h-3 w-24 bg-zinc-800 rounded" />
           </div>
         )}
-
       </div>
 
       {/* Body: Media */}
       <div
         className="overflow-hidden justify-center w-full relative flex items-center"
-        style={{ height: "520px", backgroundColor: "var(--bg-tertiary)" }}
+        style={{ height:"520px" ,backgroundColor: "var(--bg-tertiary)" }}
       >
         {isVideo ? (
           isPlaying ? (
@@ -494,7 +499,7 @@ export default function Feed() {
   const revalidator = useRevalidator();
   const isRefreshing = revalidator.state === "loading";
   useDocumentMetadata(
-    "Feed",
+    "Community Feed — Photos & Videos",
     "Browse your LookSphere feed for the latest updates, photos, and videos from people you follow. Enjoy a seamless social experience crafted by Pranav Shilu.",
   );
 
@@ -513,16 +518,16 @@ export default function Feed() {
   }, []);
 
   return (
-    <div className="mt-6 px-0 py-4 max-w-xl mx-auto md:py-8">
-      <div className="mb-8 justify-between flex items-start">
+    <div className="px-0 pb-4 w-full xsm:max-w-2xl 4xl:max-w-3xl 5xl:max-w-4xl  mx-auto md:pb-8">
+      <div className="mb-8 justify-between gap-2 flex items-start">
         <div>
           <h1
-            className="mb-1 text-3xl font-extrabold tracking-tight"
+            className="mb-1 text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl"
             style={{ color: "var(--text-primary)" }}
           >
             Community Feed
           </h1>
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+          <p className="text-sm sm:text-base md:text-lg" style={{ color: "var(--text-muted)" }}>
             Scroll through latest updates.
           </p>
         </div>

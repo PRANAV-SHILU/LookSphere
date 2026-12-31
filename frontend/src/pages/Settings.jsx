@@ -24,7 +24,6 @@ const SETTINGS_SECTIONS = [
   {
     key: "account",
     label: "Account",
-    showBadge: true,
     description: "Manage your email, password, and account data",
     icon: User,
     color: "var(--primary-500)",
@@ -33,14 +32,12 @@ const SETTINGS_SECTIONS = [
       {
         key: "update-email",
         label: "Update Email",
-        showBadge: true,
         description: "Change the email linked to your account",
         icon: Mail,
       },
       {
         key: "change-password",
         label: "Change Password",
-        showBadge: true,
         description: "Update your current password",
         icon: Lock,
       },
@@ -142,7 +139,7 @@ export default function Settings() {
 
   return (
     <div className="w-full flex justify-center">
-      <div className="w-full max-w-3xl lg:max-w-4xl 2xl:max-w-5xl px-3 xsm:px-4 md:px-8 pt-8 pb-20">
+      <div className="w-full pb-20">
         {/* Header Row */}
         <div className="flex items-center justify-between mb-8">
           <BackButton />
@@ -169,14 +166,14 @@ export default function Settings() {
             Settings
           </h1>
           <p
-            className="text-sm sm:text-base md:text-lg max-w-xl mx-auto leading-relaxed"
+            className="text-xs sm:text-sm md:text-lg mx-auto leading-relaxed mb-3 sm:mb-4"
             style={{ color: "var(--text-secondary)" }}
           >
             Manage your account preferences, privacy, and personalization.
           </p>
 
           {/* Search Bar */}
-          <div className="w-full max-w-md mx-auto mt-8 relative">
+          <div className="w-full mx-auto mt-8 relative">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <Search size={18} style={{ color: "var(--text-disabled)" }} />
             </div>
@@ -229,11 +226,10 @@ export default function Settings() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p
-                      className="font-semibold text-sm sm:text-base flex items-center gap-2"
+                      className="font-semibold text-sm sm:text-base"
                       style={{ color: "var(--text-primary)" }}
                     >
                       {section.label}
-                      {section.showBadge && <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse inline-block shrink-0"></span>}
                     </p>
                     <p
                       className="text-xs sm:text-sm mt-0.5 truncate"
@@ -293,13 +289,12 @@ export default function Settings() {
                             />
                             <div className="flex-1 min-w-0">
                               <p
-                                className="font-medium text-sm flex items-center gap-2"
+                                className="font-medium text-sm"
                                 style={{ 
                                   color: sub.isDestructive ? section.color : "var(--text-primary)" 
                                 }}
                               >
                                 {sub.label}
-                                {sub.showBadge && <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse inline-block shrink-0"></span>}
                               </p>
                               <p
                                 className="text-xs mt-0.5 truncate"

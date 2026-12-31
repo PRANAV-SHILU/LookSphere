@@ -83,13 +83,13 @@ function CreatorsContent({ creatorsList }) {
         >
           No creators match &ldquo;{query}&rdquo;.
         </div>
-      ) : (
+      ) : ( 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 2xl:gap-8">
           {creatorsList.map((creator) => (
             <div key={creator.username} className="h-full">
               <Link
                 to={`/profile/${creator.username}`}
-                className="flex-col p-6 h-full rounded-2xl overflow-hidden group relative flex 4xl:p-8 transition-all duration-300 hover:-translate-y-1"
+                className="flex-col p-3 rounded-2xl overflow-hidden sm:px-6h-full group relative flex 4xl:p-8 transition-all duration-300 hover:-translate-y-1"
                 style={{
                   backgroundColor: "var(--surface-card)",
                   border: "1px solid var(--border-normal)",
@@ -208,22 +208,22 @@ export default function Creators() {
   const { creatorsData } = useLoaderData();
   const revalidator = useRevalidator();
   useDocumentMetadata(
-    "Creators",
+    "Discover Creators & Profiles",
     "Discover top creators, influencers, and trending profiles on LookSphere. Explore amazing content curated on the platform built by Pranav Shilu.",
   );
 
   return (
     <div className="pb-12 md:pb-16">
-      <div className="mb-10 mt-8 gap-4 justify-between 4xl:mt-16 flex items-start">
+      <div className="mb-10 gap-2 justify-between flex items-start">
         <div className="text-center md:text-left">
           <h1
-            className="mb-3 text-4xl text-left font-extrabold xsm:text-5xl tracking-tight"
+            className="mb-3 text-3xl font-extrabold sm:text-4xl md:text-5xl text-left tracking-tight"
             style={{ color: "var(--text-primary)" }}
           >
             Creators
           </h1>
           <p
-            className="text-base text-left xsm:text-lg"
+            className="text-sm text-left sm:text-base md:text-lg"
             style={{ color: "var(--text-muted)" }}
           >
             Discover and connect with other creators on LookSphere.

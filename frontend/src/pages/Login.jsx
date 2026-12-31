@@ -5,7 +5,7 @@ import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { Eye, EyeOff } from "lucide-react";
 
 export default function Login() {
-  useDocumentMetadata("Login", "Login to LookSphere to access your personalized feed, interact with creators, and stay connected. A secure social experience developed by Pranav Shilu.");
+  useDocumentMetadata("Login", "Login to LookSphere to access your personalized feed, interact with creators, and stay connected. A secure social experience developed by Pranav Shilu.", true);
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
   const [showPassword, setShowPassword] = useState(false);
@@ -36,13 +36,13 @@ export default function Login() {
   };
 
   return (
-    <section className="flex flex-col mt-4 justify-center items-center px-4 w-full min-h-[calc(100vh-120px)]">
-      <div className="card w-full max-w-md px-4! py-8! xsm:p-8! 4xl:max-w-xl 4xl:p-14! 4xl:rounded-2xl">
+    <section className="flex flex-col justify-center items-center px-4 w-full min-h-[calc(100vh-120px)]">
+      <div className="card w-full max-w-lg px-4! py-8! xsm:p-8! 4xl:max-w-xl 4xl:p-14! 4xl:rounded-2xl">
         <Form method="post" onKeyDown={handleKeyDown}>
           <div className="text-center">
-            <h2 className="hero-text text-3xl xsm:text-4xl 4xl:text-5xl font-extrabold mb-3 bg-linear-to-r from-(--primary-500) to-purple-500 bg-clip-text text-transparent">
+            <h1 className="hero-text text-3xl xsm:text-4xl 4xl:text-5xl font-extrabold mb-3 bg-linear-to-r from-(--primary-500) to-purple-500 bg-clip-text text-transparent">
               Welcome back
-            </h2>
+            </h1>
             <p className="mb-6 xsm:mb-6 text-sm xsm:text-base 4xl:text-xl 4xl:mb-8">
               Sign in to your account
             </p>

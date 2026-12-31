@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { User, Quote, Mail, MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CARD_HOVER_SUBTLE, GLASS_SHADOW } from "../../utils/styles";
@@ -7,6 +8,7 @@ import {
 } from "../../shared-components/SharedHomeComponents";
 import { GithubIcon, LinkedinIcon } from "../../shared-components/shared-components";
 import { ABOUT_DEVELOPER } from "../../utils/aboutData";
+import { DEVELOPER_IDENTITY } from "../../utils/developerIdentity.js";
 
 const SOCIAL_ICONS = {
   GitHub: GithubIcon,
@@ -16,32 +18,42 @@ const SOCIAL_ICONS = {
 };
 
 export default function AboutDeveloper() {
+  const [imageFailed, setImageFailed] = useState(false);
+
   return (
-    <div className="py-10 px-2 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div
+      id="developer"
+      className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24"
+    >
       <SectionHeading
         icon={User}
         title="Meet the Developer"
         subtitle="The person behind every line of code in LookSphere."
       />
 
-      <div className="max-w-3xl mx-auto 3xl:max-w-4xl">
+      <div className="w-full mx-auto">
         <div
           className={`liquid-glass rounded-2xl py-6 px-4 xsm:p-8 sm:p-10 ${CARD_HOVER_SUBTLE}`}
           style={GLASS_SHADOW}
         >
           <CardGlow />
           <div className="flex-col gap-5 text-center relative flex items-center xsm:gap-6">
-            {/* Avatar */}
-            <div className="w-20 h-20 rounded-full bg-linear-to-br justify-center text-white shadow-xl shadow-(--primary-500)/25 sm:w-24 sm:h-24 from-(--primary-500) to-purple-500 flex items-center">
-              <span className="text-2xl font-extrabold sm:text-3xl">
-                {ABOUT_DEVELOPER.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")}
-              </span>
+            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-(--primary-500)/10 text-(--primary-500) shadow-xl shadow-(--primary-500)/25 ring-2 ring-(--primary-500) sm:h-24 sm:w-24">
+              {ABOUT_DEVELOPER.imageUrl && !imageFailed ? (
+                <img
+                  src={ABOUT_DEVELOPER.imageUrl}
+                  alt={ABOUT_DEVELOPER.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImageFailed(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <User className="h-10 w-10 sm:h-12 sm:w-12" aria-hidden="true" />
+              )}
             </div>
 
-            {/* Name & Role */}
             <div>
               <h3 className="mb-1 text-xl font-extrabold text-(--text-primary) sm:text-2xl">
                 {ABOUT_DEVELOPER.name}
@@ -54,14 +66,12 @@ export default function AboutDeveloper() {
               </span>
             </div>
 
-            {/* Bio */}
-            <p className="text-sm text-(--text-muted) max-w-xl sm:text-base leading-relaxed">
+            <p className="text-sm text-(--text-muted) sm:text-base leading-relaxed">
               {ABOUT_DEVELOPER.bio}
             </p>
 
-            {/* Quote */}
             <div
-              className="px-5 py-4 gap-3 rounded-xl max-w-lg glass flex items-start"
+              className="px-5 py-4 gap-3 rounded-xl  glass flex items-start"
               style={GLASS_SHADOW}
             >
               <Quote
@@ -70,16 +80,17 @@ export default function AboutDeveloper() {
                 style={{ color: "var(--primary-500)" }}
               />
               <p className="text-sm text-(--text-secondary) sm:text-base italic leading-relaxed">
-                "{ABOUT_DEVELOPER.quote}"
+                &quot;{ABOUT_DEVELOPER.quote}&quot;
               </p>
             </div>
 
-            {/* Social Links */}
             <div className="flex-wrap gap-3 mt-2 justify-center flex">
               {ABOUT_DEVELOPER.socials.map((social) => {
                 const Icon = SOCIAL_ICONS[social.label] || Mail;
-                const isExternal = !social.internal && !social.href.startsWith("mailto:");
-                const sharedClassName = "flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all duration-200 md:hover:-translate-y-0.5 md:hover:shadow-md group";
+                const isExternal =
+                  !social.internal && !social.href.startsWith("mailto:");
+                const sharedClassName =
+                  "flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all duration-200 md:hover:-translate-y-0.5 md:hover:shadow-md group";
                 const sharedStyle = {
                   backgroundColor: "var(--surface-input)",
                   borderColor: "var(--border-normal)",

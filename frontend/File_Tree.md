@@ -1,4 +1,4 @@
-<div align="right">Last Modified: 18-Nov-2006</div>
+<div align="right">Last Modified: 01-Jan-2027</div>
 
 # File Tree: Frontend
 
@@ -7,6 +7,8 @@
 ```text
 ├── ⚙️ .env.example
 ├── ⚙️ .gitignore
+├── 📁 api
+│   └── 📄 seo.js
 ├── 📝 Design.md
 ├── 📄 eslint.config.js
 ├── 📝 File_Tree.md
@@ -14,11 +16,11 @@
 ├── ⚙️ package-lock.json
 ├── ⚙️ package.json
 ├── 📁 public
+│   ├── 🖼️ developer-avatar.png
 │   ├── 🖼️ favicon.png
 │   ├── 📄 manifest.json
 │   ├── 🖼️ og-image.jpg
-│   ├── 📄 robots.txt
-│   └── 📄 sitemap.xml
+│   └── 📄 robots.txt
 ├── 📝 README.md
 ├── 📁 src
 │   ├── 📁 actions
@@ -51,6 +53,7 @@
 │   │   │   ├── 📄 ActivityFeed.jsx
 │   │   │   ├── 📄 AppShowcase.jsx
 │   │   │   ├── 📄 CTASection.jsx
+│   │   │   ├── 📄 FeaturedArticles.jsx
 │   │   │   ├── 📄 HeroSection.jsx
 │   │   │   ├── 📄 HowItWorks.jsx
 │   │   │   ├── 📄 ReleasesAndVision.jsx
@@ -66,14 +69,17 @@
 │   │   └── 📁 profile
 │   │       └── 📄 ProfileTabGrid.jsx
 │   ├── 📁 context
-│   │   └── 📄 ContactFormContext.jsx
+│   │   ├── 📄 ContactFormContext.jsx
+│   │   ├── 📄 UploadContext.jsx
+│   │   ├── 📄 uploadContextValue.js
+│   │   └── 📄 useUploads.js
 │   ├── 📁 hooks
 │   │   └── 📄 useDocumentMetadata.js
 │   ├── 📁 Layout
 │   │   └── 📄 AppLayout.jsx
 │   ├── 📁 loaders
 │   │   ├── 📄 adminContactLoader.jsx
-│   │   ├── 📄 authLoader.jsx
+│   │   ├── 📄 authLoader.js
 │   │   ├── 📄 creatorsLoader.jsx
 │   │   ├── 📄 dashboardLoader.jsx
 │   │   ├── 📄 editProfileLoader.jsx
@@ -86,6 +92,7 @@
 │   ├── 📄 main.jsx
 │   ├── 📁 modals
 │   │   ├── 📄 ConfirmationModal.jsx
+│   │   ├── 📄 ImageModal.jsx
 │   │   ├── 📄 InteractionsListModal.jsx
 │   │   ├── 📄 PostDetailModal.jsx
 │   │   └── 📄 UploadMediaModal.jsx
@@ -120,6 +127,8 @@
 │   │   ├── 📄 Register.jsx
 │   │   ├── 📄 Roadmap.jsx
 │   │   ├── 📄 Settings.jsx
+│   │   ├── 📄 TechnicalArticle.jsx
+│   │   ├── 📄 TechnicalArticles.jsx
 │   │   ├── 📄 TermsAndConditions.jsx
 │   │   └── 📄 WhatsNew.jsx
 │   ├── 📁 routes
@@ -139,8 +148,8 @@
 │   ├── 📁 shared-components
 │   │   ├── 📄 DataErrorState.jsx
 │   │   ├── 📄 LegalDocument.jsx
-│   │   ├── 📄 SharedHomeComponents.jsx
-│   │   └── 📄 shared-components.jsx
+│   │   ├── 📄 shared-components.jsx
+│   │   └── 📄 SharedHomeComponents.jsx
 │   ├── 📁 skeletons
 │   │   ├── 📄 CreatorsSkeleton.jsx
 │   │   ├── 📄 ExploreSkeleton.jsx
@@ -148,16 +157,23 @@
 │   │   ├── 📄 MyInquiriesSkeleton.jsx
 │   │   └── 📄 ProfileSkeleton.jsx
 │   └── 📁 utils
-│       ├── 📄 HomeStaticData.jsx
 │       ├── 📄 aboutData.js
 │       ├── 📄 cloudinaryOptimizer.js
+│       ├── 📄 developerIdentity.js
 │       ├── 📄 faqData.jsx
 │       ├── 📄 feedRefresher.js
+│       ├── 📄 HomeStaticData.jsx
 │       ├── 📄 imageCompressor.js
 │       ├── 📄 interactionUtils.js
+│       ├── 📄 seoMetadata.js
+│       ├── 📄 seoPageContent.js
+│       ├── 📄 seoRoutes.js
+│       ├── 📄 shareLink.js
 │       ├── 📄 staticPageData.jsx
-│       └── 📄 styles.js
-├── 📄 vercel.json
+│       ├── 📄 styles.js
+│       ├── 📄 technicalArticles.js
+│       └── 📄 whatsNewData.js
+├── ⚙️ vercel.json
 └── 📄 vite.config.js
 ```
 
@@ -172,6 +188,7 @@
 - **Community & Templates:** [Support Desk](../.github/SUPPORT.md) | [PR Template](../.github/PULL_REQUEST_TEMPLATE.md) | [Bug Report](../.github/ISSUE_TEMPLATE/bug_report.md) | [Feature Request](../.github/ISSUE_TEMPLATE/feature_request.md)
 - **Frontend Architecture:** [Frontend Readme](./README.md) | [Design System](./Design.md) | [Frontend File Tree](./File_Tree.md)
 - **Backend Architecture:** [Backend Readme](../Backend/Readme.md) | [API Documentation](../Backend/APIs.md) | [Backend File Tree](../Backend/File_Tree.md)
+- **Live Platform & Articles:** [LookSphere App](https://looksphere.vercel.app/) | [Technical Articles](https://looksphere.vercel.app/articles) | [What's New](https://looksphere.vercel.app/whats-new) | [Roadmap](https://looksphere.vercel.app/roadmap) | [GitHub](https://github.com/PRANAV-SHILU) | [LinkedIn](https://www.linkedin.com/in/pranavshilu/)
 
 ---
 

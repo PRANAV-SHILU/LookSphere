@@ -74,7 +74,7 @@ export const socialFeatures = [
     icon: <Shield className="w-8 h-8" />,
     title: "Privacy First",
     description:
-      "Your data belongs to you. Zero tracking cookies, encrypted credentials, and transparent data policies keep your content and account safe.",
+      "Your data belongs to you. Zero tracking cookies, no location tracking, encrypted credentials, and transparent data policies keep your content and account safe.",
   },
   {
     icon: <MessageSquare className="w-8 h-8" />,
@@ -244,19 +244,19 @@ export const securityFeatures = [
   },
   {
     icon: Check,
-    name: "Express Validator",
-    purpose: "Server-Side Validation",
+    name: "Yup, React Hook Form & Express Validator",
+    purpose: "Dual-Layer Validation",
     description:
-      "All incoming request data is validated and sanitized on the server to prevent injection attacks and malformed data.",
-    where: "Backend — Route handlers & middleware",
+      "Schema-based client checks give instant feedback before submission, while server-side validation and sanitization block malformed requests and injection attacks.",
+    where: "Full Stack — Forms, route handlers & middleware",
   },
   {
-    icon: Fingerprint,
-    name: "Yup + React Hook Form",
-    purpose: "Client-Side Validation",
+    icon: Shield,
+    name: "No Location Tracking",
+    purpose: "Location Privacy",
     description:
-      "Schema-based validation ensures input is validated before it reaches the server, providing instant feedback.",
-    where: "Frontend — Everywhere",
+      "LookSphere never requests GPS permissions, collects, stores, or tracks your physical location.",
+    where: "Full Stack — Client & API",
   },
 
 ];

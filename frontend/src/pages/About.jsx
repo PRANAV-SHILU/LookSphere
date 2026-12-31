@@ -1,5 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
+import {
+  createAboutPageStructuredData,
+  getCanonicalUrl,
+} from "../utils/seoMetadata.js";
 import { WaveDivider } from "../shared-components/SharedHomeComponents";
 import { BackButton } from "../shared-components/shared-components";
 import AboutHero from "../components/about/AboutHero";
@@ -9,16 +13,31 @@ import AboutTechStack from "../components/about/AboutTechStack";
 import AboutDeveloper from "../components/about/AboutDeveloper";
 
 export default function About() {
-  useDocumentMetadata("About Us", "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.");
+  const structuredData = useMemo(
+    () =>
+      createAboutPageStructuredData(
+        getCanonicalUrl(window.location),
+        "About Pranav Shilu & Our MERN Stack · LookSphere",
+        "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.",
+      ),
+    [],
+  );
+
+  useDocumentMetadata(
+    "About Pranav Shilu & Our MERN Stack",
+    "Learn about LookSphere and the story behind its creation. Discover the mission of this modern social media platform built from scratch by Pranav Shilu.",
+    false,
+    { structuredData },
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   return (
-    <section className="flex-col gap-0 pb-8 mt-8 z-0 w-full relative flex items-center 3xl:mt-12">
+    <section className="flex-col gap-0 pb-8 z-0 w-full relative flex items-center">
       {/* Back Button */}
-      <div className="px-3 mb-4 w-full max-w-4xl mx-auto 3xl:max-w-5xl 4xl:max-w-6xl xsm:px-4">
+      <div className="mb-4 w-full">
         <BackButton />
       </div>
 

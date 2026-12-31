@@ -1,11 +1,12 @@
-import { Code2 } from "lucide-react";
+import { Code2, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { techStack } from "../../utils/HomeStaticData";
 import { GLASS_SHADOW } from "../../utils/styles";
 import { SectionHeading } from "../../shared-components/SharedHomeComponents";
 
 export default function TechStack() {
   return (
-    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24 xsm:px-4 sm:px-8 md:px-12">
+    <div className="py-10 w-full xsm:py-12 sm:py-16 md:py-20 3xl:py-24">
       <SectionHeading
         icon={Code2}
         title="Built With the Best"
@@ -30,6 +31,23 @@ export default function TechStack() {
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
+        <Link
+          to="/articles/looksphere-mern-architecture"
+          className="inline-flex items-center gap-1.5 font-semibold text-(--primary-500) no-underline hover:underline"
+        >
+          <span>Explore the MERN architecture guide</span>
+          <ArrowRight size={14} />
+        </Link>
+        <Link
+          to="/articles/from-secureauth-to-looksphere"
+          className="inline-flex items-center gap-1.5 font-semibold text-(--text-secondary) no-underline transition-colors hover:text-(--primary-500)"
+        >
+          <span>How SecureAuth grew into LookSphere</span>
+          <ArrowRight size={14} />
+        </Link>
       </div>
     </div>
   );

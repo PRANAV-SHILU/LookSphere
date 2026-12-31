@@ -1,10 +1,29 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { WHATS_NEW_DATA } from "../utils/staticPageData";
+import { LAST_UPDATED } from "../utils/staticPageData";
+import {
+  getWhatsNewIsoDate,
+  WHATS_NEW_DATA,
+  WHATS_NEW_SEO_TAGS,
+} from "../utils/whatsNewData.js";
+import {
+  createWhatsNewStructuredData,
+  getCanonicalUrl,
+} from "../utils/seoMetadata.js";
 import { CardGlow } from "../shared-components/SharedHomeComponents";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { BackButton } from "../shared-components/shared-components";
-import { Star, Wrench, Sparkles, CheckCircle, ArrowRight, Zap, ShieldAlert, BookOpen, Scale } from "lucide-react";
+import {
+  Star,
+  Wrench,
+  Sparkles,
+  CheckCircle,
+  ArrowRight,
+  Zap,
+  ShieldAlert,
+  BookOpen,
+  Scale,
+} from "lucide-react";
 
 const GLASS_SHADOW = {
   boxShadow:
@@ -54,47 +73,85 @@ const getTagColor = (tag) => {
 };
 
 export default function WhatsNew() {
-  useDocumentMetadata("What's New", "Check out the latest features, updates, and release notes for LookSphere. See what developer Pranav Shilu has recently added to improve your experience.");
+  const structuredData = useMemo(
+    () =>
+      createWhatsNewStructuredData(
+        WHATS_NEW_DATA,
+        getCanonicalUrl(window.location),
+        "What's New — Platform Updates & Changelog · LookSphere",
+        "Check out the latest features, updates, and release notes for LookSphere. See what developer Pranav Shilu has recently added to improve your experience.",
+      ),
+    [],
+  );
+
+  useDocumentMetadata(
+    "What's New — Platform Updates & Changelog",
+    "Check out the latest features, updates, and release notes for LookSphere. See what developer Pranav Shilu has recently added to improve your experience.",
+    false,
+    {
+      keywords: WHATS_NEW_SEO_TAGS,
+      structuredData,
+    },
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   return (
-    <div className="py-16 px-2 w-full min-h-screen max-w-300 mx-auto xsm:px-4 md:py-24 animate-in fade-in duration-500 sm:px-6 lg:px-8">
+    <main className="pb-12 w-full min-h-screen mx-auto md:pb-16 animate-in fade-in duration-500">
       {/* Back Button */}
-      <div className="mb-6 w-full justify-start md:mb-10 flex">
+      <div className="mb-6 w-full justify-between md:mb-10 flex items-center">
         <BackButton />
+        <span className="px-3 py-1 text-[10px] font-semibold rounded-full border border-blue-500/20 bg-blue-500/10 text-blue-600 sm:text-xs uppercase tracking-wider dark:text-blue-400">
+          Last Updated: {LAST_UPDATED}
+        </span>
       </div>
 
       {/* Header Section */}
-      <div className="mb-16 text-center md:mb-24">
-        <h1 className="mb-6 text-4xl font-black md:text-5xl lg:text-6xl tracking-tight">
+      <header className="mb-16 text-center md:mb-24">
+        <h1 className="mb-6 text-5xl font-black md:text-6xl lg:text-7xl tracking-tight">
           <span className="text-transparent bg-clip-text bg-linear-to-r from-(--primary-400) to-(--primary-600) drop-shadow-sm">
             What's New
           </span>
         </h1>
-        <p className="text-lg md:text-xl text-(--text-secondary) max-w-2xl mx-auto font-medium">
-          Stay up to date with the latest features, improvements, and bug fixes on LookSphere.
+        <p className="text-sm sm:text-lg md:text-xl text-(--text-secondary) mx-auto font-medium">
+          Stay up to date with the latest features, improvements, and bug fixes
+          on LookSphere.
         </p>
-      </div>
+      </header>
 
       {/* Timeline Section */}
       <div className="relative border-l-2 border-(--border-light)  md:ml-8 pb-12 space-y-16">
-        {WHATS_NEW_DATA.map((release) => (
-          <div key={release.id} className="relative pl-5 md:pl-12">
+        {WHATS_NEW_DATA.map((release) => {
+          const isoDate = getWhatsNewIsoDate(release.date);
+          return (
+          <article
+            key={release.id}
+            id={release.id}
+            aria-labelledby={`${release.id}-title`}
+            className="relative scroll-mt-24 pl-5 md:pl-12"
+          >
             {/* Timeline Dot */}
-            <div className={`absolute -left-2.75 top-0 w-5 h-5 rounded-full ${release.isCritical ? "bg-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.7)]" : "bg-(--primary-500) shadow-[0_0_10px_rgba(59,130,246,0.5)]"} border-4 border-(--background) z-10`} />
+            <div
+              className={`absolute -left-2.75 top-0 w-5 h-5 rounded-full ${release.isCritical ? "bg-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.7)]" : "bg-(--primary-500) shadow-[0_0_10px_rgba(59,130,246,0.5)]"} border-4 border-(--background) z-10`}
+            />
 
             {/* Release Header */}
-            <div className="mb-8">
-              <h2 className="text-2xl md:text-3xl font-bold text-(--text-primary) mb-2">
+            <header className="mb-8">
+              <h2
+                id={`${release.id}-title`}
+                className="text-2xl md:text-3xl font-bold text-(--text-primary) mb-2"
+              >
                 {release.title}
               </h2>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
-                <span className={`inline-flex justify-center items-center shrink-0 min-w-28.75 text-sm font-semibold ${release.isCritical ? "text-rose-400 bg-rose-500/10 border-rose-500/25" : "text-(--primary-400) bg-(--primary-500)/10 border-(--primary-500)/20"} px-3 py-1 rounded-full border`}>
+                <time
+                  dateTime={isoDate || undefined}
+                  className={`inline-flex justify-center items-center shrink-0 min-w-28.75 text-sm font-semibold ${release.isCritical ? "text-rose-400 bg-rose-500/10 border-rose-500/25" : "text-(--primary-400) bg-(--primary-500)/10 border-(--primary-500)/20"} px-3 py-1 rounded-full border`}
+                >
                   {release.date}
-                </span>
+                </time>
                 {release.isCritical && (
                   <span className="inline-flex items-center gap-1.5 shrink-0 text-xs font-bold uppercase tracking-wider text-rose-400 bg-rose-500/15 px-3 py-1 rounded-full border border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.2)]">
                     <ShieldAlert size={13} />
@@ -105,26 +162,33 @@ export default function WhatsNew() {
                   {release.description}
                 </span>
               </div>
-            </div>
+            </header>
 
             {/* Release Updates */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {release.updates.map((update, uIdx) => (
-                <div
+                <section
                   key={uIdx}
-                  className="liquid-glass rounded-3xl py-5 px-4 md:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group flex flex-col h-full"
+                  id={`${release.id}-${uIdx + 1}`}
+                  className="liquid-glass scroll-mt-24 rounded-3xl py-5 px-3 xsm:px-4 md:p-8 relative overflow-hidden transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-2xl group flex flex-col h-full"
                   style={GLASS_SHADOW}
                 >
                   <CardGlow />
-                  
+
                   <div className="flex items-start gap-2 mb-4 relative z-10 flex-wrap">
-                    <div className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${getTagColor(update.tag)}`}>
+                    <div
+                      className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${getTagColor(update.tag)}`}
+                    >
                       {getTagIcon(update.tag)}
-                      <span className="text-xs font-bold uppercase tracking-wider">{update.tag}</span>
+                      <span className="text-xs font-bold uppercase tracking-wider">
+                        {update.tag}
+                      </span>
                     </div>
                     {update.page && (
                       <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg border bg-violet-500/10 text-violet-400 border-violet-500/20">
-                        <span className="text-xs font-bold uppercase tracking-wider">{update.page}</span>
+                        <span className="text-xs font-bold uppercase tracking-wider">
+                          {update.page}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -142,10 +206,14 @@ export default function WhatsNew() {
                     <div className="relative z-10 mt-auto pt-4 border-t border-(--border-light)">
                       <Link
                         to={update.link}
+                        aria-label={`Explore ${update.title}`}
                         className="inline-flex items-center gap-2 text-sm font-semibold text-(--primary-400) hover:text-(--primary-300) transition-colors group/link"
                       >
                         Explore Feature
-                        <ArrowRight size={16} className="transition-transform duration-300 group-hover/link:translate-x-1" />
+                        <ArrowRight
+                          size={16}
+                          className="transition-transform duration-300 group-hover/link:translate-x-1"
+                        />
                       </Link>
                     </div>
                   )}
@@ -162,16 +230,20 @@ export default function WhatsNew() {
                         className="inline-flex items-center gap-2 text-sm font-semibold text-(--primary-400) hover:text-(--primary-300) transition-colors group/link cursor-pointer"
                       >
                         View Footer
-                        <ArrowRight size={16} className="transition-transform duration-300 group-hover/link:translate-x-1 rotate-90" />
+                        <ArrowRight
+                          size={16}
+                          className="transition-transform duration-300 group-hover/link:translate-x-1 rotate-90"
+                        />
                       </button>
                     </div>
                   )}
-                </div>
+                </section>
               ))}
             </div>
-          </div>
-        ))}
+          </article>
+          );
+        })}
       </div>
-    </div>
+    </main>
   );
 }

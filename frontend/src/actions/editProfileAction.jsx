@@ -8,7 +8,10 @@ export async function editProfileAction({ request }) {
   const username = formData.get("username");
   const tagline = formData.get("tagline");
   const bio = formData.get("bio");
-  const profileImage = formData.get("profileImage");
+  const profileImage = formData
+    .getAll("profileImage")
+    .find((f) => f instanceof File && f.size > 0);
+  const removeProfileImage = formData.get("removeProfileImage");
 
   // console.log(profileImage);
 
@@ -29,6 +32,9 @@ export async function editProfileAction({ request }) {
     }
     if (profileImage && profileImage.size > 0) {
       payload.append("profileImage", profileImage);
+    }
+    if (removeProfileImage === "true") {
+      payload.append("removeProfileImage", "true");
     }
 
     // Check if there are any changes to submit

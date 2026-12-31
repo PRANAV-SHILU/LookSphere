@@ -1,4 +1,4 @@
-<div align="right">Last Modified: 18-Nov-2006</div>
+<div align="right">Last Modified: 01-Jan-2027</div>
 
 # LookSphere — API Documentation
 
@@ -67,17 +67,25 @@ Fetch all non-admin users sorted by profile views
 
 ### GET /users/profile
 
-Get the logged-in user's own full profile with posts
+Get the logged-in user's profile and the first 12 images and videos
 
 - **Auth:** Required
-- **Response:** `200` `{ message, data: { user, images, videos } }` (includes `totalPostImpressions` and `profileViewCount`) | `401` | `500`
+- **Response:** `200` `{ message, data: { user, images, videos, imageTotal, videoTotal } }` (includes `totalPostImpressions` and `profileViewCount`) | `401` | `500`
 
 ### GET /users/profile/:username
 
-Get a public user's profile by username
+Get a public user's profile by username, with the first 12 images and videos
 
 - **Auth:** Optional
-- **Response:** `200` `{ message, data: { user, images, videos } }` (includes `totalPostImpressions` and `profileViewCount`) | `404` | `500`
+- **Response:** `200` `{ message, data: { user, images, videos, imageTotal, videoTotal } }` (includes `totalPostImpressions` and `profileViewCount`) | `404` | `500`
+
+### GET /users/profile/:username/posts
+
+Fetch another page of images or videos for a profile
+
+- **Auth:** Optional
+- **Query:** `mediaType` (`Image` or `Video`), `page` (1-based), `limit` (maximum 30; defaults to 12)
+- **Response:** `200` `{ message, data, total, page, limit, hasMore }` | `400` | `404` | `500`
 
 ### PATCH /users/profile
 
@@ -113,6 +121,14 @@ Update the logged-in user's registered email address with password verification
 Fetch all posts for the feed sorted by newest first
 
 - **Response:** `200` `{ message, data }` (each post includes `counts: { spark, archive, reshare, comment, impression }`) | `500`
+
+### GET /posts/sitemap
+
+Fetch a lightweight, paginated list of public post IDs and modification dates for sitemap generation
+
+- **Auth:** None (Public)
+- **Query:** `page` (1-based, defaults to 1), `limit` (maximum 10,000; `0` returns only the total count)
+- **Response:** `200` `{ message, data: [{ id, lastmod }], total }` | `500`
 
 ### GET /posts/:id
 
@@ -276,16 +292,16 @@ headers: {
 - **Community & Templates:** [Support Desk](../.github/SUPPORT.md) | [PR Template](../.github/PULL_REQUEST_TEMPLATE.md) | [Bug Report](../.github/ISSUE_TEMPLATE/bug_report.md) | [Feature Request](../.github/ISSUE_TEMPLATE/feature_request.md)
 - **Frontend Architecture:** [Frontend Readme](../frontend/README.md) | [Design System](../frontend/Design.md) | [Frontend File Tree](../frontend/File_Tree.md)
 - **Backend Architecture:** [Backend Readme](./Readme.md) | [API Documentation](./APIs.md) | [Backend File Tree](./File_Tree.md)
+- **Live Platform & Articles:** [LookSphere App](https://looksphere.vercel.app/) | [Technical Articles](https://looksphere.vercel.app/articles) | [What's New](https://looksphere.vercel.app/whats-new) | [Roadmap](https://looksphere.vercel.app/roadmap) | [GitHub](https://github.com/PRANAV-SHILU) | [LinkedIn](https://www.linkedin.com/in/pranavshilu/)
 
 ---
 
 <div align="center">
 
 **LookSphere Engineering Documentation**  
-*Deterministic endpoints, sanitized payload contracts, and atomic database state transitions.*
+_Deterministic endpoints, sanitized payload contracts, and atomic database state transitions._
 
 </div>
 <div align="center">
   <b>© 2026 LookSphere. Built by <a href="https://www.linkedin.com/in/pranavshilu/">Pranav Shilu</a>. All rights reserved.</b>
 </div>
-

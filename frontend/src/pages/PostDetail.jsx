@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, Suspense } from "react";
+import { useState, useRef, useEffect, useMemo, Suspense } from "react";
 import { useLoaderData, Await, Link, useRevalidator } from "react-router-dom";
 import {
   User,
@@ -6,12 +6,21 @@ import {
   Info,
 } from "lucide-react";
 import { PageLoader, BackButton } from "../shared-components/shared-components";
-import { getVideoPosterUrl } from "../utils/cloudinaryOptimizer";
+import {
+  getOptimizedVideoUrl,
+  getVideoPosterUrl,
+} from "../utils/cloudinaryOptimizer";
 import PostDetailModal from "../modals/PostDetailModal";
 import PostInteractions from "../components/post/PostInteractions";
 import { trackPostImpression } from "../services/postService";
 import useDocumentMetadata from "../hooks/useDocumentMetadata";
 import { applyPostInteraction } from "../utils/interactionUtils";
+import {
+  createPostSeoMetadata,
+  createPostStructuredData,
+  getCanonicalUrl,
+  getPostImageAlt,
+} from "../utils/seoMetadata.js";
 import DataErrorState from "../shared-components/DataErrorState";
 
 export default function PostDetail() {
@@ -19,7 +28,7 @@ export default function PostDetail() {
   const revalidator = useRevalidator();
 
   return (
-    <div className="flex-col mt-6 px-0 py-4 pb-24 gap-6 max-w-xl mx-auto min-h-screen md:py-8 md:pb-8 relative flex">
+    <div className="flex-col px-0 pb-24 gap-6 xsm:max-w-2xl 4xl:max-w-3xl 5xl:max-w-4xl w-full mx-auto min-h-screen md:pb-8 relative flex">
       <div className="justify-between flex items-center">
         <BackButton to="/feed" label="Back to Feed" />
       </div>
@@ -54,54 +63,37 @@ function PostCard({ post }) {
       ? post.userId.username
       : "";
 
-  const postDescription = post?.caption
-    ? `${post.caption}${post.altText ? ` (Alt: ${post.altText})` : ""} - Post by @${authorUsername || "user"} on LookSphere.`
-    : post?.altText
-      ? `${post.altText} - Post by @${authorUsername || "user"} on LookSphere.`
-      : `View post by @${authorUsername || "user"} on LookSphere.`;
-
-  useDocumentMetadata(
-    authorUsername ? `Post by @${authorUsername}` : "Post",
-    postDescription,
+  const postMetadata = useMemo(
+    () => createPostSeoMetadata(post, authorUsername),
+    [post, authorUsername],
   );
 
-  // Inject JSON-LD structured data for the post
-  useEffect(() => {
-    if (!post?._id) return;
-
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.id = `json-ld-post-${post._id}`;
-
-    const structuredData = {
-      "@context": "https://schema.org",
-      "@type": "SocialMediaPosting",
-      headline: post.caption || post.altText || "Post on LookSphere",
-      articleBody: post.caption
-        ? post.altText
-          ? `${post.caption} (Alt: ${post.altText})`
-          : post.caption
-        : post.altText || "",
-      description: post.altText || post.caption || "",
-      author: {
-        "@type": "Person",
-        name: authorUsername || "Unknown",
+  const canonicalUrl = getCanonicalUrl(window.location);
+  const socialImage =
+    post?.mediaType === "Image" ? post.mediaUrl : undefined;
+  const structuredData = useMemo(
+    () =>
+      createPostStructuredData(post, authorUsername, canonicalUrl) || {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: `${postMetadata.title} · LookSphere`,
+        description: postMetadata.description,
+        url: canonicalUrl,
       },
-      image: post.mediaType === "Image" ? post.mediaUrl : undefined,
-      datePublished: post.createdAt,
-      url: `https://looksphere.vercel.app/posts/${post._id}`,
-    };
+    [authorUsername, canonicalUrl, post, postMetadata],
+  );
 
-    script.textContent = JSON.stringify(structuredData);
-    document.head.appendChild(script);
-
-    return () => {
-      const existingScript = document.getElementById(script.id);
-      if (existingScript) {
-        document.head.removeChild(existingScript);
-      }
-    };
-  }, [post, authorUsername]);
+  useDocumentMetadata(
+    postMetadata.title,
+    postMetadata.description,
+    false,
+    {
+      image: socialImage,
+      imageAlt: getPostImageAlt(post, authorUsername),
+      openGraphType: "article",
+      structuredData,
+    },
+  );
 
   const [prevPost, setPrevPost] = useState(post);
   const [currentPost, setCurrentPost] = useState(post);
@@ -194,6 +186,8 @@ function PostCard({ post }) {
         borderColor: "var(--border-light)",
       }}
     >
+      <h1 className="sr-only">{postMetadata.heading}</h1>
+
       {/* Header */}
       <div
         className="p-4 justify-between border-b flex items-center"
@@ -248,7 +242,7 @@ function PostCard({ post }) {
         {isVideo ? (
           <video
             ref={videoRef}
-            src={post.mediaUrl}
+            src={getOptimizedVideoUrl(post.mediaUrl, { maxResolution: 1080 })}
             aria-label={post.altText || post.caption || "Video post"}
             poster={getVideoPosterUrl(post.mediaUrl, 600)}
             preload="metadata"
